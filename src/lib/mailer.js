@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { decrypt } from './encrypt.js';
+import { escapeHtml } from './escape-html.js';
 
 const GITHUB_URL = 'https://github.com/KarthikeyanKC/discuss';
 
@@ -60,7 +61,7 @@ function commentEmailHtml({ domain, comment, isReply }) {
       <a href="${postUrl}" style="color:#64748b;text-decoration:none">${postUrl}</a>
     </p>
     <div style="border-left:3px solid #e2e8f0;padding:0.75rem 1rem;margin-bottom:1.25rem;background:#f8fafc;border-radius:0 6px 6px 0">
-      <p style="margin:0 0 0.375rem;font-size:0.8125rem;font-weight:600;color:#0f172a">${comment.name}</p>
+      <p style="margin:0 0 0.375rem;font-size:0.8125rem;font-weight:600;color:#0f172a">${escapeHtml(comment.name)}</p>
       <div style="font-size:0.9375rem;color:#334155;line-height:1.6">${comment.content}</div>
     </div>
     <p style="margin:0;font-size:0.875rem">${dashLink}</p>
@@ -118,14 +119,14 @@ function buildReplyToCommenterHtml(domain, parentComment, replyComment) {
   </div>
   <div style="padding:1.75rem">
     <h2 style="margin:0 0 1.25rem;font-size:1.0625rem;color:#0f172a">
-      <strong>${replyComment.name}</strong> replied to your comment on <em>${domain.site_name}</em>
+      <strong>${escapeHtml(replyComment.name)}</strong> replied to your comment on <em>${domain.site_name}</em>
     </h2>
     <div style="border-left:3px solid #e2e8f0;padding:0.75rem 1rem;margin-bottom:1rem;background:#f8fafc;border-radius:0 6px 6px 0">
       <p style="margin:0 0 0.25rem;font-size:0.75rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em">Your comment</p>
       <div style="font-size:0.875rem;color:#64748b;line-height:1.6">${parentComment.content}</div>
     </div>
     <div style="border-left:3px solid #2563eb;padding:0.75rem 1rem;margin-bottom:1.25rem;background:#eff6ff;border-radius:0 6px 6px 0">
-      <p style="margin:0 0 0.25rem;font-size:0.75rem;font-weight:600;color:#2563eb;text-transform:uppercase;letter-spacing:0.04em">${replyComment.name}</p>
+      <p style="margin:0 0 0.25rem;font-size:0.75rem;font-weight:600;color:#2563eb;text-transform:uppercase;letter-spacing:0.04em">${escapeHtml(replyComment.name)}</p>
       <div style="font-size:0.9375rem;color:#334155;line-height:1.6">${replyComment.content}</div>
     </div>
     <a href="${postUrl}" style="display:inline-block;padding:0.5rem 1.25rem;background:#2563eb;color:#fff;font-size:0.875rem;font-weight:600;border-radius:6px;text-decoration:none" target="_blank">Continue the conversation</a>
