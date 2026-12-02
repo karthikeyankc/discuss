@@ -228,3 +228,29 @@ test('sendTestEmail throws when notify_email is null', async () => {
         { message: 'Notification email not set' },
     );
 });
+
+test('notification email escapes a display name', async () => {
+    sentEmails.length = 0;
+    const name = '<img src=x onerror=alert(1)>';
+    await sendCommentNotification(makeDomain(), {
+        name,
+        content: '<p>Hello!</p>',
+        post_url: '/my-post',
+    });
+    await sendReplyNotification(makeDomain(), {
+        name: 'Jane',
+        email: 'jane@test.com',
+        content: '<p>Original</p>',
+        post_url: '/post',
+    }, {
+        name,
+        content: '<p>Reply</p>',
+        post_url: '/post',
+    });
+
+    assert.equal(sentEmails.length, 2);
+    for (const email of sentEmails) {
+        assert.match(email.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+        assert.doesNotMatch(email.html, /<img src=x/);
+    }
+});
