@@ -54,15 +54,20 @@ router.get('/', (req, res) => {
         return res.status(400).json({ error: 'post_url is required' });
     }
 
-    // In a strict setup, we should filter by domain too.
-    // For now, we'll fetch approved comments for the post_url that are not deleted.
+    // post_url is only a path by default, so two sites on one server can share it.
+    // Resolve the caller's site the same way POST does, and never mix their comments.
+    const domain = getDomainOrError(req, res);
+    if (!domain) {
+        return res.status(403).json({ error: 'Unauthorized domain' });
+    }
+
     try {
         const comments = db.prepare(`
             SELECT id, name, avatar, content, content_raw, created_at, edited_at, parent_id, fav_count, reply_count, is_pinned, is_author
             FROM comments
-            WHERE post_url = ? AND is_approved = 1 AND is_deleted = 0
+            WHERE post_url = ? AND domain_id = ? AND is_approved = 1 AND is_deleted = 0
             ORDER BY is_pinned DESC, created_at ASC
-        `).all(post_url);
+        `).all(post_url, domain.id);
 
         res.json(comments);
     } catch (err) {
