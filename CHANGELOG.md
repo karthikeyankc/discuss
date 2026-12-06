@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Licence**: the Discuss server is now licensed under the AGPL-3.0, and the embeddable widget (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`) under the MIT License, in `LICENSE-MIT`. Embedding the widget puts no conditions on a site. Running Discuss unchanged asks nothing of you, and running a changed version for other people means offering them its source. v0.6.2 and earlier stay under the MIT License.
 - **Roadmap**: the README's roadmap follows the plugin design, with plugins in v0.7.0.
 - **README**: it no longer says commenters get a live preview as they type, which the widget doesn't do.
+- **One save pipeline for comments**: a new comment, a commenter's edit, and an admin's edit now all go through `src/lib/comment-pipeline.js`, which renders the Markdown and runs the moderation checks. Plugin hooks will attach there in v0.7. Comments are stored with surrounding whitespace trimmed, a comment of only whitespace is refused, and an admin's edit skips the blocked-word check, since the admin is the moderator.
 
 ### Added
 - **Code of conduct**: `CODE_OF_CONDUCT.md` adopts the Contributor Covenant 3.0.

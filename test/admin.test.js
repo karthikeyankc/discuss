@@ -797,3 +797,32 @@ test('saving other settings on the same SMTP host keeps the password', async () 
     const row = db.prepare('SELECT smtp_pass FROM domains WHERE id = ?').get(domainId);
     assert.equal(row.smtp_pass, before);
 });
+
+// --- The save pipeline ---
+
+test('an admin edit with a blocked word stays approved', async () => {
+    db.prepare('UPDATE domains SET blocked_words = ? WHERE id = ?').run(JSON.stringify(['spamword']), domainId);
+    try {
+        const now = Date.now();
+        const id = db.prepare(`
+            INSERT INTO comments (name, email, content, content_raw, created_at, updated_at, post_url, domain_id)
+            VALUES ('Sara', '', '<p>hi</p>', 'hi', ?, ?, '/pipeline-admin', ?)
+        `).run(now, now, domainId).lastInsertRowid;
+
+        const res = await req('PATCH', `/api/admin/comments/${id}`, {
+            ...auth,
+            body: { name: 'Sara', content: '  quoting spamword on purpose  ' },
+        });
+        assert.equal(res.statusCode, 200);
+        const row = db.prepare('SELECT is_approved, content_raw FROM comments WHERE id = ?').get(id);
+        assert.equal(row.is_approved, 1);
+        assert.equal(row.content_raw, 'quoting spamword on purpose');
+    } finally {
+        db.prepare('UPDATE domains SET blocked_words = NULL WHERE id = ?').run(domainId);
+    }
+});
+
+test('an admin edit with only whitespace is refused', async () => {
+    const res = await req('PATCH', '/api/admin/comments/1', { ...auth, body: { name: 'Sara', content: '   ' } });
+    assert.equal(res.statusCode, 400);
+});

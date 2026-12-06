@@ -2,7 +2,7 @@ import express from 'express';
 import argon2 from 'argon2';
 import crypto from 'crypto';
 import { rateLimit } from 'express-rate-limit';
-import { renderMarkdown } from '../../lib/render.js';
+import { prepareComment } from '../../lib/comment-pipeline.js';
 import { encrypt, decrypt } from '../../lib/encrypt.js';
 import { sendTestEmail, previewEmailHtml } from '../../lib/mailer.js';
 import defaultDb from '../../db/index.js';
@@ -337,14 +337,21 @@ router.get('/comments', (req, res) => {
     }
 });
 
-router.patch('/comments/:id', (req, res) => {
+router.patch('/comments/:id', async (req, res) => {
     const { name, email, content, created_at } = req.body;
-    if (!name || !content) {
+    if (!name || !content || !String(content).trim()) {
         return res.status(400).json({ error: 'Name and content are required' });
     }
 
     try {
-        const cleanHtml = renderMarkdown(content);
+        const site = db.prepare(`
+            SELECT d.* FROM comments c JOIN domains d ON d.id = c.domain_id
+            WHERE c.id = ? AND d.admin_id = ?
+        `).get(req.params.id, req.adminId);
+        if (!site) return res.status(404).json({ error: 'Comment not found or unauthorized' });
+
+        const prepared = await prepareComment({ site, raw: content, by: 'admin' });
+        const cleanHtml = prepared.content;
         const now = Date.now();
         const ts = created_at ? parseInt(created_at) : null;
         const nameVal  = name.trim();
@@ -358,13 +365,13 @@ router.patch('/comments/:id', (req, res) => {
                 UPDATE comments
                 SET name = ?, email = ?, avatar = ?, content = ?, content_raw = ?, created_at = ?, updated_at = ?
                 WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
-            `).run(nameVal, emailVal, avatarUrl, cleanHtml, content, ts, now, req.params.id, req.adminId);
+            `).run(nameVal, emailVal, avatarUrl, cleanHtml, prepared.contentRaw, ts, now, req.params.id, req.adminId);
         } else {
             info = db.prepare(`
                 UPDATE comments
                 SET name = ?, email = ?, avatar = ?, content = ?, content_raw = ?, updated_at = ?
                 WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
-            `).run(nameVal, emailVal, avatarUrl, cleanHtml, content, now, req.params.id, req.adminId);
+            `).run(nameVal, emailVal, avatarUrl, cleanHtml, prepared.contentRaw, now, req.params.id, req.adminId);
         }
 
         if (info.changes === 0) return res.status(404).json({ error: 'Comment not found or unauthorized' });

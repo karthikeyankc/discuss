@@ -1,7 +1,6 @@
 import express from 'express';
 import defaultDb from '../../db/index.js';
-import { renderMarkdown } from '../../lib/render.js';
-import { hasBlockedWord } from '../../lib/blocked-words.js';
+import { prepareComment } from '../../lib/comment-pipeline.js';
 import { sendCommentNotification, sendReplyNotification } from '../../lib/mailer.js';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
@@ -90,7 +89,7 @@ router.get('/', (req, res) => {
     }
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
     let { name, email, content, post_url, parent_id, honeypot_answer_given, honeypot_field, domain_id } = req.body;
 
     if (!name || !content || !post_url) {
@@ -121,7 +120,11 @@ router.post('/', (req, res) => {
     }
 
     try {
-        const cleanHtml = renderMarkdown(content);
+        const prepared = await prepareComment({ site: domain, raw: content, by: 'visitor' });
+        if (!prepared.contentRaw) {
+            return res.status(400).json({ error: 'Name, content, and post_url are required' });
+        }
+        const cleanHtml = prepared.content;
 
         let isAuthor = 0;
         let finalAvatar = getGravatarUrl(email);
@@ -154,12 +157,12 @@ router.post('/', (req, res) => {
             }
         }
 
-        const isApproved = hasBlockedWord(domain.blocked_words, content) ? 0 : 1;
+        const isApproved = prepared.verdict === 'allow' ? 1 : 0;
 
         const info = db.prepare(`
             INSERT INTO comments (name, email, avatar, content, content_raw, created_at, updated_at, parent_id, post_url, domain_id, is_author, is_approved)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(name, email, finalAvatar, cleanHtml, content, now, now, pId, post_url, domain.id, isAuthor, isApproved);
+        `).run(name, email, finalAvatar, cleanHtml, prepared.contentRaw, now, now, pId, post_url, domain.id, isAuthor, isApproved);
 
         // If parent_id, update reply count
         if (pId > 0) {
@@ -201,7 +204,7 @@ router.post('/', (req, res) => {
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 
-router.patch('/:id', (req, res) => {
+router.patch('/:id', async (req, res) => {
     const id = parseInt(req.params.id, 10);
     const token = req.headers['x-edit-token'];
     const { content } = req.body;
@@ -232,17 +235,17 @@ router.patch('/:id', (req, res) => {
     }
     if (!tokensMatch) return res.status(403).json({ error: 'Invalid edit token' });
 
-    const cleanHtml = renderMarkdown(content.trim());
+    const prepared = await prepareComment({ site: domain, raw: content, by: 'visitor' });
     const now = Date.now();
-    // An edit that adds a blocked word goes back to moderation. An edit never
+    // An edit that fails a check goes back to moderation. An edit never
     // approves a comment that was held.
-    const blocked = hasBlockedWord(domain.blocked_words, content.trim()) ? 1 : 0;
+    const hold = prepared.verdict === 'allow' ? 0 : 1;
     db.prepare(`
         UPDATE comments
         SET content = ?, content_raw = ?, edited_at = ?, updated_at = ?,
             is_approved = CASE WHEN ? THEN 0 ELSE is_approved END
         WHERE id = ?
-    `).run(cleanHtml, content.trim(), now, now, blocked, id);
+    `).run(prepared.content, prepared.contentRaw, now, now, hold, id);
 
     res.json({ id, edited_at: now });
 });

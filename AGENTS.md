@@ -15,6 +15,7 @@ These notes match Discuss v0.6. The pre-commit hook blocks commits once the mino
 | `src/routes/api/admin.js` | Dashboard API, behind JWT auth. |
 | `src/db/index.js`, `src/db/schema.sql` | SQLite connection, schema, and startup migrations. |
 | `src/lib/render.js` | Markdown to sanitised HTML for comment bodies. |
+| `src/lib/comment-pipeline.js` | The one path every comment's text is saved through (posting, edits, admin edits, and re-rendering). Plugin hooks attach here. |
 | `src/lib/mailer.js` | Notification email templates and sending. |
 | `src/lib/encrypt.js` | AES-256-GCM helpers for stored SMTP credentials. |
 | `src/middleware/` | Auth and per-site CORS. |
