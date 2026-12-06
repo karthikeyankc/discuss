@@ -113,6 +113,7 @@ test('GET does not expose email field', async () => {
     const res = await req('GET', '/api/comments?post_url=https://example.com/email-test');
     assert.equal(res.statusCode, 200);
     res._body.forEach(c => assert.equal(c.email, undefined));
+    res._body.forEach(c => assert.equal(c.fav_count, undefined));
 });
 
 test('GET only returns approved non-deleted comments', async () => {

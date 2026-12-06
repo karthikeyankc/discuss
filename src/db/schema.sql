@@ -44,7 +44,6 @@ CREATE TABLE IF NOT EXISTS comments (
     updated_at INTEGER NOT NULL,
     parent_id INTEGER DEFAULT 0,
     permalink TEXT,
-    fav_count INTEGER DEFAULT 0,
     reply_count INTEGER DEFAULT 0,
     content_raw TEXT,
     post_url TEXT NOT NULL,

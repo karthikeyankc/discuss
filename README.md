@@ -3,7 +3,7 @@
   <p>Self-hosted comments for static sites. One script tag. Your data, your server, no subscriptions.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-203%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-204%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-90%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <img src="https://img.shields.io/github/license/karthikeyankc/discuss" alt="License">
@@ -857,6 +857,10 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.6.2
+
+**Removed:** the unused `fav_count` field. Nothing ever wrote it, and the API always returned `0`. The first start drops the column. Likes come back later as part of an engagement plugin.
+
 ### v0.6.1
 
 **Security:** the dashboard API now answers only the dashboard. Before this, a script on a registered site could make signed-in requests to it, which mattered most when the site and Discuss share a parent domain. Changing the SMTP host now asks for the password again, replies have to stay in their own thread, and edits are checked against the blocked-word list. Upgrade as soon as you can.
@@ -960,7 +964,7 @@ To avoid this situation, pin threads to a stable key using `data-url`. See [Stab
 |---|---|---|
 | v0.6.0 | Import comments | Planned |
 | v0.6.0 | Comment reporting | Planned |
-| v1.0.0 | Comment favouriting | Planned |
+| v1.0.0 | Likes and reactions, as an engagement plugin | Planned |
 | v1.0.0 | Comment sorting (newest, oldest, most liked) | Planned |
 | v1.0.0 | Rate limiting per domain and IP address | Planned |
 | v1.1.0 | Comment mentions | Planned |

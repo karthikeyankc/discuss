@@ -1,5 +1,13 @@
 # Upgrading
 
+## Upgrading to v0.6.2
+
+The first start drops the unused `fav_count` column from the comments table, and `GET /api/comments` no longer returns it. Nothing in Discuss used it, so the widget and the dashboard are unchanged. If a client of your own reads `fav_count`, remove it.
+
+No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.1
 
 v0.6.1 closes several security holes, so upgrade as soon as you can.

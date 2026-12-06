@@ -56,6 +56,9 @@ try {
     }
 } catch {}
 
+// fav_count was never written or shown. Likes come back with the engagement plugin.
+try { db.exec('ALTER TABLE comments DROP COLUMN fav_count'); } catch {}
+
 // Thread reads filter on the site and the post. Without this index every read
 // scans the whole comments table.
 try { db.exec('CREATE INDEX IF NOT EXISTS idx_comments_domain_post ON comments (domain_id, post_url)'); } catch {}

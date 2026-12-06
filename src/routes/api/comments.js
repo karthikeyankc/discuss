@@ -78,7 +78,7 @@ router.get('/', (req, res) => {
 
     try {
         const comments = db.prepare(`
-            SELECT id, name, avatar, content, content_raw, created_at, edited_at, parent_id, fav_count, reply_count, is_pinned, is_author
+            SELECT id, name, avatar, content, content_raw, created_at, edited_at, parent_id, reply_count, is_pinned, is_author
             FROM comments
             WHERE post_url = ? AND domain_id = ? AND is_approved = 1 AND is_deleted = 0
             ORDER BY is_pinned DESC, created_at ASC
