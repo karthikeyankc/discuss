@@ -21,7 +21,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/api/admin', buildAdminRouter(db));
 
-function req(method, path, { body, cookies = {} } = {}) {
+function req(method, path, { body, cookies = {}, headers = {} } = {}) {
     return new Promise((resolve) => {
         const res = {
             statusCode: 200,
@@ -31,7 +31,7 @@ function req(method, path, { body, cookies = {} } = {}) {
             status(c) { this.statusCode = c; return this; },
             json(d) { this._body = d; resolve(this); },
             send(d) { this._raw = d; resolve(this); },
-            cookie(k, v) { this._cookies[k] = v; return this; },
+            cookie(k, v, opts) { this._cookies[k] = v; this._cookieOpts = { ...this._cookieOpts, [k]: opts }; return this; },
             clearCookie() { return this; },
             setHeader() { return this; },
             getHeader() {},
@@ -43,11 +43,12 @@ function req(method, path, { body, cookies = {} } = {}) {
             method,
             url: path,
             path: pathname,
-            headers: { 'content-type': 'application/json' },
+            headers: { 'content-type': 'application/json', ...headers },
             cookies,
             body: body || {},
             query: search ? Object.fromEntries(new URLSearchParams(search)) : {},
             params: {},
+            ip: '127.0.0.1',
         };
         app.handle(request, res, () => {
             res.statusCode = 404;
@@ -710,4 +711,89 @@ test('GET /comments filters by post_url', async () => {
     const res = await req('GET', `/api/admin/comments?domain_id=${domainId}&post_url=${encodeURIComponent('/very-specific-url')}`, auth);
     assert.equal(res.statusCode, 200);
     assert.ok(res._body.every(c => c.post_url === '/very-specific-url'));
+});
+
+// --- Same-origin guard on dashboard writes ---
+
+test('a write from another site is refused even with a valid session', async () => {
+    const res = await req('POST', '/api/admin/domains', {
+        ...auth,
+        headers: { 'sec-fetch-site': 'same-site' },
+        body: { domain: 'attacker.example', site_name: 'Attacker' },
+    });
+    assert.equal(res.statusCode, 403);
+    assert.equal(db.prepare('SELECT id FROM domains WHERE domain = ?').get('attacker.example'), undefined);
+});
+
+test('a form-encoded write is refused', async () => {
+    const res = await req('POST', '/api/admin/domains', {
+        ...auth,
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: { domain: 'form.example', site_name: 'Form' },
+    });
+    assert.equal(res.statusCode, 415);
+    assert.equal(db.prepare('SELECT id FROM domains WHERE domain = ?').get('form.example'), undefined);
+});
+
+test('a same-origin JSON write from the dashboard is accepted', async () => {
+    const res = await req('POST', '/api/admin/domains', {
+        ...auth,
+        headers: { 'sec-fetch-site': 'same-origin' },
+        body: { domain: 'dashboard.example', site_name: 'Dashboard' },
+    });
+    assert.equal(res.statusCode, 201);
+});
+
+test('reads are not blocked by the write guard', async () => {
+    const res = await req('GET', '/api/admin/domains', {
+        ...auth,
+        headers: { 'sec-fetch-site': 'same-origin' },
+    });
+    assert.equal(res.statusCode, 200);
+});
+
+test('the session cookie is SameSite=Strict', async () => {
+    const res = await req('POST', '/api/admin/login', {
+        body: { username: 'testadmin', password: 'password123' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res._cookieOpts.admin_token.sameSite, 'strict');
+    assert.equal(res._cookieOpts.admin_token.httpOnly, true);
+});
+
+// --- SMTP password and host changes ---
+
+test('changing the SMTP host without the password is refused', async () => {
+    await req('PATCH', `/api/admin/domains/${domainId}`, {
+        ...auth,
+        body: { domain: 'example.com', site_name: 'Test Site', smtp_host: 'smtp.gmail.com', smtp_pass: 'real-password' },
+    });
+    const before = db.prepare('SELECT smtp_pass FROM domains WHERE id = ?').get(domainId).smtp_pass;
+
+    const res = await req('PATCH', `/api/admin/domains/${domainId}`, {
+        ...auth,
+        body: { domain: 'example.com', site_name: 'Test Site', smtp_host: 'mail.attacker.example' },
+    });
+    assert.equal(res.statusCode, 400);
+    const row = db.prepare('SELECT smtp_pass FROM domains WHERE id = ?').get(domainId);
+    assert.equal(row.smtp_pass, before);
+});
+
+test('changing the SMTP host with a new password is accepted', async () => {
+    const res = await req('PATCH', `/api/admin/domains/${domainId}`, {
+        ...auth,
+        body: { domain: 'example.com', site_name: 'Test Site', smtp_host: 'smtp.fastmail.com', smtp_pass: 'new-password' },
+    });
+    assert.equal(res.statusCode, 200);
+});
+
+test('saving other settings on the same SMTP host keeps the password', async () => {
+    const before = db.prepare('SELECT smtp_pass FROM domains WHERE id = ?').get(domainId).smtp_pass;
+    const res = await req('PATCH', `/api/admin/domains/${domainId}`, {
+        ...auth,
+        body: { domain: 'example.com', site_name: 'Renamed Site', smtp_host: 'SMTP.fastmail.com ' },
+    });
+    assert.equal(res.statusCode, 200);
+    const row = db.prepare('SELECT smtp_pass FROM domains WHERE id = ?').get(domainId);
+    assert.equal(row.smtp_pass, before);
 });
