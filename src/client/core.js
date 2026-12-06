@@ -1,4 +1,5 @@
 import { ICONS } from './icons.js';
+import { escapeHtml } from '../lib/escape-html.js';
 
 const currentScript = document.currentScript;
 const defaultServerUrl = currentScript ? new URL(currentScript.src).origin : window.location.origin;
@@ -398,12 +399,13 @@ export class DiscussWidget {
     }
 
     getAvatarHtml(c) {
-        const initials = c.name ? c.name.charAt(0).toUpperCase() : 'U';
-        const bgColor = this.getInitialsColor(c.name || '');
+        const rawName = c.name || '';
+        const initials = escapeHtml(rawName ? rawName.charAt(0).toUpperCase() : 'U');
+        const bgColor = this.getInitialsColor(rawName);
         return `
             <div style="width:100%;height:100%;background-color:${bgColor};display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.875rem;position:relative;overflow:hidden;border-radius:inherit;">
                 ${initials}
-                <img src="${c.avatar}" alt="${c.name}" 
+                <img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(rawName)}" 
                      onerror="this.style.opacity='0';this.style.visibility='hidden'" 
                      onload="this.style.opacity='1';this.style.visibility='visible'" 
                      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity 0.2s;" />
@@ -522,7 +524,7 @@ export class DiscussWidget {
         const adminTooltip = this.getAdminTooltip(c);
         const adminControls = this.getAdminControls(c);
 
-        const replyTag = replyToName ? `<a href="#comment-${replyToId}" class="discuss-reply-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>${replyToName}</a>` : '';
+        const replyTag = replyToName ? `<a href="#comment-${escapeHtml(replyToId)}" class="discuss-reply-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>${escapeHtml(replyToName)}</a>` : '';
 
         const chevron = `
             <button class="discuss-collapse-btn" data-id="${c.id}" aria-label="Collapse" style="background:transparent;border:none;padding:0;cursor:pointer;color:var(--text-muted);display:inline-flex;align-items:center;margin-left:0.25rem;">
@@ -571,7 +573,7 @@ export class DiscussWidget {
                 </span>
                 <div class="discuss-comment-content" style="min-width:0">
                     <div style="display:flex;align-items:center;gap:0.375rem;flex-wrap:wrap;margin-bottom:0.375rem">
-                        <span style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${c.name}</span>
+                        <span style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${escapeHtml(c.name)}</span>
                         ${authorBadge}${pinBadge}${editedBadge}${adminBadges}${adminTooltip}
                         <span style="color:var(--text-subtle);font-size:0.75rem">·</span>
                         <span style="font-size:0.8125rem;color:var(--text-muted)">${dateStr}</span>
