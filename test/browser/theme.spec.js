@@ -339,3 +339,47 @@ test.describe('semantic token hierarchy', () => {
         expect(luminance).toBeLessThan(0.3);
     });
 });
+
+// ------------------------------------------------------------------
+// Accent colours with a brand colour and dark mode (issue #34)
+// ------------------------------------------------------------------
+
+test.describe('accent colours follow the brand and dark mode', () => {
+    test.beforeEach(async ({ page }) => {
+        await mockApi(page, { comments: [sampleComment({ content: '<p><a href="https://example.com">a link</a></p>' })] });
+        await page.goto(BASE);
+    });
+
+    const computed = (page, name) => page.evaluate((n) =>
+        getComputedStyle(document.getElementById('discuss-comments')).getPropertyValue(n).trim(), name);
+
+    test('primaryColor leaves the accent tokens out of the inline style', async ({ page }) => {
+        await initWidget(page, { primaryColor: '#7c3aed', darkSelector: 'html.dark' });
+        await page.waitForSelector('#discuss-comments form');
+        for (const name of ['--accent-fg', '--accent-surface', '--focus-ring']) {
+            expect(await getInlineVar(page, name), name).toBe('');
+        }
+    });
+
+    test('in light mode the accent comes from the brand scale', async ({ page }) => {
+        await initWidget(page, { primaryColor: '#7c3aed', darkSelector: 'html.dark' });
+        await page.waitForSelector('#discuss-comments form');
+        expect(await computed(page, '--accent-fg')).toBe(await getInlineVar(page, '--brand-800'));
+        expect(await computed(page, '--focus-ring')).toBe(await getInlineVar(page, '--brand-700'));
+    });
+
+    test('in dark mode the accent switches to the light end of the brand scale', async ({ page }) => {
+        await initWidget(page, { primaryColor: '#7c3aed', darkSelector: 'html.dark' });
+        await page.waitForSelector('#discuss-comments .discuss-comment-body a');
+        const lightLink = await page.locator('#discuss-comments .discuss-comment-body a')
+            .evaluate(a => getComputedStyle(a).color);
+
+        await page.evaluate(() => document.documentElement.classList.add('dark'));
+        await expect.poll(() => computed(page, '--accent-fg')).toBe(await getInlineVar(page, '--brand-300'));
+        expect(await computed(page, '--focus-ring')).toBe(await getInlineVar(page, '--brand-300'));
+
+        const darkLink = await page.locator('#discuss-comments .discuss-comment-body a')
+            .evaluate(a => getComputedStyle(a).color);
+        expect(darkLink).not.toBe(lightLink);
+    });
+});
