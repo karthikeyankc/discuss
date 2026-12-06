@@ -1,5 +1,21 @@
 # Upgrading
 
+## Upgrading to v0.6.1
+
+v0.6.1 closes several security holes, so upgrade as soon as you can.
+
+Discuss now trusts the visitor's IP from `X-Forwarded-For` only when the request comes from a proxy on the same machine. The Nginx and Apache setups in the README need no change. If your proxy runs on another machine or in another container, set `TRUST_PROXY` to its address or to the number of proxies in front of Discuss. Otherwise every visitor shares the proxy's address, and the login rate limit treats them as one person.
+
+Behind Cloudflare, Discuss sees Cloudflare's address unless your proxy restores the visitor's. In Nginx, that's `real_ip_header CF-Connecting-IP` with a `set_real_ip_from` line for each of [Cloudflare's IP ranges](https://www.cloudflare.com/ips/), and `proxy_set_header X-Forwarded-For $remote_addr`.
+
+The dashboard API no longer answers requests from other origins. If you wrote a script that calls `/api/admin` from another site, it stops working. The widget and the dashboard aren't affected.
+
+The first start creates an index on the comments table, which takes a moment on a large database.
+
+No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.0
 
 v0.6.0 fixes several ways a comment could run a script in a reader's browser or in your signed-in dashboard, so upgrade as soon as you can.

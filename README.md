@@ -3,7 +3,7 @@
   <p>Self-hosted comments for static sites. One script tag. Your data, your server, no subscriptions.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-185%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-203%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-90%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <img src="https://img.shields.io/github/license/karthikeyankc/discuss" alt="License">
@@ -647,6 +647,7 @@ All configuration is done via environment variables. Copy `.env.example` to `.en
 | `PORT` | `3000` | No | Port the server listens on. |
 | `HOST` | `127.0.0.1` | No | Interface the server binds to. The default is localhost-only, which is correct behind a reverse proxy. Don't set to `0.0.0.0` unless you have a specific reason to expose the port directly. |
 | `DB_PATH` | `discuss.db` in the project root | No | Path to the SQLite database. Set it to keep the database outside the code folder, for example when a deploy replaces that folder. SQLite writes its `-wal` and `-shm` files next to the database, so its folder must be writable by the server. |
+| `TRUST_PROXY` | `loopback` | No | Which proxies may tell Discuss the visitor's IP through `X-Forwarded-For`. The default trusts a proxy on the same machine, which fits the Nginx and Apache setups below. Set a number of hops, a comma-separated list of addresses, or `false` when the proxy runs elsewhere, such as in another container. |
 | `APP_URL` | *(none)* | No | Public URL of your Discuss instance, e.g. `https://discuss.example.com`. Used to generate dashboard links and the logo in notification emails. |
 | `NODE_ENV` | `development` | No | Set to `production` for production deployments. |
 
@@ -855,6 +856,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.6.1
+
+**Security:** the dashboard API now answers only the dashboard. Before this, a script on a registered site could make signed-in requests to it, which mattered most when the site and Discuss share a parent domain. Changing the SMTP host now asks for the password again, replies have to stay in their own thread, and edits are checked against the blocked-word list. Upgrade as soon as you can.
+
+**New:** `TRUST_PROXY` sets which proxies Discuss trusts for the visitor's IP. The default suits Nginx or Apache on the same machine. If your proxy runs on another machine or in another container, set it, or every visitor will share the proxy's address for rate limiting.
 
 ### v0.6.0
 

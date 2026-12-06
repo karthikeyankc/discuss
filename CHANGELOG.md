@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.1] - 2026-12-07
+
+### Security
+- **The dashboard API only answers the dashboard**: registered sites could make signed-in requests to `/api/admin` from their own pages, and it accepted plain form posts. When a site and its Discuss server share a parent domain (`example.com` and `discuss.example.com`), a script on the site could read commenters' emails and change settings while the admin was signed in. The dashboard API now sends no CORS headers, refuses writes that a browser marks as coming from another origin, and accepts only JSON. The session cookie is `SameSite=Strict`.
+- **Changing the SMTP host needs the password again**: saving a new SMTP host kept the stored password, so anyone who could change the settings could send it to a server of their own. Discuss now asks for the password again when the host changes.
+- **Visitors can't choose their own IP**: Discuss trusted `X-Forwarded-For` from anyone, so a visitor reaching Node directly could get around the login rate limit. It now trusts the header only from a proxy on the same machine. The new `TRUST_PROXY` variable covers other setups.
+- **Replies stay in their own thread**: a reply could name a comment from another site or another post as its parent, which bumped that comment's reply count and could email its author through the wrong site's SMTP settings. A reply now has to answer a comment in the same thread on the same site.
+- **Edits are checked like new comments**: an edit didn't check which site it came from, and it skipped the blocked-word list, so a commenter could post something clean and edit a blocked word in. Edits now come only from the comment's own site, and an edit with a blocked word goes back to moderation.
+
+### Added
+- **`TRUST_PROXY` environment variable**: sets which proxies Discuss trusts for the visitor's IP. The default, `loopback`, fits Nginx or Apache on the same machine.
+
+### Fixed
+- **Thread reads use an index**: reading a thread scanned the whole comments table. A new index on the site and post makes reads on large databases several hundred times faster. It's created on the first start.
+
+---
+
 ## [0.6.0] - 2026-12-06
 
 ### Security
