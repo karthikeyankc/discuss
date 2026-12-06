@@ -21,7 +21,7 @@ Thanks for your interest in contributing. Here's everything you need to know.
 git clone https://github.com/KarthikeyanKC/discuss.git
 cd discuss
 npm install
-cp .env.example .env  # edit .env — JWT_SECRET is required
+cp .env.example .env  # edit .env, JWT_SECRET is required
 npm run setup         # create your local admin account
 npm run dev           # starts the server with --watch
 ```
@@ -29,16 +29,6 @@ npm run dev           # starts the server with --watch
 The server runs at `http://localhost:3000`. The admin dashboard is at `http://localhost:3000/admin`.
 
 The dev server loads `.env` automatically via Node's `--env-file` flag (no dotenv needed).
-
-### Working on the design system
-
-If you're developing `ken-design-system` alongside Discuss, link it locally:
-
-```bash
-npm install --save-dev file:../../ken-design-system
-```
-
-Do not commit this change — the `file:` path only resolves on your machine.
 
 ## Project Structure
 
@@ -56,6 +46,11 @@ src/
 ├── middleware/
 │   ├── auth.js         # JWT auth middleware
 │   └── cors.js         # Dynamic CORS
+├── client/             # Widget source (builds to public/client.js)
+├── design-system/
+│   ├── dds.css         # Discuss Design System (DDS): tokens and components
+│   ├── admin.css       # Dashboard styles (builds to public/admin/admin.css)
+│   └── client.css      # Widget styles (builds to public/client.css)
 └── lib/
     ├── encrypt.js      # AES-256-GCM encrypt/decrypt helpers
     ├── mailer.js       # nodemailer wrappers (comment + reply notifications)
@@ -64,7 +59,7 @@ src/
 
 ## Building Assets
 
-`public/client.js` and `public/admin/admin.css` are compiled outputs — do not edit them directly.
+`public/client.js` and `public/admin/admin.css` are compiled outputs, so don't edit them directly.
 
 ```bash
 npm run build           # full rebuild (admin CSS + widget)
@@ -86,14 +81,14 @@ After editing the widget source or the design system, rebuild and commit **both*
 
 - ES modules (`import`/`export`) throughout.
 - No comments unless the *why* is non-obvious.
-- Keep routes thin — logic belongs in helpers or the db layer.
+- Keep routes thin. Logic belongs in helpers or the db layer.
 - Do not add dependencies without discussion.
 
 ## Conventions
 
 ### SPA Routing
 
-Always use fully contextual, path-based hierarchical routing (e.g. `/admin/domains/:id/posts/:post/comments`) instead of generic section-based slugs or localStorage fallback routing. Express must serve `index.html` on deep links — skip to static middleware only for known asset extensions (`.js`, `.css`, `.png`, etc.).
+Always use fully contextual, path-based hierarchical routing (e.g. `/admin/domains/:id/posts/:post/comments`) instead of generic section-based slugs or localStorage fallback routing. Express must serve `index.html` on deep links, and skip to static middleware only for known asset extensions (`.js`, `.css`, `.png`, etc.).
 
 ### Tech Stack
 
@@ -106,20 +101,20 @@ Always use fully contextual, path-based hierarchical routing (e.g. `/admin/domai
 
 ### Security defaults
 
-- CORS is dynamic — check the origin against the `domains` table on every request, never use a static allowlist.
+- CORS is dynamic. Check the origin against the `domains` table on every request instead of using a static allowlist.
 - JWT is stored in an HttpOnly, Secure cookie.
 - All user-generated content goes through `sanitize-html` before storage or rendering.
 - Passwords are hashed with argon2id.
 
 ### Design system
 
-All design tokens (colours, shadows, radii, typography) live in `src/design-system/tailwind.config.js`. Both the admin and widget Tailwind configs extend it. Change a token there and it propagates everywhere on the next build.
+Discuss has its own design system, the Discuss Design System (DDS). Its tokens (colours, shadows, radii, and typography) and components live in `src/design-system/dds.css`, and `src/design-system/dds.md` explains how to use them. The dashboard and the widget both build from it, so a token changed there reaches both on the next `npm run build`.
 
-`client.js` uses class names prefixed with `discuss-` (e.g. `discuss-btn`, `discuss-hidden`). Tailwind's scanner cannot resolve these back to utility names, so any utility toggled via JavaScript must be defined manually in the CSS block inside `client.js`.
+The widget uses class names prefixed with `discuss-` (such as `discuss-btn` and `discuss-hidden`). Tailwind's scanner can't resolve these back to utility names, so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
 
 ## Releasing a new version
 
-Use `npm version` to bump, commit, and tag atomically — never manually edit `package.json` and `git tag` separately, as they will drift:
+Use `npm version` to bump, commit, and tag atomically. Editing `package.json` and running `git tag` separately lets them drift.
 
 ```bash
 npm version patch   # 0.3.5 → 0.3.6 (bug fixes)
@@ -133,7 +128,7 @@ This updates `package.json`, creates a commit, and creates a `vX.Y.Z` git tag in
 git push && git push --tags
 ```
 
-A pre-commit hook is installed automatically via `npm install`. It runs the full test suite before every commit — if any test fails, the commit is blocked. It also checks that `package.json` is not behind the latest git tag. Fix both before pushing.
+A pre-commit hook is installed automatically via `npm install`. It runs the unit tests before every commit and blocks the commit if any fail. It also checks that the README test badges match the test counts, that `CHANGELOG.md` has an entry for the current version, that `AGENTS.md` names the current minor version, and that `package.json` isn't behind the latest git tag. Fix what it reports before pushing.
 
 ## Testing
 
@@ -155,24 +150,23 @@ npm run test:browser:ui          # opens the Playwright UI for debugging
 
 Uses Playwright with Chromium. Tests live in `test/browser/` and are organised into `test.describe` blocks:
 
-- `theme.spec.js` — colour resolution, dark mode, semantic token hierarchy
-- `widget.spec.js` — rendering, form validation, interactions
+- `theme.spec.js` covers colour resolution, dark mode, and the semantic token hierarchy.
+- `widget.spec.js` covers rendering, form validation, and interactions.
+- `admin.spec.js` covers the dashboard's sign-in, overview, inbox, settings, domains, and search.
 
-Shared helpers (mock API, widget init, fixture data, wait utilities) live in `test/browser/helpers.js`. Import from there — do not copy helpers into spec files.
+Shared helpers (mock API, widget init, fixture data, wait utilities) live in `test/browser/helpers.js`, and the dashboard's live in `test/browser/adminHelpers.js`. Import from there instead of copying helpers into spec files.
 
-**Adding a browser test:** prefer `getByRole`, `getByPlaceholder`, and `getByText` over CSS selectors. Avoid `waitForTimeout` — use `waitForFunction` or `waitForSelector` so tests wait for the actual condition rather than a fixed delay.
+**Adding a browser test:** prefer `getByRole`, `getByPlaceholder`, and `getByText` over CSS selectors. Avoid `waitForTimeout`. Use `waitForFunction` or `waitForSelector` so tests wait for the actual condition rather than a fixed delay.
 
-### Admin E2E tests (planned)
+### Admin tests against a real server (not built yet)
 
-Admin dashboard tests are tracked at [issue #TODO](#). They require a different infrastructure from the widget tests:
+`admin.spec.js` runs the dashboard against a mocked API. Tests that drive the real Express server would need their own setup, shared by every admin spec:
 
 1. A `globalSetup` file that starts the Express server in test mode, pointing at a temporary SQLite database.
 2. A seeded admin account (`npm run setup` non-interactively, or SQL insert).
 3. Test teardown that deletes the temp database.
 
-Planned scenarios: login, comment approval/rejection, domain add/delete, primary colour change, SMTP settings, export.
-
-If you want to contribute admin tests, open a PR against that issue and discuss the approach first — the infrastructure needs to be shared across all admin specs before individual scenarios are added.
+If you want to build this, open an issue first to agree on the setup before adding scenarios.
 
 ## Reporting Bugs
 

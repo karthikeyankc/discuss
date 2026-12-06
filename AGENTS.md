@@ -1,0 +1,86 @@
+# AGENTS.md
+
+Discuss is a self-hosted comment system for static sites. A site owner runs one Node.js server with a SQLite database, adds a `<link>` and a `<script>` to their pages, and moderates everything from a dashboard at `/admin`. One server can host comments for several sites, and each site is a row in the `domains` table.
+
+These notes are for coding agents working in this repository, whether for the maintainer or for a contributor. Human contributors can read [CONTRIBUTING.md](CONTRIBUTING.md). Where the two disagree, this file describes the code as it is today.
+
+These notes match Discuss v0.5. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
+
+## Where things live
+
+| Path | What it is |
+|---|---|
+| `src/server.js` | Express entry point. |
+| `src/routes/api/comments.js` | Public API the widget calls. Posting, reading, editing, and per-site config. |
+| `src/routes/api/admin.js` | Dashboard API, behind JWT auth. |
+| `src/db/index.js`, `src/db/schema.sql` | SQLite connection, schema, and startup migrations. |
+| `src/lib/render.js` | Markdown to sanitised HTML for comment bodies. |
+| `src/lib/mailer.js` | Notification email templates and sending. |
+| `src/lib/encrypt.js` | AES-256-GCM helpers for stored SMTP credentials. |
+| `src/middleware/` | Auth and per-site CORS. |
+| `src/client/core.js` | Widget source. Builds to `public/client.js`. |
+| `src/client/admin.js` | Widget code the dashboard shares. Builds to `public/client-admin.js`. |
+| `src/design-system/dds.css` | The Discuss Design System (DDS). Tokens, base styles, and components for the dashboard and the widget. `dds.md` and `components.md` beside it explain how to use them. |
+| `src/design-system/admin.css`, `src/design-system/client.css` | Dashboard and widget entry points that import DDS. |
+| `src/client/widget.css` | Widget-only styles, appended to `public/client.css` at build time. |
+| `public/admin/app.js` | Dashboard UI. Hand-written source, even though it sits in `public/`. |
+| `docs/` | The GitHub Pages demo site, plus `docs/upgrading.md`. |
+| `test/` | Unit tests (`*.test.js`) and Playwright tests (`test/browser/`). |
+
+## Build outputs
+
+`public/client.js`, `public/client-admin.js`, `public/client.css`, and `public/admin/admin.css` are generated. Edit the source, rebuild, and commit the source and the rebuilt files together.
+
+- `npm run build` rebuilds everything. `npm run build:css` rebuilds only the dashboard CSS, and `npm run build:client` only the widget's JS and CSS.
+- Both stylesheets come from DDS, so a token or component changed in `dds.css` reaches the dashboard and the widget. Use the semantic token names (`--text-primary`, `--surface-base`, `--border-default`, `--brand-600`, and the rest) in new code.
+- Tailwind only emits a utility when it finds its name in the project's files (Markdown and `docs/` are excluded), so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
+- The widget's size is part of the product (under 20 KB gzip for JS and CSS together). CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
+
+## Tests
+
+- `npm test` runs the unit tests with Node's built-in runner. The script lists each test file by name, so a new file has to be added to both `test` and `test:coverage` in `package.json` or it never runs.
+- `npm run test:coverage` fails under 80% lines and statements or 75% branches.
+- `npm run test:browser` runs Playwright on Chromium against its own server on port 9876. Run `npx playwright install chromium` once first.
+- Add a unit test for any server change, and a browser test for any widget change.
+- In browser tests, find elements with `getByRole`, `getByPlaceholder`, or `getByText`, and wait on a condition instead of `waitForTimeout`. Shared helpers live in `test/browser/helpers.js`. Never commit `.only`.
+- The unit and browser test counts appear as badges at the top of `README.md`. Update them when the counts change.
+
+CI runs `npm audit --audit-level=high`, unit tests on Node 22, 24, and 26, the coverage gate, and the browser tests.
+
+## Security
+
+Comments come from anonymous visitors, so most bugs here are security bugs.
+
+- Escape every string before it goes into `innerHTML`, an HTML attribute, or an email template. That covers commenter names, avatar URLs, the site owner's widget options (title, placeholder), and admin-edited settings such as the honeypot question. Only comment bodies are already safe, because `render.js` sanitises them with `sanitize-html` when they're saved.
+- Scope every public read and write to the calling site. Resolve the site with `getDomainOrError` in `comments.js` and filter on `domain_id`. Filtering on `post_url` alone leaks one site's comments to another site with the same path.
+- CORS checks the request's origin against the `domains` table on every request. Don't add a static allowlist.
+- SMTP credentials are stored encrypted with `encrypt.js`. Never return them from the API or write them to logs.
+- Passwords use argon2id. The admin JWT lives in an HttpOnly, Secure cookie.
+
+## Database
+
+SQLite through `better-sqlite3`, with WAL, `busy_timeout`, and foreign keys switched on in `src/db/index.js`. `schema.sql` runs on every start. A new column is a `try { ALTER TABLE ... } catch {}` line in `src/db/index.js`, so the migration can run again safely on existing installs. The database sits at `discuss.db` in the project root unless `DB_PATH` says otherwise. Never edit or commit a `.db` file.
+
+## Code
+
+- Plain JavaScript with ES modules on Node.js 22 or later. No TypeScript, and no frontend framework.
+- Ask before adding a dependency. The widget ships to other people's sites and the server is meant to stay small.
+- Keep route handlers thin. Logic belongs in `src/lib/` or the database layer.
+- Widget class names start with `discuss-`. New widget markup uses classes instead of inline `style` attributes, so site owners can restyle it (issue #20).
+- Dashboard routes are hierarchical paths such as `/admin/domains/:id/posts/:post/comments`.
+- Write a code comment only when the reason behind the code isn't obvious from reading it.
+
+## Writing
+
+Docs, the changelog, and commit messages use British spelling and no em dashes.
+
+- Commit messages follow Conventional Commits with a scope where it helps, such as `fix(db): ...`, `feat(comments): ...`, or `chore(deps): ...`.
+- `CHANGELOG.md` follows Keep a Changelog. Each entry starts with a bold lead naming the change, then says what changed and what a self-hoster has to do about it.
+- A change that needs action on upgrade also goes in `docs/upgrading.md`.
+
+## Commits, pull requests, and releases
+
+- Don't commit, push, or open a pull request unless the person you're working for asks you to.
+- Fill in `.github/PULL_REQUEST_TEMPLATE.md`, including the breaking-changes section when a behaviour changes.
+- `npm install` installs `scripts/pre-commit.sh` as a git hook. It runs the unit tests and checks the README badges, the CHANGELOG entry, the version named at the top of this file, and the version against the latest tag. Fix what it reports instead of skipping it with `--no-verify`.
+- Releases belong to the maintainer. Confirm the version number with them before running `npm version`. A release's title is the version alone, such as `v0.5.10`.
