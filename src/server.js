@@ -4,7 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { dynamicCors } from './middleware/cors.js';
-import { PORT, HOST } from './config.js';
+import { PORT, HOST, TRUST_PROXY } from './config.js';
 import db from './db/index.js';
 
 const require = createRequire(import.meta.url);
@@ -19,9 +19,10 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Trust the first proxy (Nginx/Apache) — required for express-rate-limit to
-// read the real client IP from X-Forwarded-For in production.
-app.set('trust proxy', 1);
+// Which proxies may set X-Forwarded-For. The default trusts only a proxy on
+// this machine, such as Nginx, so a visitor can't pick their own IP by sending
+// the header straight to Node.
+app.set('trust proxy', TRUST_PROXY);
 
 // Security headers middleware
 app.use((req, res, next) => {
@@ -39,11 +40,11 @@ app.use((req, res, next) => {
 
 // Parsers
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Dynamic CORS for API routes
-app.use('/api', dynamicCors);
+// Registered sites may call the public comments API from their own pages. The
+// dashboard API gets no CORS headers, so only the dashboard can use it.
+app.use('/api/comments', dynamicCors);
 
 // Cache control for GET requests (can be refined per route if needed)
 app.use((req, res, next) => {

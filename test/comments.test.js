@@ -596,3 +596,99 @@ test('PATCH returns 404 for a soft-deleted comment', async () => {
     });
     assert.equal(patch.statusCode, 404);
 });
+
+// --- Replies stay in their own thread and site ---
+
+const otherSite = db.prepare(
+    'INSERT INTO domains (domain, site_name, admin_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+).run('third.example', 'Third Site', adminId, Date.now(), Date.now()).lastInsertRowid;
+
+function insertComment(domain, postUrl, extra = {}) {
+    const now = Date.now();
+    return db.prepare(`
+        INSERT INTO comments (name, email, content, content_raw, created_at, updated_at, post_url, domain_id, is_deleted)
+        VALUES ('Bob', '', '<p>hi</p>', 'hi', ?, ?, ?, ?, ?)
+    `).run(now, now, postUrl, domain, extra.is_deleted || 0).lastInsertRowid;
+}
+
+test('a reply to a comment on another site is refused', async () => {
+    const parentId = insertComment(otherSite, '/shared-path');
+    const res = await req('POST', '/api/comments', {
+        body: { ...validPost, post_url: '/shared-path', parent_id: parentId },
+    });
+    assert.equal(res.statusCode, 400);
+    const parent = db.prepare('SELECT reply_count FROM comments WHERE id = ?').get(parentId);
+    assert.equal(parent.reply_count, 0);
+});
+
+test('a reply to a comment on another post is refused', async () => {
+    const parentId = insertComment(domainId, '/post-a');
+    const res = await req('POST', '/api/comments', {
+        body: { ...validPost, post_url: '/post-b', parent_id: parentId },
+    });
+    assert.equal(res.statusCode, 400);
+});
+
+test('a reply to a deleted comment is refused', async () => {
+    const parentId = insertComment(domainId, '/post-deleted-parent', { is_deleted: 1 });
+    const res = await req('POST', '/api/comments', {
+        body: { ...validPost, post_url: '/post-deleted-parent', parent_id: parentId },
+    });
+    assert.equal(res.statusCode, 400);
+});
+
+test('a reply in the same thread is accepted and counted', async () => {
+    const parentId = insertComment(domainId, '/post-thread');
+    const res = await req('POST', '/api/comments', {
+        body: { ...validPost, post_url: '/post-thread', parent_id: parentId },
+    });
+    assert.equal(res.statusCode, 201);
+    const parent = db.prepare('SELECT reply_count FROM comments WHERE id = ?').get(parentId);
+    assert.equal(parent.reply_count, 1);
+});
+
+// --- Edits are checked like new comments ---
+
+test('an edit sent from another site is refused', async () => {
+    const post = await req('POST', '/api/comments', { body: { ...validPost, post_url: '/edit-cross-site' } });
+    const { id, editToken } = post._body;
+    const patch = await req('PATCH', `/api/comments/${id}`, {
+        origin: 'https://third.example',
+        body: { content: 'edited from elsewhere' },
+        headers: { 'x-edit-token': editToken },
+    });
+    assert.equal(patch.statusCode, 403);
+    const row = db.prepare('SELECT content_raw FROM comments WHERE id = ?').get(id);
+    assert.equal(row.content_raw, validPost.content);
+});
+
+test('an edit that adds a blocked word goes back to moderation', async () => {
+    db.prepare('UPDATE domains SET blocked_words = ? WHERE id = ?').run(JSON.stringify(['spamword']), domainId);
+    try {
+        const post = await req('POST', '/api/comments', { body: { ...validPost, post_url: '/edit-blocked' } });
+        const { id, editToken } = post._body;
+        assert.equal(db.prepare('SELECT is_approved FROM comments WHERE id = ?').get(id).is_approved, 1);
+
+        const patch = await req('PATCH', `/api/comments/${id}`, {
+            body: { content: 'now with spamword in it' },
+            headers: { 'x-edit-token': editToken },
+        });
+        assert.equal(patch.statusCode, 200);
+        assert.equal(db.prepare('SELECT is_approved FROM comments WHERE id = ?').get(id).is_approved, 0);
+    } finally {
+        db.prepare('UPDATE domains SET blocked_words = NULL WHERE id = ?').run(domainId);
+    }
+});
+
+test('a clean edit does not approve a held comment', async () => {
+    const post = await req('POST', '/api/comments', { body: { ...validPost, post_url: '/edit-held' } });
+    const { id, editToken } = post._body;
+    db.prepare('UPDATE comments SET is_approved = 0 WHERE id = ?').run(id);
+
+    const patch = await req('PATCH', `/api/comments/${id}`, {
+        body: { content: 'a perfectly clean edit' },
+        headers: { 'x-edit-token': editToken },
+    });
+    assert.equal(patch.statusCode, 200);
+    assert.equal(db.prepare('SELECT is_approved FROM comments WHERE id = ?').get(id).is_approved, 0);
+});

@@ -7,6 +7,7 @@ import { encrypt, decrypt } from '../../lib/encrypt.js';
 import { sendTestEmail, previewEmailHtml } from '../../lib/mailer.js';
 import defaultDb from '../../db/index.js';
 import { authenticateAdmin, generateToken } from '../../middleware/auth.js';
+import { requireSameOriginWrites } from '../../middleware/same-origin.js';
 
 function getGravatarUrl(email) {
     const hash = crypto.createHash('md5').update((email || '').trim().toLowerCase()).digest('hex');
@@ -40,6 +41,7 @@ const loginRateLimit = rateLimit({
 
 export function buildAdminRouter(db) {
 const router = express.Router();
+router.use(requireSameOriginWrites);
 
 // --- Auth Routes ---
 router.post('/login', loginRateLimit, async (req, res) => {
@@ -61,7 +63,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
         res.cookie('admin_token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000 // 1 day
         });
         // JS-readable session indicator — contains no auth material.
@@ -70,7 +72,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
         res.cookie('admin_hint', '1', {
             httpOnly: false,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000
         });
 
@@ -198,13 +200,20 @@ router.patch('/domains/:id', (req, res) => {
     try {
         const now = Date.now();
 
-        // Only overwrite smtp_pass if a new one was supplied; otherwise preserve existing.
+        // Keep the stored password when none is sent, but only for the same SMTP
+        // host. Otherwise anyone who could change the settings could send the
+        // saved password to a server of their own.
         let passVal;
         if (smtp_pass && smtp_pass.trim()) {
             passVal = encrypt(smtp_pass.trim());
         } else {
-            const existing = db.prepare('SELECT smtp_pass FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
+            const existing = db.prepare('SELECT smtp_host, smtp_pass FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
             passVal = existing ? existing.smtp_pass : null;
+            const oldHost = existing ? (decrypt(existing.smtp_host) || '').trim().toLowerCase() : '';
+            const newHost = (smtp_host || '').trim().toLowerCase();
+            if (passVal && newHost && newHost !== oldHost) {
+                return res.status(400).json({ error: 'Enter the SMTP password again when you change the SMTP host.' });
+            }
         }
 
         const originsVal = allowed_origins
