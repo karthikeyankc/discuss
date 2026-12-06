@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Security
+- **Commenter names in the widget and emails**: names, reply-to names, and avatar URLs went into the page and into notification emails without escaping, so a name could carry a script. They're escaped now. Reported and fixed by Cherry7593 in #24.
+- **Commenter data in the dashboard**: the inbox, search results, posts list, and thread view inserted commenter names, emails, and post URLs without escaping, so a comment could run a script in the admin's signed-in session. All of them are escaped now, along with site names and domains.
+- **Post URLs and site names in notification emails**: both are escaped in the email HTML.
+- **Widget title, placeholder, and honeypot question**: these are escaped before they reach the page. The honeypot question is edited in the dashboard and shows on every page with the widget.
+- **`cross-spawn` 7.1.2**: clears a critical advisory in a dependency of `argon2` and `c8`. The advisory only affects Windows.
+
+### Changed
+- **Comment reads are scoped to the calling site**: `GET /api/comments` finds the site from the request's origin, the same way posting does, and returns only that site's comments. Two sites on one Discuss server no longer see each other's comments on pages with the same path. A request from an origin that isn't registered now gets `403`, as posting and `/config` already did. Contributed by Cherry7593 in #23.
+
+### Fixed
+- **View thread with unusual post URLs**: the dashboard's "View thread" link broke when a post URL contained a quote or a backslash.
+- **README thread keys**: the README said the widget reads `<link rel="canonical">`, which it stopped doing several releases ago. It now describes path-based keys and `data-url`.
+
+---
+
 ## [0.5.9] - 2026-11-01
 
 ### Added

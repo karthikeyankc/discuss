@@ -3,8 +3,8 @@
   <p>Self-hosted comments for static sites. One script tag. Your data, your server, no subscriptions.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-181%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-82%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/unit_tests-185%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-87%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <img src="https://img.shields.io/github/license/karthikeyankc/discuss" alt="License">
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -63,7 +63,7 @@
 | **Admin dashboard** | Approve, reject, pin, edit, and delete comments. Search across all threads. Everything is at `/admin`. |
 | **Full customisation** | Every colour, border, and surface is a CSS variable. Swap the widget's icons with your own SVGs, or hide them. Override the form title. Skip `client.css` entirely and write your own styles from scratch. |
 | **Gravatar with initials fallback** | Shows a commenter's Gravatar if they have one. Falls back to a clean initial avatar if they don't. |
-| **Stable thread keys** | Widget reads `<link rel="canonical">` automatically, so threads survive URL changes on Ghost, Hugo, Jekyll, and WordPress with no config. Override manually with `data-url` when needed. |
+| **Stable thread keys** | Threads are keyed by the page's path, separately for each site. Set `data-url` to a key that never changes, and a thread survives URL changes. |
 | **Comment editing** | Authors can edit their own comments within 15 minutes of posting. Edits are inline with no page reload required. The edit token is stateless: the server derives it from an HMAC-SHA256 of the comment ID and timestamp, so nothing extra is stored in the database. The token lives in memory only, so reloading the page clears it. |
 | **MIT licensed** | Free to use, self-host, and modify. |
 
@@ -131,15 +131,15 @@ The widget loads with no styles at all. Every element has a named class, so you 
 
 By default the widget uses `window.location.pathname` as the thread's identifier. If you ever rename a URL, the comments under the old path become unreachable from the widget (they're still in the database, just disconnected).
 
-The widget checks `<link rel="canonical">` automatically, so if your site already outputs canonical tags (Ghost, Hugo, Jekyll, and WordPress all do), threads survive slug changes with no extra config.
+Keys are separate for each site, so two sites on one Discuss server can each have their own `/about` thread.
 
-If you need to set the key manually, use the `data-url` attribute:
+To keep a thread when a URL changes, set the key yourself with the `data-url` attribute:
 
 ```html
 <div id="discuss-comments" data-url="/posts/my-stable-slug"></div>
 ```
 
-Pick a value that will never change: a post ID, a UUID, or a slug you're permanently committed to. `data-url` takes priority over both the canonical tag and `window.location.pathname`.
+Pick a value that will never change: a post ID, a UUID, or a slug you're permanently committed to. `data-url` takes priority over `window.location.pathname`.
 
 ### Programmatic options
 
