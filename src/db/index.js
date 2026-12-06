@@ -56,6 +56,10 @@ try {
     }
 } catch {}
 
+// Thread reads filter on the site and the post. Without this index every read
+// scans the whole comments table.
+try { db.exec('CREATE INDEX IF NOT EXISTS idx_comments_domain_post ON comments (domain_id, post_url)'); } catch {}
+
 // Fold the -wal file into the database file. That covers the migrations above,
 // and any writes a previous run left there by exiting without closing the
 // database.
