@@ -6,7 +6,7 @@ Thanks for your interest in contributing. Here's everything you need to know.
 
 - Check [existing issues](https://github.com/KarthikeyanKC/discuss/issues) to avoid duplicating effort.
 - For significant changes, open an issue first to discuss the approach before writing code.
-- All contributions are subject to the [MIT License](LICENSE).
+- Contributions are licensed under the [AGPL-3.0](LICENSE), except changes to the widget (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`), which are licensed under the [MIT License](LICENSE-MIT).
 
 ## Development Setup
 

@@ -35,7 +35,7 @@
     "comment-engine"
   ],
   "author": "Karthikeyan KC",
-  "license": "MIT",
+  "license": "AGPL-3.0-only AND MIT",
   "bugs": {
     "url": "https://github.com/KarthikeyanKC/discuss/issues"
   },

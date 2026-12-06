@@ -24,4 +24,4 @@ This project was built for personal use and runs on the author's own site. Secur
 
 ## Why disclose this
 
-Transparency. If you're evaluating this project for production use, you should know how it was built. The software is released under the MIT license, so use it, audit it, and judge it on its merits.
+Transparency. If you're evaluating this project for production use, you should know how it was built. The server is released under the AGPL-3.0 and the widget under the MIT License, so use it, audit it, and judge it on its merits.

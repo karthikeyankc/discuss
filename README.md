@@ -56,7 +56,7 @@
 |---|---|
 | **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip; `client.css` is 12.1 KB gzip. Total: ~18.8 KB. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
-| **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. Commenters get a live preview as they type. |
+| **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
 | **Spam protection** | Honeypot field catches bots silently. Blocked word list queues matching comments for manual review. Both are configurable per domain. |
 | **Email notifications** | Get notified when a new comment arrives or when someone replies. Visitors get notified when someone replies to them too. SMTP credentials are stored encrypted (AES-256-GCM). |
@@ -65,7 +65,7 @@
 | **Gravatar with initials fallback** | Shows a commenter's Gravatar if they have one. Falls back to a clean initial avatar if they don't. |
 | **Stable thread keys** | Threads are keyed by the page's path, separately for each site. Set `data-url` to a key that never changes, and a thread survives URL changes. |
 | **Comment editing** | Authors can edit their own comments within 15 minutes of posting. Edits are inline with no page reload required. The edit token is stateless: the server derives it from an HMAC-SHA256 of the comment ID and timestamp, so nothing extra is stored in the database. The token lives in memory only, so reloading the page clears it. |
-| **MIT licensed** | Free to use, self-host, and modify. |
+| **Open source** | The server is AGPL-3.0, and the widget you embed is MIT. Free to use, self-host, and modify. |
 
 ---
 
@@ -960,14 +960,21 @@ To avoid this situation, pin threads to a stable key using `data-url`. See [Stab
 
 ## Roadmap
 
+The plugin work follows the [plugin design](docs/design/plugins.md).
+
 | Version | Feature | Status |
 |---|---|---|
-| v0.6.0 | Import comments | Planned |
-| v0.6.0 | Comment reporting | Planned |
-| v1.0.0 | Likes and reactions, as an engagement plugin | Planned |
-| v1.0.0 | Comment sorting (newest, oldest, most liked) | Planned |
-| v1.0.0 | Rate limiting per domain and IP address | Planned |
-| v1.1.0 | Comment mentions | Planned |
+| v0.7.0 | Plugin hooks, with official math, code highlighting, and Akismet plugins | In progress |
+| v0.7.0 | Hold-for-review mode and a spam view in the dashboard | Planned |
+| Later | Likes and reactions, as an engagement plugin | Planned |
+| Later | A signed plugin index and installing plugins from the dashboard | Planned |
+| Later | Webhooks | Planned |
+| Later | Import comments from Disqus and WordPress | Planned |
+| Later | Comment reporting | Planned |
+| Later | Comment sorting by newest and oldest | Planned |
+| Later | Rate limiting per site and IP address | Planned |
+| Later | Comment mentions | Planned |
+| Later | A server-rendered dashboard | Planned |
 
 Have a feature request? [Open an issue](https://github.com/karthikeyankc/discuss/issues) and let's talk about it.
 
@@ -1011,4 +1018,10 @@ See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 
-MIT © [Karthikeyan KC](https://github.com/KarthikeyanKC)
+The Discuss server is licensed under the [GNU Affero General Public License v3.0](LICENSE). You can run, change, and share it freely. If you run a changed version for other people over a network, you have to offer them its source.
+
+The widget that sites embed (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`) is licensed under the [MIT License](LICENSE-MIT), so embedding it puts no conditions on your site.
+
+Discuss v0.6.2 and earlier were released under the MIT License, and those releases stay under it.
+
+© [Karthikeyan KC](https://github.com/KarthikeyanKC)
