@@ -185,9 +185,6 @@ export class DiscussWidget {
         el.style.setProperty('--brand-700', scale[700]);
         el.style.setProperty('--brand-800', scale[800]);
         el.style.setProperty('--brand-900', scale[900]);
-        el.style.setProperty('--accent-fg',      scale[700]);
-        el.style.setProperty('--accent-surface',  scale[50]);
-        el.style.setProperty('--focus-ring',      scale[700]);
     }
 
     watchPrimaryColor() {
@@ -212,9 +209,9 @@ export class DiscussWidget {
             --text-primary: #f8fafc; --text-secondary: #e2e8f0; --text-tertiary: #cbd5e1; --text-muted: #94a3b8; --text-subtle: #64748b;
             --surface-base: #111827; --surface-inset: #0a1120; --surface-overlay: #1e293b;
             --border-default: #475569; --border-subtle: #334155; --border-control: #475569; --border-button: #334155; --border-strong: #94a3b8;
-            --accent-fg: #93c5fd;
-            --accent-surface: color-mix(in srgb, #1e40af 32%, #111827);
-            --focus-ring: #93c5fd;
+            --accent-fg: var(--brand-300);
+            --accent-surface: color-mix(in srgb, var(--brand-800) 32%, #111827);
+            --focus-ring: var(--brand-300);
         }
         ${this.darkSelector} #discuss-comments .discuss-comment-body pre {
             background: var(--surface-base);

@@ -3,6 +3,13 @@
 /* Docs mention class names that the dashboard and widget never use. */
 @source not "../../docs";
 @source not "../../**/*.md";
+@source not "../../LICENSE*";
+@source not "../../test";
+@source not "../../src/routes";
+@source not "../../src/lib";
+@source not "../../src/db";
+@source not "../../src/middleware";
+@source not "../../scripts";
 
 /* ── Sidebar overrides — wider, more breathing room ── */
 @layer components {
