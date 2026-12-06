@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Accessibility statement**: `ACCESSIBILITY.md` sets WCAG 2.2 AA as the goal, lists what works and the known gaps, and says how to report a barrier.
 
 ### Fixed
+- **"database is locked" at startup**: Discuss switched the database to WAL before setting its busy timeout, so a second process opening the same database at that moment, such as a backup job or a parallel test run, made startup fail instead of wait. The timeout is now set first.
 - **Reporting a vulnerability**: `SECURITY.md` said not to report vulnerabilities in public issues, then asked for a public issue. It now points to GitHub's private vulnerability reporting.
 
 ---
