@@ -310,7 +310,7 @@ const app = {
     },
 
     _esc(s) {
-        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
 
     // ── Renderer (shared avatar/tooltip logic from DiscussAdminWidget) ────
@@ -501,16 +501,16 @@ const app = {
                 <div class="inbox-avatar" style="overflow:hidden">${avatarHtml}</div>
                 <div style="flex:1;min-width:0">
                     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.25rem">
-                        <span style="font-weight:600;font-size:0.875rem;color:var(--t1)">${c.name}</span>
+                        <span style="font-weight:600;font-size:0.875rem;color:var(--t1)">${this._esc(c.name)}</span>
                         ${emailTip}
                         ${statusBadge}
-                        <span class="badge badge-neutral">${c.domain}</span>
+                        <span class="badge badge-neutral">${this._esc(c.domain)}</span>
                         <span style="font-size:0.8125rem;color:var(--t4);margin-left:auto;white-space:nowrap">${date}</span>
                     </div>
                     <div class="inbox-excerpt">${c.content}</div>
                     <div style="font-size:0.75rem;color:var(--t5);margin-bottom:0.625rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                        <a href="${fullUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--t5);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${fullUrl}</a>
-                        <a href="#" style="color:var(--accent-fg);font-weight:500;white-space:nowrap;text-decoration:none;flex-shrink:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.preventDefault();app.inboxViewThread(${c.domain_id},'${c.post_url.replace(/'/g, "\\'")}')">View thread →</a>
+                        <a href="${this._esc(fullUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--t5);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${this._esc(fullUrl)}</a>
+                        <a href="#" style="color:var(--accent-fg);font-weight:500;white-space:nowrap;text-decoration:none;flex-shrink:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.preventDefault();app.inboxViewThread(${Number(c.domain_id)}, ${this._esc(JSON.stringify(c.post_url))})">View thread →</a>
                     </div>
                     <div style="display:flex;gap:0.25rem;flex-wrap:wrap;align-items:center">
                         ${c.is_approved
@@ -770,8 +770,8 @@ const app = {
                 const pending = d.pending_count > 0
                     ? `<span class="badge badge-warning" style="margin-left:0.5rem">${d.pending_count} pending</span>` : '';
                 tr.innerHTML = `
-                    <td class="font-medium">${d.domain}${pending}</td>
-                    <td style="color:var(--t2)">${d.site_name}</td>
+                    <td class="font-medium">${this._esc(d.domain)}${pending}</td>
+                    <td style="color:var(--t2)">${this._esc(d.site_name)}</td>
                     <td style="color:var(--t3)">${d.total_count || 0}</td>
                     <td class="text-right" style="white-space:nowrap">
                         <button onclick="app.openSettings(${d.id})" class="btn btn-ghost btn-sm">
@@ -1285,7 +1285,7 @@ const app = {
                     <div class="empty-state">
                         <div style="margin-bottom:1rem;color:var(--t4)"><i data-lucide="file-text" style="width:2rem;height:2rem"></i></div>
                         <div class="empty-title">No posts yet</div>
-                        <p class="empty-desc">Posts will appear here once visitors start leaving comments on <strong>${name}</strong>.</p>
+                        <p class="empty-desc">Posts will appear here once visitors start leaving comments on <strong>${this._esc(name)}</strong>.</p>
                     </div>
                 </td></tr>`;
                 if (window.lucide) lucide.createIcons();
@@ -1296,9 +1296,10 @@ const app = {
                 const tr = document.createElement('tr');
                 tr.style.cursor = 'pointer';
                 tr.onclick = () => this.selectPost(p.post_url);
+                const postHref = this._esc(this.postFullUrl(this.currentDomainName, p.post_url));
                 tr.innerHTML = `
-                    <td class="font-medium truncate max-w-xs" title="${this.postFullUrl(this.currentDomainName, p.post_url)}">
-                        <a href="${this.postFullUrl(this.currentDomainName, p.post_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-fg);text-decoration:none" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.stopPropagation()">${this.postFullUrl(this.currentDomainName, p.post_url)}</a>
+                    <td class="font-medium truncate max-w-xs" title="${postHref}">
+                        <a href="${postHref}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-fg);text-decoration:none" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.stopPropagation()">${postHref}</a>
                     </td>
                     <td style="color:var(--t2)">${p.comment_count}</td>
                     <td class="text-sm" style="color:var(--t3)">${new Date(p.last_comment_at).toLocaleString()}</td>`;

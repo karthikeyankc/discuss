@@ -254,3 +254,21 @@ test('notification email escapes a display name', async () => {
         assert.doesNotMatch(email.html, /<img src=x/);
     }
 });
+
+test('notification email escapes the post URL and site name', async () => {
+    sentEmails.length = 0;
+    const domain = makeDomain({ site_name: '<b>Site</b>' });
+    const post_url = '/x"><img src=x onerror=alert(1)>';
+    await sendCommentNotification(domain, { name: 'Ann', content: '<p>Hi</p>', post_url });
+    await sendReplyNotification(domain, {
+        name: 'Jane', email: 'jane@test.com', content: '<p>Original</p>', post_url,
+    }, { name: 'Ann', content: '<p>Reply</p>', post_url });
+
+    assert.equal(sentEmails.length, 2);
+    for (const email of sentEmails) {
+        assert.doesNotMatch(email.html, /<img src=x/);
+        assert.doesNotMatch(email.html, /<b>Site<\/b>/);
+        assert.match(email.html, /&lt;b&gt;Site&lt;\/b&gt;/);
+        assert.match(email.html, /\/x&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;/);
+    }
+});

@@ -46,3 +46,20 @@ test('a visitor display name cannot inject markup into the comment header', asyn
     assert.match(html, /&lt;svg onload=alert\(1\)&gt;/);
     assert.match(html, /src="https:\/\/www\.gravatar\.com\/avatar\/abc\?d=404&quot; onerror=&quot;alert\(1\)"/);
 });
+
+test('the widget form escapes the placeholder and honeypot question', async () => {
+    const { DiscussWidget } = await import('../src/client/core.js');
+    const widget = new DiscussWidget({
+        container: { innerHTML: '', style: { setProperty() {} } },
+        serverUrl: 'http://comments.test',
+        postUrl: '/post',
+        placeholder: '"><img src=x onerror=alert(1)>',
+    });
+    widget.config = { honeypot_question: '"><svg onload=alert(1)>' };
+    const html = widget.renderForm(0);
+
+    assert.doesNotMatch(html, /<img src=x/);
+    assert.doesNotMatch(html, /<svg onload/);
+    assert.match(html, /placeholder="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/);
+    assert.match(html, /placeholder="&quot;&gt;&lt;svg onload=alert\(1\)&gt;"/);
+});

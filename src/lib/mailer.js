@@ -26,14 +26,15 @@ function buildTransport(domain) {
     });
 }
 
+// Escaped for HTML, because post_url comes from the commenter.
 function fullPostUrl(domain, postUrl) {
-    return `https://${domain.domain}${postUrl}`;
+    return escapeHtml(`https://${domain.domain}${postUrl}`);
 }
 
 function emailFooter(domain, { isCommenter = false } = {}) {
     const reason = isCommenter
-        ? `You're receiving this because you commented on ${domain.site_name}.`
-        : `You're receiving this because notifications are enabled for ${domain.site_name}.`;
+        ? `You're receiving this because you commented on ${escapeHtml(domain.site_name)}.`
+        : `You're receiving this because notifications are enabled for ${escapeHtml(domain.site_name)}.`;
     return `
   <div style="padding:1rem 1.75rem;border-top:1px solid #e2e8f0;font-size:0.75rem;color:#94a3b8">
     <p style="margin:0 0 0.25rem">${reason}</p>
@@ -55,7 +56,7 @@ function commentEmailHtml({ domain, comment, isReply }) {
   </div>
   <div style="padding:1.75rem">
     <h2 style="margin:0 0 0.25rem;font-size:1.0625rem;color:#0f172a">
-      ${isReply ? 'New reply to your comment' : 'New comment'} on <em>${domain.site_name}</em>
+      ${isReply ? 'New reply to your comment' : 'New comment'} on <em>${escapeHtml(domain.site_name)}</em>
     </h2>
     <p style="margin:0 0 1.25rem;font-size:0.875rem;color:#64748b">
       <a href="${postUrl}" style="color:#64748b;text-decoration:none">${postUrl}</a>
@@ -119,7 +120,7 @@ function buildReplyToCommenterHtml(domain, parentComment, replyComment) {
   </div>
   <div style="padding:1.75rem">
     <h2 style="margin:0 0 1.25rem;font-size:1.0625rem;color:#0f172a">
-      <strong>${escapeHtml(replyComment.name)}</strong> replied to your comment on <em>${domain.site_name}</em>
+      <strong>${escapeHtml(replyComment.name)}</strong> replied to your comment on <em>${escapeHtml(domain.site_name)}</em>
     </h2>
     <div style="border-left:3px solid #e2e8f0;padding:0.75rem 1rem;margin-bottom:1rem;background:#f8fafc;border-radius:0 6px 6px 0">
       <p style="margin:0 0 0.25rem;font-size:0.75rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em">Your comment</p>
@@ -172,7 +173,7 @@ export async function sendTestEmail(domain) {
     ${logoSrc() ? `<img src="${logoSrc()}" alt="Discuss" style="height:28px;width:auto;display:inline-block">` : `<span style="color:#1e40af;font-size:1rem;font-weight:700">Discuss</span>`}
   </div>
   <div style="padding:1.75rem">
-    <p style="font-size:1rem;color:#0f172a;margin:0 0 0.5rem">Your email notifications are set up for <strong>${domain.site_name}</strong>.</p>
+    <p style="font-size:1rem;color:#0f172a;margin:0 0 0.5rem">Your email notifications are set up for <strong>${escapeHtml(domain.site_name)}</strong>.</p>
     <p style="font-size:0.875rem;color:#64748b;margin:0">You will receive alerts at this address when new comments are posted.</p>
   </div>
   ${emailFooter(domain)}
