@@ -1,6 +1,7 @@
 import express from 'express';
 import defaultDb from '../../db/index.js';
 import { renderMarkdown } from '../../lib/render.js';
+import { hasBlockedWord } from '../../lib/blocked-words.js';
 import { sendCommentNotification, sendReplyNotification } from '../../lib/mailer.js';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
@@ -40,6 +41,20 @@ function getDomainOrError(req, res) {
     }
 
     return null;
+}
+
+// The site whose dashboard the signed-in admin is using, when the request comes
+// from the dashboard instead of a registered site.
+function getAdminDomain(req, domainId) {
+    if (!domainId || !req.cookies || !req.cookies.admin_token) return null;
+    try {
+        const decoded = jwt.verify(req.cookies.admin_token, JWT_SECRET);
+        if (!decoded || !decoded.id) return null;
+        return db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?')
+            .get(parseInt(domainId, 10), decoded.id) || null;
+    } catch {
+        return null;
+    }
 }
 
 // Generate Gravatar URL (returns 404 if no image exists to allow client-side fallback)
@@ -92,17 +107,7 @@ router.post('/', (req, res) => {
     }
 
     // Domain validation — try origin/host first, then fall back to admin token + explicit domain_id
-    let domain = getDomainOrError(req, res);
-    if (!domain && domain_id && req.cookies && req.cookies.admin_token) {
-        try {
-            const decoded = jwt.verify(req.cookies.admin_token, JWT_SECRET);
-            if (decoded && decoded.id) {
-                const candidate = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?')
-                    .get(parseInt(domain_id, 10), decoded.id);
-                if (candidate) domain = candidate;
-            }
-        } catch (_) {}
-    }
+    const domain = getDomainOrError(req, res) || getAdminDomain(req, domain_id);
     if (!domain) {
         return res.status(403).json({ error: 'Unauthorized domain' });
     }
@@ -137,22 +142,19 @@ router.post('/', (req, res) => {
         }
 
         const now = Date.now();
-        const pId = parent_id ? parseInt(parent_id) : 0;
+        const pId = parseInt(parent_id, 10) || 0;
 
-        // Blocked-word check — match against raw content (case-insensitive, word boundary)
-        let isApproved = 1;
-        if (domain.blocked_words) {
-            try {
-                const words = JSON.parse(domain.blocked_words);
-                const haystack = content.toLowerCase();
-                const hit = words.some(w => {
-                    if (!w) return false;
-                    const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    return new RegExp(`\\b${escaped}\\b`).test(haystack);
-                });
-                if (hit) isApproved = 0;
-            } catch {}
+        // A reply has to answer a comment in the same thread on the same site.
+        if (pId > 0) {
+            const parent = db.prepare(
+                'SELECT id FROM comments WHERE id = ? AND domain_id = ? AND post_url = ? AND is_deleted = 0'
+            ).get(pId, domain.id, post_url);
+            if (!parent) {
+                return res.status(400).json({ error: 'The comment you replied to no longer exists' });
+            }
         }
+
+        const isApproved = hasBlockedWord(domain.blocked_words, content) ? 0 : 1;
 
         const info = db.prepare(`
             INSERT INTO comments (name, email, avatar, content, content_raw, created_at, updated_at, parent_id, post_url, domain_id, is_author, is_approved)
@@ -207,8 +209,13 @@ router.patch('/:id', (req, res) => {
     if (!token) return res.status(403).json({ error: 'Edit token required' });
     if (!content || !content.trim()) return res.status(400).json({ error: 'Content is required' });
 
-    const comment = db.prepare('SELECT id, created_at, is_deleted FROM comments WHERE id = ?').get(id);
+    const comment = db.prepare('SELECT id, created_at, is_deleted, domain_id FROM comments WHERE id = ?').get(id);
     if (!comment || comment.is_deleted) return res.status(404).json({ error: 'Comment not found' });
+
+    const domain = getDomainOrError(req, res) || getAdminDomain(req, comment.domain_id);
+    if (!domain || domain.id !== comment.domain_id) {
+        return res.status(403).json({ error: 'Unauthorized domain' });
+    }
 
     const elapsed = Date.now() - comment.created_at;
     if (elapsed > EDIT_WINDOW_MS) return res.status(403).json({ error: 'Edit window expired' });
@@ -227,8 +234,15 @@ router.patch('/:id', (req, res) => {
 
     const cleanHtml = renderMarkdown(content.trim());
     const now = Date.now();
-    db.prepare('UPDATE comments SET content = ?, content_raw = ?, edited_at = ?, updated_at = ? WHERE id = ?')
-        .run(cleanHtml, content.trim(), now, now, id);
+    // An edit that adds a blocked word goes back to moderation. An edit never
+    // approves a comment that was held.
+    const blocked = hasBlockedWord(domain.blocked_words, content.trim()) ? 1 : 0;
+    db.prepare(`
+        UPDATE comments
+        SET content = ?, content_raw = ?, edited_at = ?, updated_at = ?,
+            is_approved = CASE WHEN ? THEN 0 ELSE is_approved END
+        WHERE id = ?
+    `).run(cleanHtml, content.trim(), now, now, blocked, id);
 
     res.json({ id, edited_at: now });
 });
