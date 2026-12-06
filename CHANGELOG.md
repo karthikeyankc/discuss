@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.2] - 2026-12-07
+
+### Removed
+- **`fav_count`**: the comments table had a `fav_count` column that nothing wrote or showed, and `GET /api/comments` always returned it as `0`. The column and the field are gone, and the first start drops the column from existing databases. Likes come back later as part of an engagement plugin. If a custom client reads `fav_count`, remove it.
+
+---
+
 ## [0.6.1] - 2026-12-07
 
 ### Security

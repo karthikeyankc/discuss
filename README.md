@@ -857,6 +857,10 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.6.2
+
+**Removed:** the unused `fav_count` field. Nothing ever wrote it, and the API always returned `0`. The first start drops the column. Likes come back later as part of an engagement plugin.
+
 ### v0.6.1
 
 **Security:** the dashboard API now answers only the dashboard. Before this, a script on a registered site could make signed-in requests to it, which mattered most when the site and Discuss share a parent domain. Changing the SMTP host now asks for the password again, replies have to stay in their own thread, and edits are checked against the blocked-word list. Upgrade as soon as you can.
