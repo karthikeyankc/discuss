@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="/public/client.css">
+</head>
+<body>
+  <div id="discuss-comments"></div>
+  <script src="/public/client.js"></script>
+  <script>
+    // Created right after client.js, the way issue #19 describes. ?no-container
+    // leaves the container out, like the README's programmatic example used to.
+    const options = { title: 'Leave a note' };
+    if (!location.search.includes('no-container')) {
+      options.container = document.getElementById('discuss-comments');
+    }
+    new DiscussWidget(options);
+  </script>
+</body>
+</html>
