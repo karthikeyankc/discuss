@@ -358,19 +358,19 @@ const app = {
         this._initRenderer();
         this._enterSearchMode();
         const list = document.getElementById('inbox-list');
-        list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--t4)"><span class="spinner spinner-md"></span></div>';
+        list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-muted)"><span class="spinner spinner-md"></span></div>';
         try {
             const res = await fetch(`/api/admin/search?q=${encodeURIComponent(q)}`);
             if (!res.ok) throw new Error();
             const comments = await res.json();
             if (comments.length === 0) {
-                list.innerHTML = `<div style="padding:3rem;text-align:center;color:var(--t4)">
+                list.innerHTML = `<div style="padding:3rem;text-align:center;color:var(--text-muted)">
                     <p style="font-size:0.9375rem">No results for "<strong>${this._esc(q)}</strong>"</p>
                 </div>`;
                 return;
             }
             list.innerHTML = `
-                <p style="font-size:0.8125rem;color:var(--t4);margin-bottom:0.25rem">${comments.length} result${comments.length !== 1 ? 's' : ''}</p>
+                <p style="font-size:0.8125rem;color:var(--text-muted);margin-bottom:0.25rem">${comments.length} result${comments.length !== 1 ? 's' : ''}</p>
                 <div>${comments.map(c => this._buildSearchCard(c)).join('')}</div>`;
             if (window.lucide) lucide.createIcons();
         } catch {
@@ -427,7 +427,7 @@ const app = {
         this._initRenderer();
 
         const list = document.getElementById('inbox-list');
-        list.innerHTML = '<div style="padding:3rem;text-align:center;color:var(--t4)"><span class="spinner spinner-md"></span></div>';
+        list.innerHTML = '<div style="padding:3rem;text-align:center;color:var(--text-muted)"><span class="spinner spinner-md"></span></div>';
 
         try {
             const res = await fetch(`/api/admin/comments?status=${this.currentInboxStatus}`);
@@ -442,7 +442,7 @@ const app = {
                 const m = msgs[this.currentInboxStatus] || msgs.all;
                 list.innerHTML = `
                     <div class="empty-state">
-                        <div style="margin-bottom:1rem;color:var(--t4)"><i data-lucide="${m.icon}" style="width:2.5rem;height:2.5rem"></i></div>
+                        <div style="margin-bottom:1rem;color:var(--text-muted)"><i data-lucide="${m.icon}" style="width:2.5rem;height:2.5rem"></i></div>
                         <div class="empty-title">${m.title}</div>
                         <p class="empty-desc">${m.desc}</p>
                     </div>`;
@@ -491,7 +491,7 @@ const app = {
         const fullUrl = this.postFullUrl(c.domain, c.post_url);
         const checkbox = showCheckbox
             ? `<input type="checkbox" class="comment-checkbox" value="${c.id}"
-                      style="width:1rem;height:1rem;margin-top:0.375rem;flex-shrink:0;cursor:pointer;accent-color:var(--b600)"
+                      style="width:1rem;height:1rem;margin-top:0.375rem;flex-shrink:0;cursor:pointer;accent-color:var(--brand-600)"
                       onchange="app.onCheckboxChange(this)">`
             : '';
 
@@ -501,15 +501,15 @@ const app = {
                 <div class="inbox-avatar" style="overflow:hidden">${avatarHtml}</div>
                 <div style="flex:1;min-width:0">
                     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.25rem">
-                        <span style="font-weight:600;font-size:0.875rem;color:var(--t1)">${this._esc(c.name)}</span>
+                        <span style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${this._esc(c.name)}</span>
                         ${emailTip}
                         ${statusBadge}
                         <span class="badge badge-neutral">${this._esc(c.domain)}</span>
-                        <span style="font-size:0.8125rem;color:var(--t4);margin-left:auto;white-space:nowrap">${date}</span>
+                        <span style="font-size:0.8125rem;color:var(--text-muted);margin-left:auto;white-space:nowrap">${date}</span>
                     </div>
                     <div class="inbox-excerpt">${c.content}</div>
-                    <div style="font-size:0.75rem;color:var(--t5);margin-bottom:0.625rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                        <a href="${this._esc(fullUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--t5);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${this._esc(fullUrl)}</a>
+                    <div style="font-size:0.75rem;color:var(--text-subtle);margin-bottom:0.625rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+                        <a href="${this._esc(fullUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-subtle);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${this._esc(fullUrl)}</a>
                         <a href="#" style="color:var(--accent-fg);font-weight:500;white-space:nowrap;text-decoration:none;flex-shrink:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.preventDefault();app.inboxViewThread(${Number(c.domain_id)}, ${this._esc(JSON.stringify(c.post_url))})">View thread →</a>
                     </div>
                     <div style="display:flex;gap:0.25rem;flex-wrap:wrap;align-items:center">
@@ -517,7 +517,7 @@ const app = {
                             ? `<button class="discuss-action-btn" onclick="${onApprove} 0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Unapprove</span></button>`
                             : `<button class="discuss-action-btn" style="color:#16a34a" onclick="${onApprove} 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Approve</span></button>`
                         }
-                        <div style="width:1px;height:12px;background:var(--bds);margin:0 0.25rem"></div>
+                        <div style="width:1px;height:12px;background:var(--border-subtle);margin:0 0.25rem"></div>
                         <button class="discuss-action-btn" onclick="app.inboxTogglePin(${c.id}, ${c.is_pinned})">
                             ${c.is_pinned
                                 ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/><line x1="2" x2="22" y1="2" y2="22"/></svg><span>Unpin</span>`
@@ -533,7 +533,7 @@ const app = {
                             <span>Delete</span>
                         </button>
                     </div>
-                    <div id="inbox-edit-form-${c.id}" style="display:none;margin-top:0.75rem;padding:1rem;border:1px solid var(--bds);border-radius:8px;background:var(--s2)">
+                    <div id="inbox-edit-form-${c.id}" style="display:none;margin-top:0.75rem;padding:1rem;border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-inset)">
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
                             <div><label class="label">Name</label><input type="text" id="inbox-edit-name-${c.id}" class="input" value="${(c.name || '').replace(/"/g, '&quot;')}"></div>
                             <div><label class="label">Email</label><input type="email" id="inbox-edit-email-${c.id}" class="input" value="${(c.email || '').replace(/"/g, '&quot;')}"></div>
@@ -754,7 +754,7 @@ const app = {
             if (this.domains.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4">
                     <div class="empty-state">
-                        <div style="margin-bottom:1rem;color:var(--t4)"><i data-lucide="globe" style="width:2rem;height:2rem"></i></div>
+                        <div style="margin-bottom:1rem;color:var(--text-muted)"><i data-lucide="globe" style="width:2rem;height:2rem"></i></div>
                         <div class="empty-title">No domains yet</div>
                         <p class="empty-desc">Click <strong>+ Add Domain</strong> to register your first site and start collecting comments.</p>
                     </div>
@@ -771,8 +771,8 @@ const app = {
                     ? `<span class="badge badge-warning" style="margin-left:0.5rem">${d.pending_count} pending</span>` : '';
                 tr.innerHTML = `
                     <td class="font-medium">${this._esc(d.domain)}${pending}</td>
-                    <td style="color:var(--t2)">${this._esc(d.site_name)}</td>
-                    <td style="color:var(--t3)">${d.total_count || 0}</td>
+                    <td style="color:var(--text-secondary)">${this._esc(d.site_name)}</td>
+                    <td style="color:var(--text-tertiary)">${d.total_count || 0}</td>
                     <td class="text-right" style="white-space:nowrap">
                         <button onclick="app.openSettings(${d.id})" class="btn btn-ghost btn-sm">
                             <i data-lucide="settings"></i> Settings
@@ -1272,7 +1272,7 @@ const app = {
         document.getElementById('comments-breadcrumb-domain').textContent = name;
 
         const tbody = document.getElementById('posts-tbody');
-        tbody.innerHTML = `<tr><td colspan="3" style="padding:3rem;text-align:center;color:var(--t4)"><span class="spinner spinner-md"></span></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="padding:3rem;text-align:center;color:var(--text-muted)"><span class="spinner spinner-md"></span></td></tr>`;
 
         try {
             const res = await fetch(`/api/admin/domains/${this.currentDomainId}/posts`);
@@ -1283,7 +1283,7 @@ const app = {
             if (posts.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="3">
                     <div class="empty-state">
-                        <div style="margin-bottom:1rem;color:var(--t4)"><i data-lucide="file-text" style="width:2rem;height:2rem"></i></div>
+                        <div style="margin-bottom:1rem;color:var(--text-muted)"><i data-lucide="file-text" style="width:2rem;height:2rem"></i></div>
                         <div class="empty-title">No posts yet</div>
                         <p class="empty-desc">Posts will appear here once visitors start leaving comments on <strong>${this._esc(name)}</strong>.</p>
                     </div>
@@ -1301,8 +1301,8 @@ const app = {
                     <td class="font-medium truncate max-w-xs" title="${postHref}">
                         <a href="${postHref}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-fg);text-decoration:none" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.stopPropagation()">${postHref}</a>
                     </td>
-                    <td style="color:var(--t2)">${p.comment_count}</td>
-                    <td class="text-sm" style="color:var(--t3)">${new Date(p.last_comment_at).toLocaleString()}</td>`;
+                    <td style="color:var(--text-secondary)">${p.comment_count}</td>
+                    <td class="text-sm" style="color:var(--text-tertiary)">${new Date(p.last_comment_at).toLocaleString()}</td>`;
                 tbody.appendChild(tr);
             });
         } catch (err) { console.error(err); }

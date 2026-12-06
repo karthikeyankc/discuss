@@ -14,10 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **`cross-spawn` 7.1.2**: clears a critical advisory in a dependency of `argon2` and `c8`. The advisory only affects Windows.
 
 ### Changed
+- **Discuss Design System (DDS)**: the dashboard and the widget now build their styles from discuss's own design system in `src/design-system/dds.css`, forked from ken-design-system 2.0.0. `npm run build` works on a fresh clone without another repository checked out beside it, and `FULL_BUILD=1` is gone because the widget CSS always builds from source now. The dashboard's CSS comes out the same. The widget's CSS layer is now named `dds` instead of `ken`, and a few unused utility classes that had built up in `public/client.css` drop out. Self-hosters have nothing to change for this part.
 - **Comment reads are scoped to the calling site**: `GET /api/comments` finds the site from the request's origin, the same way posting does, and returns only that site's comments. Two sites on one Discuss server no longer see each other's comments on pages with the same path. A request from an origin that isn't registered now gets `403`, as posting and `/config` already did. Contributed by Cherry7593 in #23.
 
 ### Fixed
 - **View thread with unusual post URLs**: the dashboard's "View thread" link broke when a post URL contained a quote or a backslash.
+- **Dashboard colours from the shared widget code**: the comment cards, edit forms, and help icons that `src/client/admin.js` draws in the dashboard used colour tokens the dashboard's CSS never defined, so they fell back to inherited colours (the mail icon beside a commenter's name showed black instead of grey). With one set of token names in DDS, they now get their intended colours.
 - **README thread keys**: the README said the widget reads `<link rel="canonical">`, which it stopped doing several releases ago. It now describes path-based keys and `data-url`.
 
 ---

@@ -2,7 +2,7 @@
 # Pre-commit checks:
 #   1. Tests pass.
 #   2. CHANGELOG.md has an entry for the current package.json version.
-#   3. Docs are drift-free: project-context.md and (for minor releases) upgrading.md
+#   3. Docs are drift-free: AGENTS.md and (for minor releases) upgrading.md
 #      reference the current version.
 #   4. package.json version is not behind the latest git tag.
 #
@@ -78,9 +78,9 @@ fi
 minor_version=$(echo "$pkg_version" | cut -d. -f1-2)
 patch_num=$(echo "$pkg_version" | cut -d. -f3)
 
-if ! grep -q "v${minor_version}" project-context.md 2>/dev/null; then
+if ! grep -q "v${minor_version}" AGENTS.md 2>/dev/null; then
   echo ""
-  echo "  project-context.md doesn't mention v${minor_version}."
+  echo "  AGENTS.md doesn't mention v${minor_version}."
   echo "  Update it to reflect the current version before committing."
   echo ""
   exit 1

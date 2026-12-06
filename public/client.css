@@ -1,6 +1,6 @@
 /*! tailwindcss v4.3.2 | MIT License | https://tailwindcss.com */
 @layer properties;
-@layer ken {
+@layer dds {
   @layer theme, base, components, utilities;
   @layer theme {
     #discuss-comments, #discuss-comments :host {
@@ -38,7 +38,6 @@
       --text-3xl--line-height: 2.5rem;
       --text-4xl: 2.5rem;
       --text-4xl--line-height: 2.75rem;
-      --font-weight-normal: 400;
       --font-weight-medium: 500;
       --font-weight-semibold: 600;
       --tracking-wide: 0.025em;
@@ -49,8 +48,6 @@
       --shadow-sm: 0 0 0 1px rgba(15,23,42,0.06), 0 1px 2px -0.5px rgba(15,23,42,0.07), 0 2px 4px rgba(15,23,42,0.04);
       --shadow-md: 0 0 0 1px rgba(15,23,42,0.07), 0 4px 8px -2px rgba(15,23,42,0.10), 0 8px 16px rgba(15,23,42,0.07);
       --shadow-lg: 0 0 0 1px rgba(15,23,42,0.06), 0 8px 16px -4px rgba(15,23,42,0.12), 0 16px 32px rgba(15,23,42,0.08);
-      --ease-out: cubic-bezier(0, 0, 0.2, 1);
-      --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
       --animate-spin: spin 1s linear infinite;
       --default-transition-duration: 150ms;
       --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -249,6 +246,9 @@
     }
   }
   @layer utilities {
+    #discuss-comments .discuss-collapse {
+      visibility: collapse;
+    }
     #discuss-comments .discuss-visible {
       visibility: visible;
     }
@@ -260,12 +260,6 @@
     }
     #discuss-comments .discuss-static {
       position: static;
-    }
-    #discuss-comments .discuss-top-full {
-      top: 100%;
-    }
-    #discuss-comments .discuss-bottom-full {
-      bottom: 100%;
     }
     #discuss-comments .discuss-container {
       width: 100%;
@@ -287,9 +281,6 @@
     }
     #discuss-comments .discuss-mt-1 {
       margin-top: var(--spacing);
-    }
-    #discuss-comments .discuss-mt-2 {
-      margin-top: calc(var(--spacing) * 2);
     }
     #discuss-comments .discuss-mb-2 {
       margin-bottom: calc(var(--spacing) * 2);
@@ -315,9 +306,6 @@
     #discuss-comments .discuss-inline {
       display: inline;
     }
-    #discuss-comments .discuss-inline-flex {
-      display: inline-flex;
-    }
     #discuss-comments .discuss-table {
       display: table;
     }
@@ -330,9 +318,6 @@
     #discuss-comments .discuss-max-w-2xl {
       max-width: var(--container-2xl);
     }
-    #discuss-comments .discuss-max-w-prose {
-      max-width: 65ch;
-    }
     #discuss-comments .discuss-max-w-sm {
       max-width: var(--container-sm);
     }
@@ -342,23 +327,11 @@
     #discuss-comments .discuss-flex-shrink {
       flex-shrink: 1;
     }
-    #discuss-comments .discuss-flex-grow {
-      flex-grow: 1;
-    }
-    #discuss-comments .discuss-grow {
-      flex-grow: 1;
-    }
-    #discuss-comments .discuss-border-collapse {
-      border-collapse: collapse;
-    }
     #discuss-comments .discuss-transform {
       transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
     }
     #discuss-comments .discuss-cursor-pointer {
       cursor: pointer;
-    }
-    #discuss-comments .discuss-resize {
-      resize: both;
     }
     #discuss-comments .discuss-grid-cols-1 {
       grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -374,9 +347,6 @@
     }
     #discuss-comments .discuss-justify-center {
       justify-content: center;
-    }
-    #discuss-comments .discuss-gap-1 {
-      gap: var(--spacing);
     }
     #discuss-comments .discuss-gap-3 {
       gap: calc(var(--spacing) * 3);
@@ -396,12 +366,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    #discuss-comments .discuss-rounded {
-      border-radius: 0.25rem;
-    }
-    #discuss-comments .discuss-rounded-full {
-      border-radius: calc(infinity * 1px);
-    }
     #discuss-comments .discuss-border {
       border-style: var(--tw-border-style);
       border-width: 1px;
@@ -409,26 +373,11 @@
     #discuss-comments .discuss-bg-neutral-50 {
       background-color: var(--color-neutral-50);
     }
-    #discuss-comments .discuss-bg-primary-600 {
-      background-color: var(--color-primary-600);
-    }
-    #discuss-comments .discuss-bg-success-100 {
-      background-color: var(--color-success-100);
-    }
     #discuss-comments .discuss-bg-white {
       background-color: var(--color-white);
     }
     #discuss-comments .discuss-p-4 {
       padding: calc(var(--spacing) * 4);
-    }
-    #discuss-comments .discuss-px-2\.5 {
-      padding-inline: calc(var(--spacing) * 2.5);
-    }
-    #discuss-comments .discuss-py-0\.5 {
-      padding-block: calc(var(--spacing) * 0.5);
-    }
-    #discuss-comments .discuss-py-3 {
-      padding-block: calc(var(--spacing) * 3);
     }
     #discuss-comments .discuss-text-left {
       text-align: left;
@@ -440,10 +389,6 @@
       font-size: var(--text-sm);
       line-height: var(--tw-leading, var(--text-sm--line-height));
     }
-    #discuss-comments .discuss-text-xs {
-      font-size: var(--text-xs);
-      line-height: var(--tw-leading, var(--text-xs--line-height));
-    }
     #discuss-comments .discuss-font-medium {
       --tw-font-weight: var(--font-weight-medium);
       font-weight: var(--font-weight-medium);
@@ -454,56 +399,20 @@
     #discuss-comments .discuss-text-primary-600 {
       color: var(--color-primary-600);
     }
-    #discuss-comments .discuss-text-success-700 {
-      color: var(--color-success-700);
-    }
-    #discuss-comments .discuss-uppercase {
-      text-transform: uppercase;
-    }
     #discuss-comments .discuss-italic {
       font-style: italic;
-    }
-    #discuss-comments .discuss-overline {
-      text-decoration-line: overline;
     }
     #discuss-comments .discuss-underline {
       text-decoration-line: underline;
     }
-    #discuss-comments .discuss-shadow {
-      --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    }
-    #discuss-comments .discuss-ring {
-      --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-      box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
-    }
-    #discuss-comments .discuss-outline {
-      outline-style: var(--tw-outline-style);
-      outline-width: 1px;
-    }
     #discuss-comments .discuss-blur {
       --tw-blur: blur(8px);
-      filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
-    }
-    #discuss-comments .discuss-filter {
       filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
     }
     #discuss-comments .discuss-transition {
       transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
       transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
       transition-duration: var(--tw-duration, var(--default-transition-duration));
-    }
-    #discuss-comments .discuss-ease-DEFAULT {
-      --tw-ease: var(--ease-DEFAULT);
-      transition-timing-function: var(--ease-DEFAULT);
-    }
-    #discuss-comments .discuss-ease-in-out {
-      --tw-ease: var(--ease-in-out);
-      transition-timing-function: var(--ease-in-out);
-    }
-    #discuss-comments .discuss-ease-out {
-      --tw-ease: var(--ease-out);
-      transition-timing-function: var(--ease-out);
     }
     #discuss-comments .discuss-select-none {
       -webkit-user-select: none;
@@ -2163,76 +2072,6 @@
   syntax: "*";
   inherits: false;
 }
-@property --tw-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-inset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-shadow-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-shadow-alpha {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-@property --tw-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-inset-ring-color {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-inset-ring-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-ring-inset {
-  syntax: "*";
-  inherits: false;
-}
-@property --tw-ring-offset-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tw-ring-offset-color {
-  syntax: "*";
-  inherits: false;
-  initial-value: #fff;
-}
-@property --tw-ring-offset-shadow {
-  syntax: "*";
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --tw-outline-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
-}
 @property --tw-blur {
   syntax: "*";
   inherits: false;
@@ -2286,10 +2125,6 @@
   syntax: "*";
   inherits: false;
 }
-@property --tw-ease {
-  syntax: "*";
-  inherits: false;
-}
 @property --tw-leading {
   syntax: "*";
   inherits: false;
@@ -2318,21 +2153,6 @@
       --tw-space-y-reverse: 0;
       --tw-border-style: solid;
       --tw-font-weight: initial;
-      --tw-shadow: 0 0 #0000;
-      --tw-shadow-color: initial;
-      --tw-shadow-alpha: 100%;
-      --tw-inset-shadow: 0 0 #0000;
-      --tw-inset-shadow-color: initial;
-      --tw-inset-shadow-alpha: 100%;
-      --tw-ring-color: initial;
-      --tw-ring-shadow: 0 0 #0000;
-      --tw-inset-ring-color: initial;
-      --tw-inset-ring-shadow: 0 0 #0000;
-      --tw-ring-inset: initial;
-      --tw-ring-offset-width: 0px;
-      --tw-ring-offset-color: #fff;
-      --tw-ring-offset-shadow: 0 0 #0000;
-      --tw-outline-style: solid;
       --tw-blur: initial;
       --tw-brightness: initial;
       --tw-contrast: initial;
@@ -2346,13 +2166,13 @@
       --tw-drop-shadow-color: initial;
       --tw-drop-shadow-alpha: 100%;
       --tw-drop-shadow-size: initial;
-      --tw-ease: initial;
       --tw-leading: initial;
       --tw-tracking: initial;
       --tw-duration: initial;
     }
   }
 }
+
 
 /* ── Widget component styles (src/client/widget.css) ── */
 /*
