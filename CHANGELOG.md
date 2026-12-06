@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Contrast tests**: browser tests now measure the contrast of comment text, links, and the post button against their background, for the default theme and three brand colours, in light and dark mode, and fail below WCAG's 4.5:1. They catch the dark-mode link bug fixed in v0.6.3, which measured 1.35:1 to 1.91:1.
+
+---
+
 ## [0.6.3] - 2026-12-07
 
 ### Changed
