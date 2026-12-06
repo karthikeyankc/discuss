@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-185%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-87%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/browser_tests-90%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <img src="https://img.shields.io/github/license/karthikeyankc/discuss" alt="License">
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -54,7 +54,7 @@
 
 | Feature | Description |
 |---|---|
-| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.6 KB gzip; `client.css` is 12.1 KB gzip. Total: ~18.7 KB. |
+| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip; `client.css` is 12.1 KB gzip. Total: ~18.8 KB. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. Commenters get a live preview as they type. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -73,9 +73,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 21.01 KB | 6.59 KB |
+| `client.js` | 21.37 KB | 6.68 KB |
 | `client.css` | 87.29 KB | 12.12 KB |
-| **Total** | **108.29 KB** | **18.71 KB** |
+| **Total** | **108.65 KB** | **18.80 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -151,6 +151,7 @@ The snippet from your admin dashboard handles everything automatically for most 
 <script src="https://discuss.example.com/client.js"></script>
 <script>
   new DiscussWidget({
+    container: document.getElementById('discuss-comments'),
     serverUrl: 'https://discuss.example.com',
     postUrl: '/posts/my-post',
     primaryColor: '#2563eb',
@@ -160,6 +161,7 @@ The snippet from your admin dashboard handles everything automatically for most 
 
 | Option | Default | Description |
 |---|---|---|
+| `container` | the `#discuss-comments` element | Element the widget renders into. A widget created this way replaces the automatic one, so the page loads comments once. |
 | `serverUrl` | inferred from script `src` | URL of your Discuss server |
 | `postUrl` | `window.location.pathname` | Thread key for this page |
 | `primaryColor` | fetched from server | Brand colour for buttons and links |

@@ -85,6 +85,46 @@ test.describe('rendering', () => {
         await expect(page.getByRole('heading', { name: 'Leave a comment' })).toBeVisible();
     });
 
+    for (const [label, query] of [['with a container', ''], ['without a container', '?no-container']]) {
+        test(`a widget created after the script replaces auto-init (${label})`, async ({ page }) => {
+            await mockApi(page);
+            const requests = [];
+            page.on('request', r => { if (r.url().includes('/api/comments')) requests.push(new URL(r.url()).pathname); });
+            await page.goto('/test/fixtures/manual.html' + query);
+            await expect(page.getByRole('heading', { name: 'Leave a note' })).toBeVisible();
+            await expect(page.getByRole('heading', { name: 'Leave a comment' })).toHaveCount(0);
+            expect(requests.filter(p => p.endsWith('/config'))).toHaveLength(1);
+            expect(requests.filter(p => p.endsWith('/api/comments'))).toHaveLength(1);
+        });
+    }
+
+    test('an older widget on the same container cannot overwrite a newer one', async ({ page }) => {
+        await mockApi(page);
+        let calls = 0;
+        await page.route('**/api/comments?*', async route => {
+            calls += 1;
+            // The first widget's comments arrive after the second widget has rendered.
+            if (calls === 1) await new Promise(r => setTimeout(r, 400));
+            await route.fulfill({ json: [] });
+        });
+        await page.goto(BASE);
+        const firstRequest = page.waitForRequest('**/api/comments?*');
+        await page.evaluate(() => {
+            const el = document.getElementById('discuss-comments');
+            el.removeAttribute('data-is-admin');
+            window.firstWidget = new window.DiscussWidget({ container: el, title: 'First' });
+        });
+        await firstRequest;
+        await page.evaluate(async () => {
+            const el = document.getElementById('discuss-comments');
+            const second = new window.DiscussWidget({ container: el, title: 'Second' });
+            await Promise.all([window.firstWidget.ready, second.ready]);
+        });
+        expect(calls).toBe(2);
+        await expect(page.getByRole('heading', { name: 'Second' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'First' })).toHaveCount(0);
+    });
+
     test('renders markdown bold and inline code in comment body', async ({ page }) => {
         await page.goto(BASE);
         await mockApi(page, {

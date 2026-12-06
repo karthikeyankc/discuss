@@ -130,10 +130,12 @@ function deriveColorScale(hex) {
 }
 
 export class DiscussWidget {
-    constructor(options) {
-        window.DiscussWidgetInstance = this;
-        this.container = options.container;
+    constructor(options = {}) {
+        this.container = options.container || document.getElementById('discuss-comments');
         if (!this.container) return;
+        // The newest widget on a container owns it, so an older one's pending fetch can't overwrite it.
+        this.container.__discussWidget = this;
+        window.DiscussWidgetInstance = this;
         this.postUrl = options.postUrl
             || this.container.dataset.url
             || window.location.pathname;
@@ -165,7 +167,7 @@ export class DiscussWidget {
         if (this.primaryColor) this.applyTheme(this.primaryColor);
 
         this.watchPrimaryColor();
-        this.init();
+        this.ready = this.init();
     }
 
     applyTheme(value) {
@@ -221,12 +223,17 @@ export class DiscussWidget {
         document.head.appendChild(style);
     }
 
+    ownsContainer() {
+        return this.container.__discussWidget === this;
+    }
+
     async init() {
         this.injectDarkStyles();
         this.container.innerHTML = '<div style="padding:1rem;color:#64748b;font-family:inherit">Loading comments…</div>';
 
         try {
             const configRes = await fetch(this.configUrl);
+            if (!this.ownsContainer()) return;
             if (configRes.ok) {
                 this.config = await configRes.json();
                 // Server colour is the fallback; per-widget primaryColor takes priority
@@ -236,9 +243,11 @@ export class DiscussWidget {
             const commentsRes = await fetch(this.fetchUrl);
             if (!commentsRes.ok) throw new Error('Failed to load comments');
             const comments = await commentsRes.json();
+            if (!this.ownsContainer()) return;
 
             this.render(comments);
         } catch (err) {
+            if (!this.ownsContainer()) return;
             this.container.innerHTML = '<div style="padding:1rem;color:#dc2626;font-family:inherit">Error loading comments.</div>';
             console.error('[Discuss]', err);
         }
@@ -694,11 +703,17 @@ export class DiscussWidget {
 
 window.DiscussWidget = DiscussWidget;
 
-// Auto-init for public facing sites
-const autoContainer = document.getElementById('discuss-comments');
-if (autoContainer && autoContainer.dataset.isAdmin !== 'true') {
+// Auto-init for public facing sites. While the page is still loading it waits
+// for the rest of the HTML, so a page that creates its own widget right after
+// this script gets only that one.
+function autoInit() {
+    const el = document.getElementById('discuss-comments');
+    if (!el || el.dataset.isAdmin === 'true' || el.__discussWidget) return;
     new DiscussWidget({
-        container: autoContainer,
-        darkSelector: autoContainer.dataset.darkSelector || null,
+        container: el,
+        darkSelector: el.dataset.darkSelector || null,
     });
 }
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoInit);
+else autoInit();
