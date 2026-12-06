@@ -80,6 +80,34 @@ test('GET returns empty array for a new post', async () => {
     assert.deepEqual(res._body, []);
 });
 
+test('GET returns 403 when the origin is not a registered domain', async () => {
+    const res = await req('GET', '/api/comments?post_url=/about', { origin: 'http://unknown.example' });
+    assert.equal(res.statusCode, 403);
+});
+
+test('GET does not return another domain\'s comments for the same path', async () => {
+    const now = Date.now();
+    const other = db.prepare(
+        'INSERT INTO domains (domain, site_name, admin_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+    ).run('other.example', 'Other Site', adminId, now, now);
+
+    await req('POST', '/api/comments', {
+        body: { name: 'Alice', content: 'on example', post_url: '/shared-about' },
+    });
+    db.prepare(
+        `INSERT INTO comments (name, email, avatar, content, content_raw, created_at, updated_at, parent_id, post_url, domain_id, is_author, is_approved)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, 1)`
+    ).run('Bob', '', '', '<p>on other</p>', 'on other', now, now, '/shared-about', other.lastInsertRowid);
+
+    const mine = await req('GET', '/api/comments?post_url=/shared-about');
+    assert.equal(mine.statusCode, 200);
+    assert.deepEqual(mine._body.map(c => c.name), ['Alice']);
+
+    const theirs = await req('GET', '/api/comments?post_url=/shared-about', { origin: 'http://other.example' });
+    assert.equal(theirs.statusCode, 200);
+    assert.deepEqual(theirs._body.map(c => c.name), ['Bob']);
+});
+
 test('GET does not expose email field', async () => {
     await req('POST', '/api/comments', { body: { ...validPost, post_url: 'https://example.com/email-test' } });
     const res = await req('GET', '/api/comments?post_url=https://example.com/email-test');
