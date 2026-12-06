@@ -856,6 +856,16 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.6.0
+
+**Security:** commenter names, emails, and post URLs are now escaped everywhere the widget, the dashboard, and notification emails show them. Before this, a comment could run a script in a reader's browser or in your signed-in dashboard. Thanks to Cherry7593 for reporting and fixing the first of these in #24. Upgrade as soon as you can.
+
+**Breaking:** reading comments now needs a registered site, the same as posting. A request from an origin that isn't under **Domains** or in a site's additional allowed origins gets `403` instead of the comments, and two sites on one server no longer see each other's comments on pages with the same path. Thanks to Cherry7593 for #23.
+
+**Breaking:** the widget's CSS layer is now named `dds` instead of `ken`, after discuss moved to its own design system. Styles that target `@layer ken` need the new name.
+
+**Fix:** a page that creates its own `new DiscussWidget()` right after `client.js` now gets one widget instead of two, and `container` defaults to the `#discuss-comments` element.
+
 ### v0.5.9
 
 **Breaking:** Node.js 22 or later is required. Node 20 reached end of life on 30 April 2026. Check with `node --version` before upgrading.

@@ -4,7 +4,7 @@ Discuss is a self-hosted comment system for static sites. A site owner runs one 
 
 These notes are for coding agents working in this repository, whether for the maintainer or for a contributor. Human contributors can read [CONTRIBUTING.md](CONTRIBUTING.md). Where the two disagree, this file describes the code as it is today.
 
-These notes match Discuss v0.5. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
+These notes match Discuss v0.6. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
 
 ## Where things live
 

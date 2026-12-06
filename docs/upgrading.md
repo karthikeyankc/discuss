@@ -1,12 +1,16 @@
 # Upgrading
 
-## Upgrading to v0.5.10
+## Upgrading to v0.6.0
 
-v0.5.10 is a security release, so upgrade as soon as you can.
+v0.6.0 fixes several ways a comment could run a script in a reader's browser or in your signed-in dashboard, so upgrade as soon as you can.
 
 Reading comments now needs a registered site, the same as posting. If the widget on your site can post today, it keeps working. A request from an origin you haven't added under **Domains**, or as an additional allowed origin, now gets `403` instead of the comments.
 
-If one Discuss server hosts several sites, check that older threads still show on the right site after upgrading. Comments written before Discuss tracked sites were assigned to your first site, and from v0.5.10 each site only shows its own.
+If one Discuss server hosts several sites, check that older threads still show on the right site after upgrading. Comments written before Discuss tracked sites were assigned to your first site, and from v0.6.0 each site only shows its own.
+
+The widget's CSS layer is now named `dds` instead of `ken`. If your stylesheet targets `@layer ken`, rename it.
+
+While a page is still loading, the widget now starts at `DOMContentLoaded`, and it skips a `#discuss-comments` element that already has a widget. If your page creates the container only after `client.js` loads, to avoid a second widget, you can drop that workaround.
 
 No manual database changes are needed.
 

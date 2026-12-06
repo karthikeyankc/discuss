@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-06
 
 ### Security
 - **Commenter names in the widget and emails**: names, reply-to names, and avatar URLs went into the page and into notification emails without escaping, so a name could carry a script. They're escaped now. Reported and fixed by Cherry7593 in #24.
