@@ -265,7 +265,7 @@ export class DiscussWidget {
         this.container.innerHTML = `
             <div class="discuss-font-sans" style="color:var(--text-primary)">
                 <div class="discuss-mb-10">
-                    <h3 class="discuss-text-lg discuss-font-semibold" style="margin:0 0 1.25rem;color:var(--text-primary)">${this.title}</h3>
+                    <h3 class="discuss-text-lg discuss-font-semibold" style="margin:0 0 1.25rem;color:var(--text-primary)">${escapeHtml(this.title)}</h3>
                     ${this.renderForm(0)}
                 </div>
                 ${roots.length > 0 ? `
@@ -608,13 +608,13 @@ export class DiscussWidget {
 
     renderForm(parentId) {
         const hpInput = this.config.honeypot_question
-            ? `<input type="text" name="honeypot_answer_given" placeholder="${this.config.honeypot_question}" style="display:none" tabindex="-1" autocomplete="off">`
+            ? `<input type="text" name="honeypot_answer_given" placeholder="${escapeHtml(this.config.honeypot_question)}" style="display:none" tabindex="-1" autocomplete="off">`
             : '';
 
         return `
             <form data-parent="${parentId}" style="width:100%">
                 <div class="discuss-form-container">
-                    <textarea name="content" class="discuss-form-textarea" placeholder="${this.placeholder}" required></textarea>
+                    <textarea name="content" class="discuss-form-textarea" placeholder="${escapeHtml(this.placeholder)}" required></textarea>
                     
                     <input type="text" name="honeypot_field" style="display:none" tabindex="-1" autocomplete="off">
                     ${hpInput}

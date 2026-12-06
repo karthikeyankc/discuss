@@ -1,5 +1,6 @@
 import { DiscussWidget } from './core.js';
 import { ICONS } from './icons.js';
+import { escapeHtml } from '../lib/escape-html.js';
 
 export class DiscussAdminWidget extends DiscussWidget {
     constructor(options) {
@@ -20,7 +21,7 @@ export class DiscussAdminWidget extends DiscussWidget {
                   onmouseenter="this.querySelector('.em-tip').style.opacity='1';this.querySelector('.em-tip').style.visibility='visible'"
                   onmouseleave="this.querySelector('.em-tip').style.opacity='0';this.querySelector('.em-tip').style.visibility='hidden'">
                 <span style="width:0.875rem;height:0.875rem;pointer-events:none;display:inline-flex">${ICONS.mail}</span>
-                <span class="em-tip" style="opacity:0;visibility:hidden;transition:opacity 120ms;position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#1e293b;color:#f8fafc;font-size:0.6875rem;padding:3px 7px;border-radius:4px;white-space:nowrap;z-index:100;pointer-events:none;line-height:normal">${c.email}</span>
+                <span class="em-tip" style="opacity:0;visibility:hidden;transition:opacity 120ms;position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#1e293b;color:#f8fafc;font-size:0.6875rem;padding:3px 7px;border-radius:4px;white-space:nowrap;z-index:100;pointer-events:none;line-height:normal">${escapeHtml(c.email)}</span>
             </span>
         `;
     }
@@ -60,13 +61,13 @@ export class DiscussAdminWidget extends DiscussWidget {
                         <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">Name</label>
                         <input type="text" id="discuss-edit-name-${c.id}"
                                style="width:100%;padding:0.5rem 0.625rem;border:1px solid var(--border-control);border-radius:6px;font-size:0.875rem;color:var(--text-primary);background:var(--surface-base)"
-                               value="${(c.name || '').replace(/"/g, '&quot;')}">
+                               value="${escapeHtml(c.name)}">
                     </div>
                     <div>
                         <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">Email</label>
                         <input type="email" id="discuss-edit-email-${c.id}"
                                style="width:100%;padding:0.5rem 0.625rem;border:1px solid var(--border-control);border-radius:6px;font-size:0.875rem;color:var(--text-primary);background:var(--surface-base)"
-                               value="${(c.email || '').replace(/"/g, '&quot;')}">
+                               value="${escapeHtml(c.email)}">
                     </div>
                 </div>
                 <div style="margin-bottom:0.75rem">
