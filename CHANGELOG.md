@@ -11,6 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Roadmap**: the README's roadmap follows the plugin design, with plugins in v0.7.0.
 - **README**: it no longer says commenters get a live preview as they type, which the widget doesn't do.
 
+### Added
+- **Code of conduct**: `CODE_OF_CONDUCT.md` adopts the Contributor Covenant 3.0.
+- **Accessibility statement**: `ACCESSIBILITY.md` sets WCAG 2.2 AA as the goal, lists what works and the known gaps, and says how to report a barrier.
+
+### Fixed
+- **Reporting a vulnerability**: `SECURITY.md` said not to report vulnerabilities in public issues, then asked for a public issue. It now points to GitHub's private vulnerability reporting.
+
 ---
 
 ## [0.6.2] - 2026-12-07
