@@ -1,46 +1,32 @@
-# Ken Design System — Component Reference
+# DDS component reference
 
 ## Setup
-Copy `tailwind.config.js` + `globals.css` into the project.
-Import `globals.css` as the stylesheet entry point.
-`globals.css` includes Tailwind Preflight via `@tailwind base`, so the reset step is already covered. The file also defines semantic CSS variables (`--s1`, `--t1`, `--focus-ring`, etc.) that composite components consume.
-Replace the `primary` color scale in `tailwind.config.js` with the brand scale
-(use `ken-design-system.html` to pick a color and export the config).
+DDS is a single Tailwind CSS 4 stylesheet, `dds.css`. The dashboard imports it from `admin.css`, and the widget imports it from `client.css`.
+
+`dds.css` includes Tailwind Preflight through `@import "tailwindcss";`, defines design tokens with `@theme`, and exposes semantic CSS variables (`--surface-base`, `--text-primary`, `--focus-ring`, and others) that composite components consume. To change the brand, replace the `--color-primary-*` values in `@theme`. The `--brand-*` variables follow them.
 
 Add Lucide for icons:
 ```html
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 ```
-Then call `lucide.createIcons()` after the DOM is ready. Icons inside `.btn` auto-size to `1em` and inherit color — no extra classes needed.
-
----
-
-## Logo mark
-The Ken DS mark is a geometric "K" in a `var(--b600)` rounded square. It updates live with the brand color.
-```html
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <rect width="32" height="32" rx="8" fill="var(--b600)"/>
-  <path d="M11 8v16M11 16l11-8M11 16l11 8"
-        stroke="white" stroke-width="2.5"
-        stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-```
-Use `width="28" height="28"` in sidebars, `width="24" height="24"` in top bars.
+Then call `lucide.createIcons()` after the DOM is ready. Icons inside `.btn` auto-size to `1em` and inherit their colour, with no extra classes.
 
 ---
 
 ## Color tokens (CSS variables, updated live with brand)
 | Variable | Stop | Use |
 |---|---|---|
-| `--b50` | 50 | Tinted page backgrounds, alert fills |
-| `--b100` | 100 | Badge backgrounds |
-| `--b200` | 200 | Borders on colored surfaces |
-| `--b600` | 600 | Buttons, links — your brand hex (passes WCAG AA) |
-| `--b700` | 700 | Hover states |
-| `--b800` | 800 | Active / pressed states |
-| `--b900` | 900 | Dark text on light brand bg |
+| `--brand-50` | 50 | Tinted page backgrounds, alert fills |
+| `--brand-100` | 100 | Badge backgrounds |
+| `--brand-200` | 200 | Borders on colored surfaces |
+| `--brand-600` | 600 | Buttons and links. Your brand hex (passes WCAG AA). |
+| `--brand-700` | 700 | Hover states |
+| `--brand-800` | 800 | Active / pressed states |
+| `--brand-900` | 900 | Dark text on light brand bg |
 
 Neutral palette (cool blue-gray): `#ffffff` `#f8fafc` `#f1f5f9` `#e2e8f0` `#cbd5e1` `#94a3b8` `#64748b` `#475569` `#334155` `#1e293b` `#111827` `#0a1120`
+
+Tailwind 4 theme variables use the same values under the `--color-*` namespace, for example `--color-primary-600`, `--color-neutral-900`, `--color-success-600`, and `--color-danger-600`. Component CSS should consume semantic variables first (`--brand-600`, `--text-primary`, `--border-control`) and reach for raw `--color-*` variables only when defining or extending the system.
 
 ---
 
@@ -49,7 +35,7 @@ Small uppercase group header. Used above component groups, form sections, sideba
 ```html
 <span class="label-overline">Section title</span>
 ```
-Color is `neutral-600` — passes WCAG AA (≥ 4.5:1) on both white and the `#f8fafc` page background. Never use `neutral-400` or `neutral-500` for text this small — they fail.
+The colour is `neutral-600`, which passes WCAG AA (≥ 4.5:1) on both white and the `#f8fafc` page background. Never use `neutral-400` or `neutral-500` for text this small, because they fail.
 
 ## Label mono
 Monospace reference label. Used below component demos to show the class name or token.
@@ -76,7 +62,7 @@ Page or section headings used in documentation, settings pages, or content layou
 ```
 Size modifiers: `btn-sm` `btn-lg`
 
-**With Lucide icons** — icons inside `.btn` auto-size to `1em`, no extra classes:
+**With Lucide icons.** Icons inside `.btn` auto-size to `1em`, with no extra classes.
 ```html
 <!-- Leading icon (most common) -->
 <button class="btn btn-primary"><i data-lucide="plus"></i> New item</button>
@@ -86,7 +72,7 @@ Size modifiers: `btn-sm` `btn-lg`
 <!-- Trailing icon (directional CTAs) -->
 <button class="btn btn-ghost">Continue <i data-lucide="arrow-right"></i></button>
 
-<!-- Icon-only — always add aria-label -->
+<!-- Icon-only. Always add aria-label. -->
 <button class="btn btn-icon" aria-label="Settings"><i data-lucide="settings"></i></button>
 ```
 
@@ -112,7 +98,7 @@ With spinner: `<button class="btn btn-secondary"><span class="spinner spinner-sm
 <!-- Select -->
 <select class="input select"><option>…</option></select>
 ```
-Note: the `<select>` trigger is styled but the dropdown list is OS-rendered — no browser allows CSS styling of the native dropdown. This is intentional; native select retains full keyboard and screen reader accessibility.
+The `<select>` trigger is styled, but the dropdown list is drawn by the OS, and no browser allows CSS styling of the native dropdown. That's deliberate, because the native select keeps full keyboard and screen reader accessibility.
 
 **Checkbox**
 ```html
@@ -124,7 +110,7 @@ Note: the `<select>` trigger is styled but the dropdown list is OS-rendered — 
   Label text
 </label>
 ```
-`.checkbox-label` sets `position:relative` in CSS — the hidden input is `position:absolute` and anchors to the nearest positioned ancestor. This is enforced by the class itself; no extra HTML attribute is needed.
+`.checkbox-label` sets `position:relative` in CSS, because the hidden input is `position:absolute` and anchors to the nearest positioned ancestor. The class itself enforces this, so no extra HTML attribute is needed.
 
 **Radio**
 ```html
@@ -134,7 +120,7 @@ Note: the `<select>` trigger is styled but the dropdown list is OS-rendered — 
   Label text
 </label>
 ```
-Same `position:relative` is set on `.radio-label` — see note above.
+`.radio-label` sets the same `position:relative`, for the same reason.
 
 ---
 
@@ -159,7 +145,7 @@ Same `position:relative` is set on `.radio-label` — see note above.
 <span class="badge badge-danger">Error</span>
 ```
 
-`badge-info` uses **fixed blue** (`#dbeafe` bg / `#1e40af` text, ~5.2:1 WCAG AA). It does **not** derive from the brand `primary` scale — semantic status colors must stay constant regardless of brand hue.
+`badge-info` uses **fixed blue** (`#dbeafe` bg / `#1e40af` text, ~5.2:1 WCAG AA). It does **not** derive from the brand `primary` scale, because semantic status colours must stay constant regardless of brand hue.
 
 ---
 
@@ -171,7 +157,7 @@ Same `position:relative` is set on `.radio-label` — see note above.
 ```
 Variants: `alert-info` `alert-success` `alert-warning` `alert-danger`
 
-`alert-info` uses **fixed blue** (`#eff6ff` bg / `#1e3a8a` text, ~9.6:1 WCAG AAA) — same fixed-blue rationale as `badge-info`.
+`alert-info` uses **fixed blue** (`#eff6ff` bg / `#1e3a8a` text, ~9.6:1 WCAG AAA), for the same reason as `badge-info`.
 
 ---
 
@@ -218,7 +204,7 @@ For image avatars: `<img class="avatar avatar-md" src="…" alt="…">`
 </div>
 ```
 
-**Tooltip placement variants** — default is above the trigger. For elements near the top of the viewport (e.g., table action buttons), use a below variant by overriding `bottom-full`/`mb-2` with `top-full`/`mt-2` and flipping the `translateY` direction. The CSS-only implementation cannot auto-flip; choose the placement intentionally and document it on the component.
+**Tooltip placement variants.** The default is above the trigger. For elements near the top of the viewport (e.g., table action buttons), use a below variant by overriding `bottom-full`/`mb-2` with `top-full`/`mt-2` and flipping the `translateY` direction. The CSS-only implementation can't flip on its own, so choose the placement on purpose and document it on the component.
 
 ```html
 <!-- Default: above -->
@@ -334,9 +320,9 @@ Delta variants: `.up` `.down` `.flat`
 
 ## App shell layouts
 
-The design system supports two composable shell variants. Both share the same base CSS properties — only the presence of the sidebar differs.
+The design system supports two composable shell variants. Both share the same base CSS properties, and only the sidebar differs.
 
-### Variant A — Navbar only
+### Variant A, navbar only
 
 Use for marketing pages, documentation, or any app that navigates via the top bar.
 
@@ -359,7 +345,7 @@ Use for marketing pages, documentation, or any app that navigates via the top ba
 ```
 
 ```css
-html, body      { height: 100%; overflow: clip; }          /* CRITICAL — see overflow:clip note */
+html, body      { height: 100%; overflow: clip; }          /* CRITICAL, see the overflow:clip note */
 .app            { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .app-navbar     { height: 52px; flex-shrink: 0; display: flex; align-items: center;
                   padding: 0 1rem; box-shadow: 0 1px 0 #e2e8f0; }
@@ -368,7 +354,7 @@ html, body      { height: 100%; overflow: clip; }          /* CRITICAL — see o
 @media (min-width: 768px) { .app-content-inner { padding: 2rem; } }
 ```
 
-### Variant B — Navbar + Sidebar
+### Variant B, navbar and sidebar
 
 Use for admin dashboards, tools, or any app where the primary navigation lives in a side panel.
 
@@ -396,7 +382,7 @@ Use for admin dashboards, tools, or any app where the primary navigation lives i
 ```
 
 ```css
-html, body      { height: 100%; overflow: clip; }          /* CRITICAL — see overflow:clip note */
+html, body      { height: 100%; overflow: clip; }          /* CRITICAL, see the overflow:clip note */
 .app            { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 .app-navbar     { height: 52px; flex-shrink: 0; display: flex; align-items: center;
                   padding: 0 1rem; box-shadow: 0 1px 0 #e2e8f0; }
@@ -414,7 +400,7 @@ html, body      { height: 100%; overflow: clip; }          /* CRITICAL — see o
 
 **Navbar content rules:**
 - Variant A: logo (left) + inline nav links + action button (right via `margin-left:auto`)
-- Variant B: logo (left) + hamburger mobile toggle (right via `margin-left:auto`). No nav links — that’s the sidebar’s job. Keeping them separate prevents duplication and follows the Apple HIG principle that the top bar signals identity/actions, not navigation.
+- Variant B: logo (left) + hamburger mobile toggle (right via `margin-left:auto`). No nav links, because that’s the sidebar’s job. Keeping them separate prevents duplication and follows the Apple HIG principle that the top bar signals identity/actions, not navigation.
 
 **Content spacing:** `.app-content` is intentionally unpadded so edge-to-edge tables, canvases, and custom panes are still possible. For normal pages, wrap the page body in `.app-content-inner` to get a comfortable gutter: `1.5rem` on small screens, `2rem` from `768px` upward.
 
@@ -424,15 +410,15 @@ html, body      { height: 100%; overflow: clip; }          /* CRITICAL — see o
 
 | State | Background | Text | Note |
 |---|---|---|---|
-| Default | transparent | `var(--t4)` | — |
-| Hover | `var(--accent-surface)` | `var(--t1)` | faint brand tint; derived to maintain contrast at any brand hue |
-| Active | `var(--accent-surface)` | `var(--accent-fg)` | brand-colored text + `font-weight:600`; `--accent-fg` is solved to ≥ 4.5:1 on `--accent-surface` |
+| Default | transparent | `var(--text-muted)` | None |
+| Hover | `var(--accent-surface)` | `var(--text-primary)` | A faint brand tint, derived to keep its contrast at any brand hue. |
+| Active | `var(--accent-surface)` | `var(--accent-fg)` | Brand-coloured text and `font-weight:600`. `--accent-fg` is solved to ≥ 4.5:1 on `--accent-surface`. |
 
 The shell `aside` / `.app-sidebar` requires `z-index: 1` so its right-edge shadow paints on top of `main`’s background (flex items paint in DOM order without it).
 
-**Active sidebar item tracking:** use a scroll listener on `.app-content` — mark the `.sidebar-item` whose section’s top edge has passed 80px below the navbar. Anchor clicks must scroll `.app-content` directly (never let the browser scroll `body` — it fights the `overflow:clip` constraint).
+**Active sidebar item tracking:** use a scroll listener on `.app-content`, and mark the `.sidebar-item` whose section’s top edge has passed 80px below the navbar. Anchor clicks must scroll `.app-content` directly (never let the browser scroll `body`, because it fights the `overflow:clip` constraint).
 
-**Mobile (`< 768px`) — Variant B only:** the sidebar becomes a fixed drawer sliding in from the **right** (logo stays left, hamburger stays right via `margin-left:auto`). Use `transform: translateX(100%)` closed / `translateX(0)` open + a backdrop overlay. Dismiss via backdrop click or **Escape** (WCAG 2.1 SC 1.4.13).
+**Mobile (`< 768px`), Variant B only:** the sidebar becomes a fixed drawer sliding in from the **right** (logo stays left, hamburger stays right via `margin-left:auto`). Use `transform: translateX(100%)` closed / `translateX(0)` open + a backdrop overlay. Dismiss via backdrop click or **Escape** (WCAG 2.1 SC 1.4.13).
 
 **Empty state**
 ```html
@@ -484,13 +470,13 @@ The shell `aside` / `.app-sidebar` requires `z-index: 1` so its right-edge shado
     <article class="max-w-prose">
       <span class="label-overline">Essay</span>
       <h1 class="page-title" style="margin-bottom:.5rem">On Writing With Clarity</h1>
-      <p style="margin:0 0 1.25rem;color:var(--t4);font-size:.875rem">By Mara Vale · 8 min read</p>
+      <p style="margin:0 0 1.25rem;color:var(--text-muted);font-size:.875rem">By Mara Vale · 8 min read</p>
       <p>Long-form content sits best on a full white page surface, not inside a floating card.</p>
     </article>
   </div>
 </main>
 ```
-Use this when the entire content column should feel like a page: editorial surfaces, publisher tools, e-sign review screens, or any reading-heavy workflow. `.app-content-page` turns the main pane white, `.app-content-inner` provides the gutter, and `max-w-prose` keeps line length in the comfortable 65ch range defined in `ken-design-system.md`.
+Use this when the entire content column should feel like a page: editorial surfaces, publisher tools, e-sign review screens, or any reading-heavy workflow. `.app-content-page` turns the main pane white, `.app-content-inner` provides the gutter, and `max-w-prose` keeps line length in the comfortable 65ch range defined in `dds.md`.
 
 **Button group**
 ```html
@@ -504,7 +490,7 @@ Use this when the entire content column should feel like a page: editorial surfa
 **Comments**
 ```html
 <div style="margin-bottom:2.5rem">
-  <h3 style="font-size:1.125rem;font-weight:600;color:var(--t1);margin:0 0 1.25rem">Leave a comment</h3>
+  <h3 style="font-size:1.125rem;font-weight:600;color:var(--text-primary);margin:0 0 1.25rem">Leave a comment</h3>
   <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
     <div class="field-group" style="flex:1;min-width:200px;margin-bottom:0">
       <label class="label">Name</label>
@@ -527,13 +513,13 @@ Use this when the entire content column should feel like a page: editorial surfa
 <div style="display:flex;flex-direction:column;gap:1.5rem">
   <!-- Top level comment -->
   <div style="display:flex;gap:1rem">
-    <span class="avatar avatar-md" style="background:var(--b100);color:var(--b900)">JD</span>
+    <span class="avatar avatar-md" style="background:var(--brand-100);color:var(--brand-900)">JD</span>
     <div style="flex:1">
       <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
-        <span style="font-weight:600;font-size:.875rem;color:var(--t1)">Jane Doe</span>
-        <span style="font-size:.875rem;color:var(--t4)">2 hours ago</span>
+        <span style="font-weight:600;font-size:.875rem;color:var(--text-primary)">Jane Doe</span>
+        <span style="font-size:.875rem;color:var(--text-muted)">2 hours ago</span>
       </div>
-      <p style="font-size:.9375rem;color:var(--t2);line-height:1.65;margin:0 0 .75rem">This is a great article! Thanks for sharing the insights on design systems. I found the elevation philosophy particularly useful.</p>
+      <p style="font-size:.9375rem;color:var(--text-secondary);line-height:1.65;margin:0 0 .75rem">This is a great article! Thanks for sharing the insights on design systems. I found the elevation philosophy particularly useful.</p>
       <div style="display:flex;gap:.5rem;align-items:center">
         <button class="btn btn-ghost" style="padding:0 .5rem;height:24px;font-size:.75rem"><i data-lucide="reply"></i> Reply</button>
         <button class="btn btn-ghost" style="padding:0 .5rem;height:24px;font-size:.75rem"><i data-lucide="share"></i> Share</button>
@@ -544,11 +530,11 @@ Use this when the entire content column should feel like a page: editorial surfa
         <span class="avatar avatar-sm">KS</span>
         <div style="flex:1">
           <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
-            <span style="font-weight:600;font-size:.875rem;color:var(--t1)">Ken Smith</span>
+            <span style="font-weight:600;font-size:.875rem;color:var(--text-primary)">Ken Smith</span>
             <span class="badge badge-info">Admin</span>
-            <span style="font-size:.875rem;color:var(--t4)">1 hour ago</span>
+            <span style="font-size:.875rem;color:var(--text-muted)">1 hour ago</span>
           </div>
-          <p style="font-size:.9375rem;color:var(--t2);line-height:1.65;margin:0 0 .75rem">Glad you found it helpful, Jane! Let me know if you have any questions.</p>
+          <p style="font-size:.9375rem;color:var(--text-secondary);line-height:1.65;margin:0 0 .75rem">Glad you found it helpful, Jane! Let me know if you have any questions.</p>
           <div style="display:flex;gap:.5rem;align-items:center">
             <button class="btn btn-ghost" style="padding:0 .5rem;height:24px;font-size:.75rem"><i data-lucide="reply"></i> Reply</button>
             <button class="btn btn-ghost" style="padding:0 .5rem;height:24px;font-size:.75rem"><i data-lucide="share"></i> Share</button>

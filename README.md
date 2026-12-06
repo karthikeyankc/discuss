@@ -54,7 +54,7 @@
 
 | Feature | Description |
 |---|---|
-| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 5.8 KB gzip; `client.css` is 12.7 KB gzip. Total: ~18.5 KB. |
+| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.5 KB gzip; `client.css` is 12.1 KB gzip. Total: ~18.7 KB. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. Commenters get a live preview as they type. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -73,9 +73,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 18.05 KB | 5.83 KB |
-| `client.css` | 92.36 KB | 12.65 KB |
-| **Total** | **110.41 KB** | **18.49 KB** |
+| `client.js` | 20.84 KB | 6.53 KB |
+| `client.css` | 87.52 KB | 12.13 KB |
+| **Total** | **108.36 KB** | **18.65 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 

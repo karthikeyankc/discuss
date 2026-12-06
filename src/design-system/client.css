@@ -1,4 +1,8 @@
-@import "@karthikeyankc/ken-design-system" layer(ken);
+@import "./dds.css" layer(dds);
+
+/* Docs mention class names that the dashboard and widget never use. */
+@source not "../../docs";
+@source not "../../**/*.md";
 
 @layer base {
   /* Disable preflight resets — the widget renders inside a host page */

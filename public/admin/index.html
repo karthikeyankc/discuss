@@ -60,7 +60,7 @@
         /* ── Inbox comment row ────────────────────── */
         .inbox-item {
             display: flex; align-items: flex-start; gap: 0.875rem;
-            padding: 1rem 0; border-bottom: 1px solid var(--bds);
+            padding: 1rem 0; border-bottom: 1px solid var(--border-subtle);
             transition: background-color 100ms;
         }
         .inbox-item:last-child { border-bottom: none; }
@@ -73,7 +73,7 @@
         .inbox-excerpt {
             font-size: 0.9375rem;
             line-height: 1.65;
-            color: var(--t2);
+            color: var(--text-secondary);
             margin: 0 0 0.25rem;
             word-break: break-word;
             overflow-wrap: break-word;
@@ -82,25 +82,25 @@
         .inbox-excerpt p:first-child { margin-top: 0; }
         .inbox-excerpt p:last-child  { margin-bottom: 0; }
         .inbox-excerpt blockquote {
-            border-left: 3px solid var(--bds);
+            border-left: 3px solid var(--border-subtle);
             padding-left: 1rem;
             margin: 0.5rem 0;
-            color: var(--t4);
+            color: var(--text-muted);
             font-style: italic;
         }
         .inbox-excerpt code {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.875em;
             padding: 0.15em 0.4em;
-            background: var(--s3);
-            color: var(--t2);
+            background: var(--surface-overlay);
+            color: var(--text-secondary);
             border-radius: 4px;
         }
         .inbox-excerpt pre {
             margin: 0.875em 0;
             padding: 1rem 1.25rem;
-            background: var(--t1);
-            color: var(--s2);
+            background: var(--text-primary);
+            color: var(--surface-inset);
             border-radius: 8px;
             overflow-x: auto;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -113,9 +113,9 @@
         .inbox-excerpt ol { list-style-type: decimal; }
         .inbox-excerpt li { margin: 0.3em 0; }
         .inbox-excerpt mark { background: #fef9c3; color: #713f12; padding: 0.1em 0.2em; border-radius: 3px; }
-        .inbox-excerpt del { color: var(--t4); text-decoration: line-through; }
+        .inbox-excerpt del { color: var(--text-muted); text-decoration: line-through; }
         .inbox-excerpt ins { text-decoration: none; background: #dcfce7; color: #15803d; padding: 0.1em 0.2em; border-radius: 3px; }
-        .inbox-excerpt cite { font-style: italic; color: var(--t3); }
+        .inbox-excerpt cite { font-style: italic; color: var(--text-tertiary); }
         .inbox-excerpt sup, .inbox-excerpt sub { font-size: 0.75em; line-height: 0; position: relative; vertical-align: baseline; }
         .inbox-excerpt sup { top: -0.5em; }
         .inbox-excerpt sub { bottom: -0.25em; }
@@ -124,8 +124,8 @@
             padding: 0.15em 0.5em 0.2em;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.8125em; line-height: 1.4;
-            color: var(--t2); background: var(--s2);
-            border: 1px solid var(--bd); border-bottom: 2px solid var(--bd-strong);
+            color: var(--text-secondary); background: var(--surface-inset);
+            border: 1px solid var(--border-default); border-bottom: 2px solid var(--border-strong);
             border-radius: 4px; white-space: nowrap; vertical-align: baseline;
         }
         .inbox-excerpt abbr[title] { text-decoration: underline dotted; cursor: help; }
@@ -135,7 +135,7 @@
             position: sticky; bottom: 0;
             display: flex; align-items: center; gap: 0.75rem;
             padding: 0.875rem 1.5rem;
-            background: var(--t1); color: var(--s1);
+            background: var(--text-primary); color: var(--surface-base);
             font-size: 0.875rem; font-weight: 500;
             box-shadow: 0 -2px 8px rgba(0,0,0,0.12); z-index: 10;
         }
@@ -149,7 +149,7 @@
         .section-heading {
             display: flex; align-items: center; gap: 0.75rem;
             padding-bottom: 0.875rem;
-            border-bottom: 1px solid var(--bds);
+            border-bottom: 1px solid var(--border-subtle);
             margin-bottom: 1.5rem;
         }
         .section-heading-icon {
@@ -169,14 +169,14 @@
         }
         .section-heading h2 {
             font-size: 1.125rem; font-weight: 600;
-            color: var(--t1); margin: 0;
+            color: var(--text-primary); margin: 0;
         }
 
         /* ── Settings form sections ─────────────────── */
         .settings-section {
             padding-bottom: 2rem;
             margin-bottom: 2rem;
-            border-bottom: 1px solid var(--bds);
+            border-bottom: 1px solid var(--border-subtle);
         }
         .settings-section:last-of-type {
             border-bottom: none;
@@ -186,9 +186,9 @@
         /* ── Stat cards: lighter, less prominent ────── */
         .stat-card {
             padding: 1rem 1.25rem;
-            border: 1px solid var(--bds);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
-            background: var(--s1);
+            background: var(--surface-base);
         }
 
         /* ── App content: white body ────────────────── */
@@ -204,10 +204,10 @@
             <div style="text-align:center;margin-bottom:2rem">
                 <img src="/logo.png" alt="Discuss" style="display:inline-block;height:48px;width:auto">
             </div>
-            <form id="login-form" style="background:#fff;border:1px solid var(--bds);border-radius:12px;padding:2rem;display:flex;flex-direction:column;gap:1.25rem">
+            <form id="login-form" style="background:#fff;border:1px solid var(--border-subtle);border-radius:12px;padding:2rem;display:flex;flex-direction:column;gap:1.25rem">
                 <div>
-                    <h1 style="font-size:1.125rem;font-weight:700;color:var(--t1);margin:0 0 0.25rem">Sign in to your dashboard</h1>
-                    <p style="font-size:0.875rem;color:var(--t4);margin:0">Discuss Admin</p>
+                    <h1 style="font-size:1.125rem;font-weight:700;color:var(--text-primary);margin:0 0 0.25rem">Sign in to your dashboard</h1>
+                    <p style="font-size:0.875rem;color:var(--text-muted);margin:0">Discuss Admin</p>
                 </div>
                 <div class="field-group">
                     <label class="label" for="login-username">Username</label>
@@ -241,21 +241,21 @@
                             aria-haspopup="true" aria-expanded="false"
                             style="display:flex;align-items:center;gap:0.375rem;background:none;border:none;cursor:pointer;padding:0.25rem;border-radius:8px;transition:background 100ms">
                         <span id="user-avatar" data-initials=""
-                              style="width:2rem;height:2rem;border-radius:50%;background:var(--b600);color:#fff;font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:0.03em;user-select:none;pointer-events:none">
+                              style="width:2rem;height:2rem;border-radius:50%;background:var(--brand-600);color:#fff;font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:0.03em;user-select:none;pointer-events:none">
                         </span>
                         <!-- inline SVG — keeps Lucide's createIcons() away from this button -->
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--t4);flex-shrink:0;pointer-events:none"><path d="m6 9 6 6 6-6"/></svg>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);flex-shrink:0;pointer-events:none"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
                     <div id="user-dropdown"
                          style="position:absolute;top:calc(100% + 6px);right:0;left:auto;min-width:180px;
-                                background:var(--s1);border-radius:8px;padding:0.25rem;
+                                background:var(--surface-base);border-radius:8px;padding:0.25rem;
                                 box-shadow:var(--surface-shadow-md);z-index:300;
                                 opacity:0;visibility:hidden;transform:translateY(-4px);
                                 transition:opacity 150ms ease-in,transform 150ms ease-in,visibility 0ms 150ms">
                         <div id="user-dropdown-name"
-                             style="padding:0.5rem 0.75rem 0.5rem;font-size:0.8125rem;font-weight:600;color:var(--t1);display:none"></div>
+                             style="padding:0.5rem 0.75rem 0.5rem;font-size:0.8125rem;font-weight:600;color:var(--text-primary);display:none"></div>
                         <div id="user-dropdown-divider"
-                             style="height:1px;background:var(--bds);margin:0.25rem 0;display:none"></div>
+                             style="height:1px;background:var(--border-subtle);margin:0.25rem 0;display:none"></div>
                         <a href="#" onclick="app.logout(); return false;"
                            style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0.75rem;font-size:0.875rem;border-radius:6px;color:var(--danger-fg);text-decoration:none;transition:background 75ms;cursor:pointer"
                            onmouseenter="this.style.background='#fef2f2'" onmouseleave="this.style.background='transparent'">
@@ -288,7 +288,7 @@
                 </a>
                 <div style="flex:1"></div>
                 <div id="help-menu-wrap" style="position:relative;">
-                    <div id="help-popover" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;right:0;background:var(--s1);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);overflow:hidden;z-index:200;">
+                    <div id="help-popover" style="display:none;position:absolute;bottom:calc(100% + 6px);left:0;right:0;background:var(--surface-base);border:1px solid var(--border-default);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.1);overflow:hidden;z-index:200;">
                         <a href="https://github.com/KarthikeyanKC/discuss#readme" target="_blank" rel="noopener" class="help-popover-item">
                             <i data-lucide="book-open"></i> Documentation
                         </a>
@@ -298,7 +298,7 @@
                         <a href="https://github.com/KarthikeyanKC/discuss" target="_blank" rel="noopener" class="help-popover-item">
                             <i data-lucide="github"></i> GitHub
                         </a>
-                        <div style="border-top:1px solid var(--bds);margin:0.25rem 0;"></div>
+                        <div style="border-top:1px solid var(--border-subtle);margin:0.25rem 0;"></div>
                         <a href="https://github.com/KarthikeyanKC/discuss/releases" target="_blank" rel="noopener" class="help-popover-item">
                             <i data-lucide="scroll-text"></i> Changelog
                         </a>
@@ -306,8 +306,8 @@
                             <i data-lucide="arrow-up-circle" style="color:#d97706;"></i>
                             <span id="update-text">Update available</span>
                         </a>
-                        <div style="border-top:1px solid var(--bds);margin:0.25rem 0;"></div>
-                        <div id="sidebar-version" style="padding:0.4375rem 0.875rem 0.625rem;font-size:0.75rem;font-family:monospace;color:var(--t4);"></div>
+                        <div style="border-top:1px solid var(--border-subtle);margin:0.25rem 0;"></div>
+                        <div id="sidebar-version" style="padding:0.4375rem 0.875rem 0.625rem;font-size:0.75rem;font-family:monospace;color:var(--text-muted);"></div>
                     </div>
                     <a class="sidebar-item" href="#" onclick="app.toggleHelpMenu(event); return false;">
                         <i data-lucide="circle-help"></i>
@@ -324,7 +324,7 @@
                         <div class="page-title-row">
                             <h1 class="page-title">Overview</h1>
                         </div>
-                        <p class="text-sm mt-1" style="color:var(--t3)">A snapshot of your comment activity.</p>
+                        <p class="text-sm mt-1" style="color:var(--text-tertiary)">A snapshot of your comment activity.</p>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
                         <div class="stat-card">
@@ -361,11 +361,11 @@
                         <div class="page-title-row">
                             <h1 class="page-title">Comments</h1>
                         </div>
-                        <p class="text-sm mt-1" style="color:var(--t3)">Moderate comments across all your sites.</p>
+                        <p class="text-sm mt-1" style="color:var(--text-tertiary)">Moderate comments across all your sites.</p>
                     </div>
 
                     <div style="position:relative;margin-bottom:1.25rem">
-                        <svg style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);width:1rem;height:1rem;color:var(--t4);pointer-events:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <svg style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);width:1rem;height:1rem;color:var(--text-muted);pointer-events:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         <input type="search" id="inbox-search" class="input" placeholder="Search by name, email, or comment…" autocomplete="off" oninput="app.onInboxSearch(this.value)" style="padding-left:2.25rem;max-width:380px">
                     </div>
 
@@ -379,13 +379,13 @@
                         <span class="tab-indicator" id="inbox-tab-indicator"></span>
                     </div>
 
-                    <div id="inbox-select-row" style="display:flex;align-items:center;gap:0.75rem;padding-bottom:0.75rem;border-bottom:1px solid var(--bds);margin-bottom:0.25rem">
+                    <div id="inbox-select-row" style="display:flex;align-items:center;gap:0.75rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border-subtle);margin-bottom:0.25rem">
                         <input type="checkbox" id="inbox-select-all" onchange="app.toggleSelectAll(this.checked)"
-                               style="width:1rem;height:1rem;cursor:pointer;accent-color:var(--b600)">
-                        <label for="inbox-select-all" class="text-sm cursor-pointer select-none" style="color:var(--t3)">Select all</label>
+                               style="width:1rem;height:1rem;cursor:pointer;accent-color:var(--brand-600)">
+                        <label for="inbox-select-all" class="text-sm cursor-pointer select-none" style="color:var(--text-tertiary)">Select all</label>
                     </div>
                     <div id="inbox-list">
-                        <div style="padding:3rem;text-align:center;color:var(--t4)">
+                        <div style="padding:3rem;text-align:center;color:var(--text-muted)">
                             <span class="spinner spinner-md"></span>
                         </div>
                     </div>
@@ -410,7 +410,7 @@
                         <div class="page-title-row">
                             <h1 class="page-title">Domains</h1>
                         </div>
-                        <p class="text-sm mt-1" style="color:var(--t3)">Manage sites that can use this Discuss instance.</p>
+                        <p class="text-sm mt-1" style="color:var(--text-tertiary)">Manage sites that can use this Discuss instance.</p>
                     </div>
 
                     <!-- Domain list -->
@@ -436,9 +436,9 @@
                     </div>
 
                     <!-- Add domain form (hidden until button clicked) -->
-                    <div id="add-domain-panel" class="hidden" style="border:1px solid var(--bds);border-radius:10px;padding:1.5rem;margin-bottom:2rem;background:var(--s2)">
+                    <div id="add-domain-panel" class="hidden" style="border:1px solid var(--border-subtle);border-radius:10px;padding:1.5rem;margin-bottom:2rem;background:var(--surface-inset)">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
-                            <h3 style="margin:0;font-size:1rem;font-weight:600;color:var(--t1)">Add New Domain</h3>
+                            <h3 style="margin:0;font-size:1rem;font-weight:600;color:var(--text-primary)">Add New Domain</h3>
                             <button type="button" class="btn btn-ghost btn-sm" onclick="app.hideAddDomainForm()">
                                 <i data-lucide="x" style="width:1rem;height:1rem"></i>
                             </button>
@@ -459,9 +459,9 @@
                             <div class="field-group max-w-sm">
                                 <label class="label" for="domain-hq">
                                     Honeypot Field
-                                    <span style="color:var(--t4);font-weight:400">(Optional)</span>
+                                    <span style="color:var(--text-muted);font-weight:400">(Optional)</span>
                                     <span class="help-icon-wrap" tabindex="0" aria-describedby="domain-hq-tip">
-                                        <i data-lucide="info" style="width:0.9rem;height:0.9rem;vertical-align:middle;color:var(--t4);margin-left:0.25rem;cursor:help"></i>
+                                        <i data-lucide="info" style="width:0.9rem;height:0.9rem;vertical-align:middle;color:var(--text-muted);margin-left:0.25rem;cursor:help"></i>
                                         <span class="help-tooltip" id="domain-hq-tip" role="tooltip">
                                             A hidden field bots fill in but humans never see. Any submission that includes it is silently dropped.
                                         </span>
@@ -488,7 +488,7 @@
                         <div class="page-title-row">
                             <h1 class="page-title">Posts</h1>
                         </div>
-                        <p class="text-sm mt-1" style="color:var(--t3)">Select a post to moderate its comments.</p>
+                        <p class="text-sm mt-1" style="color:var(--text-tertiary)">Select a post to moderate its comments.</p>
                     </div>
                     <div class="section-heading">
                         <div class="section-heading-icon"><i data-lucide="file-text"></i></div>
@@ -521,7 +521,7 @@
                         <div class="page-title-row">
                             <h1 class="page-title">Comments</h1>
                         </div>
-                        <p class="text-sm mt-1 truncate" style="color:var(--t3)" id="comments-subtitle"></p>
+                        <p class="text-sm mt-1 truncate" style="color:var(--text-tertiary)" id="comments-subtitle"></p>
                     </div>
                     <div class="space-y-6" id="comments-list"></div>
                 </div>
@@ -578,7 +578,7 @@
                                 <label class="label">Brand Colour</label>
                                 <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
                                     <input type="color" id="settings-color-picker" value="#2563eb"
-                                           style="width:2.5rem;height:2.5rem;padding:0.125rem;border:1px solid var(--bd-control);border-radius:6px;cursor:pointer;background:var(--s1)"
+                                           style="width:2.5rem;height:2.5rem;padding:0.125rem;border:1px solid var(--border-control);border-radius:6px;cursor:pointer;background:var(--surface-base)"
                                            oninput="app.onColorPickerInput(this.value)">
                                     <input type="text" id="settings-color-hex" class="input" placeholder="#2563eb"
                                            style="width:8rem;font-family:monospace"
@@ -601,9 +601,9 @@
                             <div class="field-group">
                                 <label class="label" for="settings-hq">
                                     Honeypot Field
-                                    <span style="color:var(--t4);font-weight:400">(Optional)</span>
+                                    <span style="color:var(--text-muted);font-weight:400">(Optional)</span>
                                     <span class="help-icon-wrap" tabindex="0" aria-describedby="settings-hq-tip">
-                                        <i data-lucide="info" style="width:0.9rem;height:0.9rem;vertical-align:middle;color:var(--t4);margin-left:0.25rem;cursor:help"></i>
+                                        <i data-lucide="info" style="width:0.9rem;height:0.9rem;vertical-align:middle;color:var(--text-muted);margin-left:0.25rem;cursor:help"></i>
                                         <span class="help-tooltip" id="settings-hq-tip" role="tooltip">
                                             A hidden field bots fill in but humans never see. Any submission that includes it is silently dropped — no captchas, no friction for real readers.
                                         </span>
@@ -613,16 +613,16 @@
                                 <p class="field-help-text">The label bots see on the hidden field. Leave empty to disable.</p>
                             </div>
                             <div class="field-group">
-                                <label class="label">Blocked Words <span style="color:var(--t4);font-weight:400">(Optional)</span></label>
+                                <label class="label">Blocked Words <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
                                 <div id="blocked-words-input"
-                                     style="display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem;min-height:2.75rem;padding:0.375rem 0.625rem;border:1px solid var(--bd-control);border-radius:6px;background:var(--s1);cursor:text;transition:border-color 120ms,box-shadow 120ms"
+                                     style="display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem;min-height:2.75rem;padding:0.375rem 0.625rem;border:1px solid var(--border-control);border-radius:6px;background:var(--surface-base);cursor:text;transition:border-color 120ms,box-shadow 120ms"
                                      onclick="document.getElementById('blocked-words-field').focus()">
                                     <input id="blocked-words-field" type="text"
                                            placeholder="Type a word and press Enter…"
                                            autocomplete="off" autocorrect="off" spellcheck="false"
-                                           style="border:none;outline:none;background:transparent;font-size:0.9375rem;color:var(--t1);min-width:14rem;flex:1;padding:0.25rem 0;line-height:1.4">
+                                           style="border:none;outline:none;background:transparent;font-size:0.9375rem;color:var(--text-primary);min-width:14rem;flex:1;padding:0.25rem 0;line-height:1.4">
                                 </div>
-                                <p class="field-help-text">Held for review, silently. Press <kbd style="font-size:0.7rem;padding:0.1rem 0.35rem;border:1px solid var(--bd);border-radius:3px;background:var(--s3)">Enter</kbd> or <kbd style="font-size:0.7rem;padding:0.1rem 0.35rem;border:1px solid var(--bd);border-radius:3px;background:var(--s3)">,</kbd> to add a word.</p>
+                                <p class="field-help-text">Held for review, silently. Press <kbd style="font-size:0.7rem;padding:0.1rem 0.35rem;border:1px solid var(--border-default);border-radius:3px;background:var(--surface-overlay)">Enter</kbd> or <kbd style="font-size:0.7rem;padding:0.1rem 0.35rem;border:1px solid var(--border-default);border-radius:3px;background:var(--surface-overlay)">,</kbd> to add a word.</p>
                             </div>
                         </div>
 
@@ -642,8 +642,8 @@
                             </div>
 
                             <div class="field-group">
-                                <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9375rem;color:var(--t2)">
-                                    <input type="checkbox" id="settings-smtp-secure" style="width:1rem;height:1rem;accent-color:var(--b600)">
+                                <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9375rem;color:var(--text-secondary)">
+                                    <input type="checkbox" id="settings-smtp-secure" style="width:1rem;height:1rem;accent-color:var(--brand-600)">
                                     Use SSL/TLS on connect (port 465)
                                 </label>
                             </div>
@@ -659,7 +659,7 @@
                                 <label class="label" for="settings-smtp-pass">
                                     Password / API Key
                                     <span class="help-icon-wrap" tabindex="0" aria-describedby="smtp-pass-tip">
-                                        <i data-lucide="info" style="width:0.9rem;height:0.9rem;vertical-align:middle;color:var(--t4);margin-left:0.25rem;cursor:help"></i>
+                                        <i data-lucide="info" style="width:0.9rem;height:0.9rem;vertical-align:middle;color:var(--text-muted);margin-left:0.25rem;cursor:help"></i>
                                         <span class="help-tooltip" id="smtp-pass-tip" role="tooltip">
                                             Stored encrypted — never saved in plain text. For Gmail, use an App Password. For Postmark, Resend, or similar, use the API key they provide.
                                         </span>
@@ -668,14 +668,14 @@
                                 <!-- Saved state: masked input full-width + Change link below -->
                                 <div id="smtp-pass-saved" class="hidden" style="display:none;flex-direction:column;gap:0.375rem">
                                     <input type="password" class="input" value="placeholder" disabled
-                                           style="color:var(--t4);cursor:default" tabindex="-1">
+                                           style="color:var(--text-muted);cursor:default" tabindex="-1">
                                     <a href="#" onclick="app.smtpPassStartChange();return false;" style="font-size:0.8125rem;color:var(--accent-fg);text-decoration:none" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Change password</a>
                                 </div>
                                 <!-- Edit state: real input + Cancel button -->
                                 <div id="smtp-pass-edit" style="position:relative">
                                     <input type="password" id="settings-smtp-pass" class="input" placeholder="Password or API key" autocomplete="new-password" style="padding-right:2.5rem">
                                     <button type="button" onclick="app.toggleSmtpPassVisibility()"
-                                            style="position:absolute;right:0.625rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--t4);display:flex;align-items:center;padding:0"
+                                            style="position:absolute;right:0.625rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;padding:0"
                                             aria-label="Toggle password visibility">
                                         <i data-lucide="eye" id="smtp-pass-eye" style="width:1rem;height:1rem"></i>
                                     </button>
@@ -685,7 +685,7 @@
                             </div><!-- end username/password grid -->
 
                             <div class="field-group">
-                                <label class="label" for="settings-smtp-from">Sender Name <span style="color:var(--t4);font-weight:400">(Optional)</span></label>
+                                <label class="label" for="settings-smtp-from">Sender Name <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
                                 <input type="text" id="settings-smtp-from" class="input" placeholder="Discuss">
                                 <p class="field-help-text">The name recipients see in their inbox. Defaults to your username if left blank.</p>
                             </div>
@@ -697,12 +697,12 @@
                             </div>
 
                             <div style="display:flex;flex-direction:column;gap:0.625rem;margin-bottom:1.25rem">
-                                <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9375rem;color:var(--t2)">
-                                    <input type="checkbox" id="settings-notify-on-comment" style="width:1rem;height:1rem;accent-color:var(--b600)">
+                                <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9375rem;color:var(--text-secondary)">
+                                    <input type="checkbox" id="settings-notify-on-comment" style="width:1rem;height:1rem;accent-color:var(--brand-600)">
                                     New comment on any post
                                 </label>
-                                <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9375rem;color:var(--t2)">
-                                    <input type="checkbox" id="settings-notify-on-reply" style="width:1rem;height:1rem;accent-color:var(--b600)">
+                                <label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9375rem;color:var(--text-secondary)">
+                                    <input type="checkbox" id="settings-notify-on-reply" style="width:1rem;height:1rem;accent-color:var(--brand-600)">
                                     Someone replies to one of your comments
                                 </label>
                             </div>
@@ -712,11 +712,11 @@
                                     <i data-lucide="send" style="width:0.875rem;height:0.875rem"></i>
                                     Send test email
                                 </button>
-                                <span style="font-size:0.8125rem;color:var(--t4)">Preview:
+                                <span style="font-size:0.8125rem;color:var(--text-muted)">Preview:
                                     <a href="#" onclick="app.previewEmail('comment');return false" style="color:var(--accent-fg);margin-left:0.375rem">New comment</a>
-                                    <span style="color:var(--bds);margin:0 0.25rem">·</span>
+                                    <span style="color:var(--border-subtle);margin:0 0.25rem">·</span>
                                     <a href="#" onclick="app.previewEmail('reply-to-admin');return false" style="color:var(--accent-fg)">Reply to you</a>
-                                    <span style="color:var(--bds);margin:0 0.25rem">·</span>
+                                    <span style="color:var(--border-subtle);margin:0 0.25rem">·</span>
                                     <a href="#" onclick="app.previewEmail('reply-to-commenter');return false" style="color:var(--accent-fg)">Reply to commenter</a>
                                 </span>
                             </div>
@@ -739,29 +739,29 @@
                         <!-- Advanced -->
                         <div class="settings-tab-panel hidden" id="stab-advanced">
                             <div class="settings-section">
-                                <h3 style="margin:0 0 1rem;font-size:0.875rem;font-weight:600;color:var(--t1)">Export</h3>
+                                <h3 style="margin:0 0 1rem;font-size:0.875rem;font-weight:600;color:var(--text-primary)">Export</h3>
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:1.5rem">
                                     <div>
                                         <p style="margin:0;font-size:0.875rem;font-weight:500">Export comments</p>
-                                        <p style="margin:0.25rem 0 0;font-size:0.8125rem;color:var(--t3)">Download all comments for this domain as a JSON file.</p>
+                                        <p style="margin:0.25rem 0 0;font-size:0.8125rem;color:var(--text-tertiary)">Download all comments for this domain as a JSON file.</p>
                                     </div>
                                     <button type="button" class="btn btn-secondary btn-sm" style="white-space:nowrap" onclick="app.exportDomain()">Export JSON</button>
                                 </div>
-                                <p id="export-count-note" style="margin:0.75rem 0 0;font-size:0.8125rem;color:var(--t3)"></p>
+                                <p id="export-count-note" style="margin:0.75rem 0 0;font-size:0.8125rem;color:var(--text-tertiary)"></p>
                             </div>
                             <div class="settings-section">
                                 <h3 style="margin:0 0 1rem;font-size:0.875rem;font-weight:600;color:var(--danger-fg)">Danger Zone</h3>
                                 <div style="display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:1rem 1.25rem;border:1px solid #fca5a5;border-radius:8px">
                                     <div>
                                         <p style="margin:0;font-size:0.875rem;font-weight:500">Delete this domain</p>
-                                        <p style="margin:0.25rem 0 0;font-size:0.8125rem;color:var(--t3)">Permanently removes this domain and all its comments. This cannot be undone.</p>
+                                        <p style="margin:0.25rem 0 0;font-size:0.8125rem;color:var(--text-tertiary)">Permanently removes this domain and all its comments. This cannot be undone.</p>
                                     </div>
                                     <button type="button" class="btn btn-danger btn-sm" style="white-space:nowrap" onclick="app.deleteDomain(app.currentDomainId)">Delete Domain</button>
                                 </div>
                             </div>
                         </div>
 
-                        <div style="display:flex;gap:0.75rem;padding-top:2rem;padding-bottom:2rem;border-top:1px solid var(--bds);margin-top:2rem">
+                        <div style="display:flex;gap:0.75rem;padding-top:2rem;padding-bottom:2rem;border-top:1px solid var(--border-subtle);margin-top:2rem">
                             <button type="submit" class="btn btn-primary">Save Changes</button>
                             <button type="button" class="btn btn-ghost" onclick="app.showSection('domains')">Cancel</button>
                         </div>
@@ -785,13 +785,13 @@
                     <button type="button" class="btn btn-ghost btn-sm" id="preview-btn-mobile" onclick="app.setEmailPreviewWidth('mobile')">
                         <i data-lucide="smartphone" style="width:1rem;height:1rem"></i>
                     </button>
-                    <div style="width:1px;height:1rem;background:var(--bds);margin:0 0.25rem"></div>
+                    <div style="width:1px;height:1rem;background:var(--border-subtle);margin:0 0.25rem"></div>
                     <button type="button" class="btn btn-ghost btn-sm" onclick="app.closeEmailPreview()">
                         <i data-lucide="x" style="width:1rem;height:1rem"></i>
                     </button>
                 </div>
             </div>
-            <div style="flex:1;overflow:auto;background:var(--s3);padding:1.5rem;display:flex;justify-content:center">
+            <div style="flex:1;overflow:auto;background:var(--surface-overlay);padding:1.5rem;display:flex;justify-content:center">
                 <iframe id="email-preview-frame" style="border:none;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,0.12);width:600px;height:600px;transition:width 300ms ease;background:#fff"></iframe>
             </div>
         </div>
