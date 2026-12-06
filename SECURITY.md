@@ -8,7 +8,7 @@ Only the latest release receives security fixes. We recommend always running the
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-To report a vulnerability, please open a GitHub issue with:
+Report it privately through GitHub instead. On the repository's **Security** tab, choose **Report a vulnerability**, or go straight to [the private report form](https://github.com/karthikeyankc/discuss/security/advisories/new). Only the maintainer sees the report. Please include these.
 
 - A description of the vulnerability and its potential impact
 - Steps to reproduce or a proof-of-concept

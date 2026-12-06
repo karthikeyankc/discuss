@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- **Licence**: the Discuss server is now licensed under the AGPL-3.0, and the embeddable widget (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`) under the MIT License, in `LICENSE-MIT`. Embedding the widget puts no conditions on a site. Running Discuss unchanged asks nothing of you, and running a changed version for other people means offering them its source. v0.6.2 and earlier stay under the MIT License.
+- **Roadmap**: the README's roadmap follows the plugin design, with plugins in v0.7.0.
+- **README**: it no longer says commenters get a live preview as they type, which the widget doesn't do.
+
+### Added
+- **Code of conduct**: `CODE_OF_CONDUCT.md` adopts the Contributor Covenant 3.0.
+- **Accessibility statement**: `ACCESSIBILITY.md` sets WCAG 2.2 AA as the goal, lists what works and the known gaps, and says how to report a barrier.
+
+### Fixed
+- **"database is locked" at startup**: Discuss switched the database to WAL before setting its busy timeout, so a second process opening the same database at that moment, such as a backup job or a parallel test run, made startup fail instead of wait. The timeout is now set first.
+- **Reporting a vulnerability**: `SECURITY.md` said not to report vulnerabilities in public issues, then asked for a public issue. It now points to GitHub's private vulnerability reporting.
+
+---
+
 ## [0.6.2] - 2026-12-07
 
 ### Removed

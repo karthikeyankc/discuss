@@ -219,7 +219,7 @@ These arrive with phase 3, and the official plugins use them first.
 
 ## Licences
 
-Discuss's server is moving to AGPL-3.0, and plugins load into the same process. So plugins must use a licence compatible with AGPL-3.0, such as MIT, Apache 2.0, or the AGPL itself, and their source has to be public. The plugin kit is MIT licensed.
+Discuss's server is licensed under AGPL-3.0, and plugins load into the same process. So plugins must use a licence compatible with AGPL-3.0, such as MIT, Apache 2.0, or the AGPL itself, and their source has to be public. The plugin kit is MIT licensed.
 
 ## The first plugins
 

@@ -10,9 +10,10 @@ const __dirname = path.dirname(__filename);
 const dbPath = process.env.DB_PATH || path.join(__dirname, '../../discuss.db');
 const db = new Database(dbPath);
 
-// Enable WAL mode and foreign keys
-db.pragma('journal_mode = WAL');
+// The busy timeout comes first, so switching to WAL waits for another process
+// that has the database open instead of failing with "database is locked".
 db.pragma('busy_timeout = 5000');
+db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 // Initialize schema if not exists
