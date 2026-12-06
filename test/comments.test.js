@@ -693,3 +693,16 @@ test('a clean edit does not approve a held comment', async () => {
     assert.equal(patch.statusCode, 200);
     assert.equal(db.prepare('SELECT is_approved FROM comments WHERE id = ?').get(id).is_approved, 0);
 });
+
+// --- The save pipeline ---
+
+test('POST returns 400 when content is only whitespace', async () => {
+    const res = await req('POST', '/api/comments', { body: { ...validPost, content: '   \n  ' } });
+    assert.equal(res.statusCode, 400);
+});
+
+test('POST stores trimmed Markdown', async () => {
+    const res = await req('POST', '/api/comments', { body: { ...validPost, post_url: '/trimmed', content: '  padded  ' } });
+    assert.equal(res.statusCode, 201);
+    assert.equal(db.prepare('SELECT content_raw FROM comments WHERE id = ?').get(res._body.id).content_raw, 'padded');
+});
