@@ -3,7 +3,7 @@
   <p>Self-hosted comments for static sites. One script tag. Your data, your server, no subscriptions.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-203%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-204%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-90%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <img src="https://img.shields.io/github/license/karthikeyankc/discuss" alt="License">
@@ -960,7 +960,7 @@ To avoid this situation, pin threads to a stable key using `data-url`. See [Stab
 |---|---|---|
 | v0.6.0 | Import comments | Planned |
 | v0.6.0 | Comment reporting | Planned |
-| v1.0.0 | Comment favouriting | Planned |
+| v1.0.0 | Likes and reactions, as an engagement plugin | Planned |
 | v1.0.0 | Comment sorting (newest, oldest, most liked) | Planned |
 | v1.0.0 | Rate limiting per domain and IP address | Planned |
 | v1.1.0 | Comment mentions | Planned |
