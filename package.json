@@ -1,6 +1,6 @@
 {
   "name": "discuss",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "A self-hosted, lightweight SQLite comment system for static sites.",
   "main": "src/server.js",
   "type": "module",

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.3] - 2026-12-07
 
 ### Changed
 - **Licence**: the Discuss server is now licensed under the AGPL-3.0, and the embeddable widget (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`) under the MIT License, in `LICENSE-MIT`. Embedding the widget puts no conditions on a site. Running Discuss unchanged asks nothing of you, and running a changed version for other people means offering them its source. v0.6.2 and earlier stay under the MIT License.
@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Accessibility statement**: `ACCESSIBILITY.md` sets WCAG 2.2 AA as the goal, lists what works and the known gaps, and says how to report a barrier.
 
 ### Fixed
+- **Dark-mode accent colours** (#34): with `primaryColor` and `darkSelector` both set, the widget wrote the link, link-background, and focus-ring colours as inline styles from the light scale, and inline styles beat the dark-mode rule, so links stayed dark on a dark background. Those three tokens now follow the brand scale in the widget's CSS, and dark mode uses the light end of the brand. If your stylesheet works around this with `!important` on `--accent-fg`, `--accent-surface`, or `--focus-ring`, you can drop it.
+- **Loading `client.js` late**: the upgrade notes for v0.6.0 said a page could stop creating its container after `client.js`. That's only true when `client.js` loads with an ordinary script tag. A page that loads it after the page has finished loading still needs to, or the comments are fetched twice. The upgrading guide and the README say so now.
+- **Stray utility classes**: the CSS build picked up class-like words from the licence text, tests, and server code. It now scans only the widget and dashboard sources.
 - **"database is locked" at startup**: Discuss switched the database to WAL before setting its busy timeout, so a second process opening the same database at that moment, such as a backup job or a parallel test run, made startup fail instead of wait. The timeout is now set first.
 - **Reporting a vulnerability**: `SECURITY.md` said not to report vulnerabilities in public issues, then asked for a public issue. It now points to GitHub's private vulnerability reporting.
 

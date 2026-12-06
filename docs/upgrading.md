@@ -1,5 +1,15 @@
 # Upgrading
 
+## Upgrading to v0.6.3
+
+With a brand colour and `darkSelector` set, links and focus rings now follow dark mode. If your stylesheet forces `--accent-fg`, `--accent-surface`, or `--focus-ring` with `!important` to work around it, you can remove that. The link colour in light mode is now the 800 shade of your brand colour instead of the 700, a little darker.
+
+The server's licence changes to AGPL-3.0 from this release. Running Discuss unchanged asks nothing of you. The widget stays MIT.
+
+No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.2
 
 The first start drops the unused `fav_count` column from the comments table, and `GET /api/comments` no longer returns it. Nothing in Discuss used it, so the widget and the dashboard are unchanged. If a client of your own reads `fav_count`, remove it.
@@ -34,7 +44,7 @@ If one Discuss server hosts several sites, check that older threads still show o
 
 The widget's CSS layer is now named `dds` instead of `ken`. If your stylesheet targets `@layer ken`, rename it.
 
-While a page is still loading, the widget now starts at `DOMContentLoaded`, and it skips a `#discuss-comments` element that already has a widget. If your page creates the container only after `client.js` loads, to avoid a second widget, you can drop that workaround.
+While a page is still loading, the widget now starts at `DOMContentLoaded`, and it skips a `#discuss-comments` element that already has a widget. If your page loads `client.js` with an ordinary script tag and creates the container only after it, to avoid a second widget, you can drop that workaround. If you load `client.js` later, after the page has loaded, keep it. The automatic widget starts as soon as the script runs, before your own `new DiscussWidget()`, and the page fetches the comments twice.
 
 No manual database changes are needed.
 

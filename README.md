@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-214%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-90%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/browser_tests-93%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <img src="https://img.shields.io/github/license/karthikeyankc/discuss" alt="License">
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -73,9 +73,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 21.37 KB | 6.68 KB |
-| `client.css` | 87.29 KB | 12.12 KB |
-| **Total** | **108.65 KB** | **18.80 KB** |
+| `client.js` | 21.27 KB | 6.67 KB |
+| `client.css` | 87.34 KB | 12.19 KB |
+| **Total** | **108.60 KB** | **18.86 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -161,7 +161,7 @@ The snippet from your admin dashboard handles everything automatically for most 
 
 | Option | Default | Description |
 |---|---|---|
-| `container` | the `#discuss-comments` element | Element the widget renders into. A widget created this way replaces the automatic one, so the page loads comments once. |
+| `container` | the `#discuss-comments` element | Element the widget renders into. A widget created this way replaces the automatic one, so the page loads comments once. If you load `client.js` after the page has finished loading, create the `#discuss-comments` element after the script runs, or the automatic widget starts first and the comments are fetched twice. |
 | `serverUrl` | inferred from script `src` | URL of your Discuss server |
 | `postUrl` | `window.location.pathname` | Thread key for this page |
 | `primaryColor` | fetched from server | Brand colour for buttons and links |
@@ -856,6 +856,14 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.6.3
+
+**Fix:** with a brand colour and `darkSelector`, links and focus rings in dark mode now switch to the light end of your brand colour. Before, they kept the dark light-mode colour, which was hard to read on a dark background.
+
+**Licence:** the Discuss server is now AGPL-3.0, and the widget you embed stays MIT. Earlier releases stay MIT.
+
+**Fix:** a second process opening the database at the same moment as Discuss, such as a backup, no longer makes startup fail with "database is locked".
 
 ### v0.6.2
 
