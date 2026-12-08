@@ -1,5 +1,13 @@
 # Upgrading
 
+## Upgrading to v0.6.4
+
+Badges, tags, buttons, and avatars in the widget and the dashboard are rounded squares now. In Chrome and Edge 139 and later they're drawn as squircles. If you'd like round avatars back, add `border-radius: 50%` and `corner-shape: round` to `#discuss-comments .discuss-avatar` in your own stylesheet.
+
+No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.3
 
 With a brand colour and `darkSelector` set, links and focus rings now follow dark mode. If your stylesheet forces `--accent-fg`, `--accent-surface`, or `--focus-ring` with `!important` to work around it, you can remove that. The link colour in light mode is now the 800 shade of your brand colour instead of the 700, a little darker.

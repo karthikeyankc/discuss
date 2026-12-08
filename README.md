@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="public/logo.png" alt="Discuss" width="480" />
-  <p>Self-hosted comments for static sites. One script tag. Your data, your server, no subscriptions.</p>
+  <img src="public/logo.png" alt="Discuss comment system" width="480" />
+  <p>The Discuss comment system is lightweight, fast, and self-hosted. Add one script tag to any website, and every comment stays in a single SQLite file on your server.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-214%20passing-brightgreen" alt="Unit Tests">
@@ -9,7 +9,7 @@
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
   </p>
-  <p><a href="https://karthikeyankc.github.io/discuss/">Live Demo</a></p>
+  <p><a href="https://karthikeyankc.github.io/discuss/">Website and live demo</a></p>
   <img src="docs/screenshot.png" alt="Discuss screenshot" width="720" />
 </div>
 
@@ -54,7 +54,7 @@
 
 | Feature | Description |
 |---|---|
-| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip; `client.css` is 12.1 KB gzip. Total: ~18.8 KB. |
+| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip and `client.css` is 12.3 KB gzip, about 19 KB in total. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -73,9 +73,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 21.27 KB | 6.67 KB |
-| `client.css` | 87.34 KB | 12.19 KB |
-| **Total** | **108.60 KB** | **18.86 KB** |
+| `client.js` | 21.48 KB | 6.71 KB |
+| `client.css` | 88.15 KB | 12.33 KB |
+| **Total** | **109.63 KB** | **19.05 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -856,6 +856,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.6.4
+
+**Changed:** badges, tags, buttons, and avatars are rounded squares now, drawn as squircles in Chrome and Edge 139 and later. To bring round avatars back, set `border-radius: 50%` and `corner-shape: round` on `#discuss-comments .discuss-avatar`.
+
+**Fix:** the Pinned and Author badges switch to dark colours in dark mode, and the Post button is as tall as the name and email fields.
 
 ### v0.6.3
 

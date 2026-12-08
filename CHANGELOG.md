@@ -4,12 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.4] - 2026-12-08
 
 ### Added
 - **Contrast tests**: browser tests now measure the contrast of comment text, links, and the post button against their background, for the default theme and three brand colours, in light and dark mode, and fail below WCAG's 4.5:1. They catch the dark-mode link bug fixed in v0.6.3, which measured 1.35:1 to 1.91:1.
 
 ### Changed
+- **Website and README**: the site at karthikeyankc.github.io/discuss is rebuilt. It shows each feature with a screenshot, compares Discuss with six alternatives with the method and dates, and has demo threads that each test a different widget setup. The README, the site, and `package.json` now call the project the Discuss comment system, so search engines can tell it apart from Disqus.
 - **Squircles instead of pills and circles**: badges, tags, and avatars in the widget and the dashboard are now rounded squares, and every rounded corner comes from a radius token. In Chrome and Edge 139 and later the corners are drawn as squircles with `corner-shape`, and other browsers show ordinary rounded corners. There's nothing to do on upgrade. To bring round avatars back, set `border-radius: 50%` and `corner-shape: round` on `#discuss-comments .discuss-avatar` in your own stylesheet.
 
 ### Fixed
