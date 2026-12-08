@@ -1,11 +1,12 @@
-import { test } from 'node:test';
+import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'crypto';
 import { encrypt } from '../src/lib/encrypt.js';
 
 process.env.ENCRYPTION_KEY = crypto.randomBytes(32).toString('hex');
 
-const { previewEmailHtml, sendCommentNotification, sendReplyNotification, sendTestEmail, _setTransportForTest } = await import('../src/lib/mailer.js');
+const { previewEmailHtml, sendCommentNotification, sendReplyNotification, sendTestEmail, _setTransportForTest, _resetMailLimitsForTest, transportOptions, OWNER_EMAILS_PER_HOUR, COMMENTER_EMAILS_PER_DAY } = await import('../src/lib/mailer.js');
+beforeEach(() => _resetMailLimitsForTest());
 
 // Shared mock transport — captures sent emails without a real SMTP connection.
 const sentEmails = [];
@@ -57,7 +58,8 @@ test('preview type "reply-to-admin" returns HTML with reply heading', () => {
 test('preview type "reply-to-commenter" returns HTML with replied context', () => {
     const html = previewEmailHtml(fakeDomain, 'reply-to-commenter');
     assert.match(html, /replied to your comment/);
-    assert.match(html, /Your comment/);
+    assert.match(html, /Continue the conversation/);
+    assert.doesNotMatch(html, /Your comment/, 'no comment text, since the address was never confirmed');
 });
 
 test('preview HTML contains logo img when APP_URL is set', () => {
@@ -175,10 +177,10 @@ test('sendReplyNotification sends to parentComment.email', async () => {
     await sendReplyNotification(domain, parent, reply);
 
     assert.equal(sentEmails.length, 1);
-    assert.equal(sentEmails[0].to, 'jane@test.com');
+    assert.deepEqual(sentEmails[0].to, { address: 'jane@test.com' }, 'an address object, never parsed as a list');
     assert.match(sentEmails[0].subject, /replied to your comment/);
     assert.match(sentEmails[0].html, /replied to your comment/);
-    assert.match(sentEmails[0].html, /Your comment/);
+    for (const typed of ['Original', 'Reply', 'Bob', 'Jane']) assert.ok(!sentEmails[0].html.includes(typed), typed);
 });
 
 test('sendReplyNotification returns without sending when smtp_host is null', async () => {
@@ -249,8 +251,9 @@ test('notification email escapes a display name', async () => {
     });
 
     assert.equal(sentEmails.length, 2);
+    assert.match(sentEmails[0].html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.ok(!sentEmails[1].html.includes('onerror'), 'the reply email carries no names at all');
     for (const email of sentEmails) {
-        assert.match(email.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
         assert.doesNotMatch(email.html, /<img src=x/);
     }
 });
@@ -269,6 +272,58 @@ test('notification email escapes the post URL and site name', async () => {
         assert.doesNotMatch(email.html, /<img src=x/);
         assert.doesNotMatch(email.html, /<b>Site<\/b>/);
         assert.match(email.html, /&lt;b&gt;Site&lt;\/b&gt;/);
-        assert.match(email.html, /\/x&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;/);
+        assert.match(email.html, /https:\/\/test\.com\/x%22%3E%3Cimg/);
     }
+});
+
+// --- Mail that strangers could abuse ---
+
+test('a stored email that is a list of addresses gets no mail', async () => {
+    sentEmails.length = 0;
+    for (const email of ['a@x.test, b@x.test', 'a@x.test;b@x.test', 'Group: a@x.test, b@x.test;', 'Name <a@x.test>']) {
+        await sendReplyNotification(makeDomain(), { email, post_url: '/p' });
+    }
+    assert.equal(sentEmails.length, 0);
+});
+
+test('one address gets at most the daily number of reply emails, and a site can turn them off', async () => {
+    sentEmails.length = 0;
+    for (let i = 0; i < COMMENTER_EMAILS_PER_DAY + 3; i++) await sendReplyNotification(makeDomain(), { email: 'Jane@test.com', post_url: '/p' });
+    assert.equal(sentEmails.length, COMMENTER_EMAILS_PER_DAY);
+    sentEmails.length = 0;
+    await sendReplyNotification(makeDomain({ notify_commenters: 0 }), { email: 'other@test.com', post_url: '/p' });
+    assert.equal(sentEmails.length, 0);
+});
+
+test('the site owner gets at most the hourly number of notifications', async () => {
+    sentEmails.length = 0;
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+        for (let i = 0; i < OWNER_EMAILS_PER_HOUR + 5; i++) await sendCommentNotification(makeDomain({ id: 77 }), { name: 'A', content: '<p>x</p>', post_url: '/p' });
+    } finally {
+        console.warn = warn;
+    }
+    assert.equal(sentEmails.length, OWNER_EMAILS_PER_HOUR);
+});
+
+test('a thread key that points elsewhere links to the site in every email', async () => {
+    sentEmails.length = 0;
+    for (const post_url of ['@evil.example/login', '.evil.example/x', '//evil.example/x']) {
+        await sendCommentNotification(makeDomain(), { name: 'A', content: '<p>x</p>', post_url });
+        await sendReplyNotification(makeDomain(), { email: `r${sentEmails.length}@test.com`, post_url });
+    }
+    assert.equal(sentEmails.length, 6);
+    for (const email of sentEmails) {
+        assert.ok(!email.html.includes('evil.example'), email.html.match(/href="[^"]*"/g)?.join(' '));
+        assert.match(email.html, /href="https:\/\/test\.com\/"/);
+    }
+});
+
+test('SMTP without SSL/TLS must upgrade with STARTTLS, unless it is local or the site allows it', () => {
+    assert.equal(transportOptions(makeDomain()).requireTLS, true);
+    assert.equal(transportOptions(makeDomain()).connectionTimeout, 10000);
+    assert.equal(transportOptions(makeDomain({ smtp_secure: 1, smtp_port: 465 })).requireTLS, false);
+    assert.equal(transportOptions(makeDomain({ smtp_host: encrypt('localhost') })).requireTLS, false);
+    assert.equal(transportOptions(makeDomain({ smtp_allow_insecure: 1 })).requireTLS, false);
 });

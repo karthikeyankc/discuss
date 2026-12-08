@@ -690,17 +690,21 @@ test('GET /comments?status=approved returns only approved non-deleted comments',
     assert.ok(res._body.every(c => c.is_approved === 1 && c.is_deleted === 0));
 });
 
-test('GET /comments?status=deleted returns only soft-deleted comments', async () => {
+test('GET /comments never lists deleted comments, and Delete wipes what the commenter wrote', async () => {
     const now = Date.now();
     const c = db.prepare(
         'INSERT INTO comments (name, email, avatar, content, content_raw, created_at, updated_at, post_url, domain_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run('ToDelete', '', '', '<p>del</p>', 'del', now, now, '/del-filter-post', domainId);
-    db.prepare('UPDATE comments SET is_deleted = 1 WHERE id = ?').run(c.lastInsertRowid);
+    ).run('ToDelete', 'gone@example.org', 'https://a.example/x.png', '<p>del</p>', 'del', now, now, '/del-filter-post', domainId);
+    const del = await req('DELETE', `/api/admin/comments/${c.lastInsertRowid}`, auth);
+    assert.equal(del.statusCode, 200);
+    const row = db.prepare('SELECT * FROM comments WHERE id = ?').get(c.lastInsertRowid);
+    assert.equal(row.is_deleted, 1);
+    for (const field of ['name', 'email', 'content', 'content_raw']) assert.equal(row[field], '', field);
+    assert.equal(row.avatar, null);
 
     const res = await req('GET', `/api/admin/comments?domain_id=${domainId}&status=deleted`, auth);
     assert.equal(res.statusCode, 200);
-    assert.ok(res._body.length >= 1);
-    assert.ok(res._body.every(c => c.is_deleted === 1));
+    assert.ok(!res._body.some(x => x.id === Number(c.lastInsertRowid)));
 });
 
 test('GET /comments filters by post_url', async () => {

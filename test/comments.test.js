@@ -28,7 +28,7 @@ const { adminId, domainId } = await seedTestDb(db);
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
-app.use('/api/comments', buildCommentsRouter(db));
+app.use('/api/comments', buildCommentsRouter(db, { limits: false }));
 
 // Minimal in-process request helper — no network, no supertest needed
 function req(method, path, { body, origin = 'http://example.com', cookies = {}, headers = {} } = {}) {
@@ -362,6 +362,7 @@ test('GET and POST with trailing-slash variants resolve to the same thread', asy
 test('POST sets is_author=1 when posted with a valid admin JWT', async () => {
     const token = jwt.sign({ id: adminId }, 'test-secret-for-comment-tests', { expiresIn: '1d' });
     const res = await req('POST', '/api/comments', {
+        origin: 'https://example.com',
         cookies: { admin_token: token },
         body: { ...validPost, post_url: '/author-post' },
     });
@@ -369,6 +370,19 @@ test('POST sets is_author=1 when posted with a valid admin JWT', async () => {
 
     const row = db.prepare('SELECT is_author FROM comments WHERE id = ?').get(res._body.id);
     assert.equal(row.is_author, 1);
+});
+
+test('the admin cookie only counts from an origin that cannot be another site on the same hostname', async () => {
+    const token = jwt.sign({ id: adminId }, 'test-secret-for-comment-tests', { expiresIn: '1d' });
+    for (const origin of ['http://example.com', 'https://example.com:8443']) {
+        const res = await req('POST', '/api/comments', {
+            origin,
+            cookies: { admin_token: token },
+            body: { ...validPost, post_url: '/author-origin' },
+        });
+        assert.equal(res.statusCode, 201, origin);
+        assert.equal(db.prepare('SELECT is_author FROM comments WHERE id = ?').get(res._body.id).is_author, 0, origin);
+    }
 });
 
 test('POST leaves is_author=0 when JWT belongs to a different admin', async () => {
@@ -436,7 +450,11 @@ test('POST dispatches reply-to-commenter notification when parent has email', as
 
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(sentNotifications.length, 1);
-    assert.equal(sentNotifications[0].to, 'visitor@test.com');
+    assert.deepEqual(sentNotifications[0].to, { address: 'visitor@test.com' });
+    // A stranger chose that address, so the email carries nothing a visitor wrote.
+    for (const typed of ['Reply to visitor', 'First post', 'Bob', 'Visitor']) {
+        assert.ok(!sentNotifications[0].html.includes(typed), typed);
+    }
 
     db.prepare('UPDATE domains SET smtp_host = NULL, smtp_user = NULL, smtp_pass = NULL, notify_email = NULL WHERE id = ?').run(domainId);
 });
@@ -447,6 +465,7 @@ test('POST dispatches reply-to-admin notification when parent is_author=1', asyn
 
     const token = jwt.sign({ id: adminId }, 'test-secret-for-comment-tests', { expiresIn: '1d' });
     const adminComment = await req('POST', '/api/comments', {
+        origin: 'https://example.com',
         cookies: { admin_token: token },
         body: { ...validPost, post_url: '/admin-reply-notify-test' },
     });

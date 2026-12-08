@@ -230,7 +230,7 @@ table.compare { width: 100%; min-width: 1000px; border-collapse: collapse; table
 @media (max-width: 760px) {
   table.compare { min-width: 880px; }
   .compare thead th:first-child { width: 9.5rem; }
-  .compare tbody th, .compare thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 1px 0 0 var(--rule); padding-right: 0.75rem; }
+  .compare tbody th, .compare thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: inset 0 -1px 0 var(--rule), 1px 0 0 var(--rule); padding-right: 0.75rem; }
 }
 .compare tbody th { font-weight: 600; color: var(--ink); line-height: 1.4; padding-left: 0; }
 .compare td { color: var(--text); line-height: 1.4; }
@@ -239,6 +239,23 @@ table.compare { width: 100%; min-width: 1000px; border-collapse: collapse; table
 .compare thead th.ours { color: var(--accent); }
 .compare tr.quiet th, .compare tr.quiet td { color: var(--muted); font-weight: 400; font-size: 0.875rem; }
 .compare tr.quiet td.ours { color: var(--muted); }
+/* Without JavaScript every project shows. With it, the extra ones wait behind a button. */
+.compare-more { display: none; justify-content: flex-end; margin: -0.25rem 0 0.75rem; }
+.js .compare-more { display: flex; }
+.compare-more button { background: none; border: 0; padding: 0.25rem 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
+.js table.compare.collapsed { min-width: 760px; }
+.js .compare.collapsed .more { display: none; }
+table.compare:not(.collapsed), html:not(.js) table.compare { min-width: 1500px; }
+/* Wide enough to scroll sideways. The questions and Discuss stay put, so each project reads against Discuss. */
+@media (min-width: 761px) {
+  .compare:not(.collapsed) tbody th, .compare:not(.collapsed) thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg); box-shadow: inset 0 -1px 0 var(--rule); }
+  .compare:not(.collapsed) .ours { position: sticky; left: 14rem; z-index: 1; box-shadow: inset 0 -1px 0 var(--rule), 1px 0 0 var(--rule); }
+  .compare:not(.collapsed) thead th:first-child, .compare:not(.collapsed) thead th.ours { box-shadow: none; }
+}
+@media (max-width: 760px) {
+  .js table.compare.collapsed { min-width: 680px; }
+  table.compare:not(.collapsed), html:not(.js) table.compare { min-width: 1240px; }
+}
 .answer { display: flex; gap: 0.55rem; align-items: baseline; }
 .dot { width: 0.6rem; height: 0.6rem; border-radius: 3px; flex-shrink: 0; position: relative; top: -0.05rem; }
 .dot.good { background: var(--good); }

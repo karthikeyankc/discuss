@@ -1,0 +1,8 @@
+{
+  "name": "verdict-test",
+  "version": "1.0.0",
+  "api": 0,
+  "description": "Test plugin whose verdict depends on a word in the comment, and which records moderators' decisions.",
+  "declares": { "hooks": ["beforeSave", "afterModerate"] },
+  "settings": []
+}

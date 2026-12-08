@@ -158,9 +158,9 @@ export async function importComments(db, { site, records, write = false, authorE
     // If it stops partway, importing the same file again finishes it, since
     // comments that are already in are skipped.
     const insert = db.prepare(`
-        INSERT INTO comments (name, email, avatar, content, content_raw, created_at, updated_at,
+        INSERT INTO comments (name, email, avatar, content, content_raw, render_key, created_at, updated_at,
                               parent_id, post_url, domain_id, is_author, is_approved, import_ref)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const recount = db.prepare(`
         UPDATE comments SET reply_count = (
@@ -170,9 +170,10 @@ export async function importComments(db, { site, records, write = false, authorE
     for (let i = 0; i < plan.length; i += BATCH) {
         const batch = plan.slice(i, i + BATCH);
         for (const r of batch) {
-            const { contentRaw, content } = await prepareComment({ site, raw: r.raw, by: 'import' });
+            const { contentRaw, content, renderKey } = await prepareComment({ site, raw: r.raw, by: 'import' });
             r.raw = contentRaw;
             r.content = content;
+            r.renderKey = renderKey;
         }
         db.transaction(() => {
             const parents = new Set();
@@ -181,7 +182,7 @@ export async function importComments(db, { site, records, write = false, authorE
                 const approved = r.status === 'approved' ? 1 : 0;
                 const isAuthor = owner && r.email.toLowerCase() === owner ? 1 : 0;
                 const id = insert.run(r.name, keepEmails ? r.email : '', r.email ? getGravatarUrl(r.email) : null,
-                    r.content, r.raw, r.createdAt, r.createdAt, parentId, r.path, site.id, isAuthor, approved, r.ref).lastInsertRowid;
+                    r.content, r.raw, r.renderKey, r.createdAt, r.createdAt, parentId, r.path, site.id, isAuthor, approved, r.ref).lastInsertRowid;
                 ids.set(r.ref, id);
                 if (parentId) parents.add(parentId);
                 r.raw = r.content = null;

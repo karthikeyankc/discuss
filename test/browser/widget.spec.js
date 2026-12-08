@@ -302,6 +302,25 @@ test.describe('form submission', () => {
         await expect(page.getByText('Posted!')).toBeVisible({ timeout: 3000 });
     });
 
+    test('a comment held for review says it is waiting for approval', async ({ page }) => {
+        await page.route('**/api/comments*', route => {
+            if (route.request().method() === 'POST') return route.fulfill({ status: 201, json: { id: 99, status: 'pending' } });
+            return route.fulfill({ json: [] });
+        });
+        await page.route('**/api/comments/config*', route =>
+            route.fulfill({ json: { primary_color: null, honeypot_question: null } })
+        );
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#discuss-comments form');
+
+        await page.getByPlaceholder('Name').fill('Tester');
+        await page.getByRole('textbox', { name: /thoughts/i }).fill('Held');
+        await page.getByRole('button', { name: /post/i }).click();
+
+        await expect(page.getByRole('status')).toHaveText('Thanks. Your comment will appear once a moderator approves it.');
+    });
+
     test('failed submit shows the error message from the API', async ({ page }) => {
         await page.route('**/api/comments*', async route => {
             if (route.request().method() === 'POST')

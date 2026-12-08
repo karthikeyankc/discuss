@@ -138,6 +138,9 @@ const app = {
         if (parts.includes('settings')) {
             const dIdx = parts.indexOf('domains');
             if (dIdx !== -1) this.currentDomainId = parseInt(parts[dIdx + 1]);
+            const sIdx = parts.indexOf('settings');
+            this._pendingSettingsTab = parts[sIdx + 1] || null;
+            this._pendingPlugin = parts[sIdx + 2] ? decodeURIComponent(parts[sIdx + 2]) : null;
             return 'settings';
         }
         if (parts.includes('comments')) {
@@ -191,7 +194,9 @@ const app = {
                     path = `/admin/domains/${this.currentDomainId}/posts/${encodeURIComponent(this.currentPostUrl)}/comments`;
                 else if (sectionId === 'settings' && this.currentDomainId)
                     path = `/admin/domains/${this.currentDomainId}/settings`;
-                history.pushState(null, '', path);
+                // A settings address can go deeper, to a tab or a plugin. Keep it.
+                const deeper = sectionId === 'settings' && location.pathname.startsWith(`${path}/`);
+                if (!deeper) history.pushState(null, '', path);
             }
 
             ['overview', 'inbox', 'domains'].forEach(id => {
@@ -222,7 +227,12 @@ const app = {
         const container = document.getElementById('toast-container');
         const el = document.createElement('div');
         el.className = `toast toast-${type}`;
-        el.innerHTML = `<span>${message}</span><button class="toast-close" aria-label="Dismiss">×</button>`;
+        // Messages can carry text from elsewhere, such as an SMTP server's reply, so they're never parsed as HTML.
+        const text = document.createElement('span');
+        text.textContent = message;
+        const close = Object.assign(document.createElement('button'), { className: 'toast-close', textContent: '×' });
+        close.setAttribute('aria-label', 'Dismiss');
+        el.append(text, close);
         el.querySelector('.toast-close').addEventListener('click', () => dismiss());
         container.appendChild(el);
 
@@ -438,6 +448,7 @@ const app = {
                 const msgs = {
                     all:     { icon: 'message-circle', title: 'No comments yet', desc: 'Comments will appear here once visitors start engaging with your content.' },
                     pending: { icon: 'check-circle',   title: 'All caught up!',  desc: 'There are no comments pending review.' },
+                    spam:    { icon: 'shield-check',   title: 'No spam',         desc: 'Comments a spam plugin flags, or that you mark as spam, land here.' },
                 };
                 const m = msgs[this.currentInboxStatus] || msgs.all;
                 list.innerHTML = `
@@ -487,7 +498,12 @@ const app = {
         const avatarHtml = this._renderer.getAvatarHtml(c);
         const emailTip   = this._renderer.getAdminTooltip(c);
         const date = new Date(c.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-        const statusBadge = c.is_approved ? '' : `<span class="badge badge-warning">Pending</span>`;
+        const statusBadge = c.is_spam
+            ? `<span class="badge badge-danger">Spam</span>`
+            : c.is_approved ? '' : `<span class="badge badge-warning">Pending</span>`;
+        const heldReason = !c.is_approved && c.moderation_reason
+            ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem">${this._esc(c.moderation_reason)}</div>`
+            : '';
         const fullUrl = this.postFullUrl(c.domain, c.post_url);
         const checkbox = showCheckbox
             ? `<input type="checkbox" class="comment-checkbox" value="${c.id}"
@@ -508,6 +524,7 @@ const app = {
                         <span style="font-size:0.8125rem;color:var(--text-muted);margin-left:auto;white-space:nowrap">${date}</span>
                     </div>
                     <div class="inbox-excerpt">${c.content}</div>
+                    ${heldReason}
                     <div style="font-size:0.75rem;color:var(--text-subtle);margin-bottom:0.625rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
                         <a href="${this._esc(fullUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-subtle);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${this._esc(fullUrl)}</a>
                         <a href="#" style="color:var(--accent-fg);font-weight:500;white-space:nowrap;text-decoration:none;flex-shrink:0" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.preventDefault();app.inboxViewThread(${Number(c.domain_id)}, ${this._esc(JSON.stringify(c.post_url))})">View thread →</a>
@@ -515,15 +532,16 @@ const app = {
                     <div style="display:flex;gap:0.25rem;flex-wrap:wrap;align-items:center">
                         ${c.is_approved
                             ? `<button class="discuss-action-btn" onclick="${onApprove} 0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Unapprove</span></button>`
-                            : `<button class="discuss-action-btn" style="color:#16a34a" onclick="${onApprove} 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Approve</span></button>`
+                            : `<button class="discuss-action-btn" style="color:#16a34a" onclick="${onApprove} 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>${c.is_spam ? 'Not spam' : 'Approve'}</span></button>`
                         }
+                        ${c.is_spam ? '' : `<button class="discuss-action-btn" onclick="app.inboxMarkSpam(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m4.243 5.21 14.39 12.472"/></svg><span>Spam</span></button>`}
                         <div style="width:1px;height:12px;background:var(--border-subtle);margin:0 0.25rem"></div>
-                        <button class="discuss-action-btn" onclick="app.inboxTogglePin(${c.id}, ${c.is_pinned})">
+${c.is_spam ? '' : `                        <button class="discuss-action-btn" onclick="app.inboxTogglePin(${c.id}, ${c.is_pinned})">
                             ${c.is_pinned
                                 ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/><line x1="2" x2="22" y1="2" y2="22"/></svg><span>Unpin</span>`
                                 : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span>Pin</span>`
                             }
-                        </button>
+                        </button>`}
                         <button class="discuss-action-btn" onclick="app.inboxToggleEdit(${c.id})">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
                             <span>Edit</span>
@@ -535,12 +553,12 @@ const app = {
                     </div>
                     <div id="inbox-edit-form-${c.id}" style="display:none;margin-top:0.75rem;padding:1rem;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-inset)">
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
-                            <div><label class="label">Name</label><input type="text" id="inbox-edit-name-${c.id}" class="input" value="${(c.name || '').replace(/"/g, '&quot;')}"></div>
-                            <div><label class="label">Email</label><input type="email" id="inbox-edit-email-${c.id}" class="input" value="${(c.email || '').replace(/"/g, '&quot;')}"></div>
+                            <div><label class="label">Name</label><input type="text" id="inbox-edit-name-${c.id}" class="input" value="${this._esc(c.name)}"></div>
+                            <div><label class="label">Email</label><input type="email" id="inbox-edit-email-${c.id}" class="input" value="${this._esc(c.email)}"></div>
                         </div>
                         <div style="margin-bottom:0.75rem">
                             <label class="label">Content (Markdown)</label>
-                            <textarea id="inbox-edit-content-${c.id}" rows="4" class="input textarea">${(c.content_raw || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                            <textarea id="inbox-edit-content-${c.id}" rows="4" class="input textarea">${this._esc(c.content_raw)}</textarea>
                         </div>
                         <div style="display:flex;gap:0.5rem">
                             <button class="btn btn-primary btn-sm" onclick="app.inboxSaveEdit(${c.id})">Save</button>
@@ -626,6 +644,23 @@ const app = {
             });
             if (res.ok) {
                 this.showToast(approve ? 'Comment approved.' : 'Comment unapproved.');
+                this.loadInbox();
+                this.refreshPendingBadge();
+            } else {
+                this.showToast('Failed to update comment.', 'error');
+            }
+        } catch { this.showToast('Network error.', 'error'); }
+    },
+
+    async inboxMarkSpam(id) {
+        try {
+            const res = await fetch(`/api/admin/comments/${id}/spam`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_spam: 1 }),
+            });
+            if (res.ok) {
+                this.showToast('Marked as spam.');
                 this.loadInbox();
                 this.refreshPendingBadge();
             } else {
@@ -784,10 +819,19 @@ const app = {
         } catch (err) { console.error(err); }
     },
 
+    // A link to a thread. Like the server's threadLink(), a key that would point
+    // at another site links to the site's home page instead.
     postFullUrl(domain, pathname) {
         if (!domain) return pathname;
         const scheme = (domain === 'localhost' || domain.startsWith('localhost:')) ? 'http' : 'https';
-        return `${scheme}://${domain}${pathname}`;
+        const root = `${scheme}://${domain}/`;
+        try {
+            if (typeof pathname === 'string' && pathname.startsWith('/')) {
+                const url = new URL(pathname, root);
+                if (url.origin === new URL(root).origin) return url.href;
+            }
+        } catch {}
+        return root;
     },
 
     selectDomain(id, name) {
@@ -832,6 +876,344 @@ const app = {
             }
         } catch { this.showToast('Network error. Please try again.', 'error'); }
         finally { btn.disabled = false; }
+    },
+
+    // ── Plugins ─────────────────────────────────────────────────────────────
+    // The Plugins tab lists every plugin this server has, and each installed
+    // plugin gets a page of its own at /admin/domains/:id/settings/plugins/:name.
+
+    _pluginEl(tag, props = {}, children = []) {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+    },
+
+    _pluginBase() {
+        return `/admin/domains/${document.getElementById('settings-domain-id').value}/settings/plugins`;
+    },
+
+    async loadPlugins() {
+        const list = document.getElementById('plugins-list');
+        const open = this._pendingPlugin;
+        this._pendingPlugin = null;
+        list.textContent = 'Loading plugins…';
+        document.getElementById('plugin-page').classList.add('hidden');
+        list.classList.remove('hidden');
+        try {
+            const res = await fetch(`/api/admin/domains/${document.getElementById('settings-domain-id').value}/plugins`);
+            if (!res.ok) throw new Error();
+            this.plugins = (await res.json()).plugins;
+        } catch {
+            list.textContent = "Couldn't load the plugins.";
+            return;
+        }
+        const plugin = open && this.plugins.find(p => p.name === open && p.installed);
+        if (plugin) this.renderPluginPage(plugin);
+        else this.renderPluginDirectory();
+    },
+
+    _pluginIcon(p, size = 'md') {
+        const tile = this._pluginEl('div', { className: `plugin-icon plugin-icon-${size}` });
+        tile.setAttribute('aria-hidden', 'true');
+        if (p.icon) {
+            tile.classList.add('plugin-icon-image');
+            tile.append(this._pluginEl('img', { src: p.icon, alt: '', width: 96, height: 96 }));
+        } else {
+            // No icon of its own: initials on a gradient picked from the plugin's name.
+            const { h1, h2 } = this._pluginHues(p.name);
+            const words = p.title.split(/[\s_-]+/).filter(Boolean);
+            tile.textContent = (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 1)).toUpperCase();
+            tile.classList.add('plugin-icon-initials');
+            tile.style.background = `linear-gradient(135deg, hsl(${h1} 62% 46%), hsl(${h2} 68% 34%))`;
+        }
+        return tile;
+    },
+
+    // Two hues from a plugin's name, so the same plugin always gets the same colours.
+    _pluginHues(name) {
+        let hash = 2166136261;
+        for (const ch of name) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619) >>> 0;
+        const h1 = hash % 360;
+        return { hash, h1, h2: (h1 + 40 + (hash >>> 9) % 80) % 360 };
+    },
+
+    // A header for a plugin without a banner of its own: one of four patterns, in its colours.
+    _pluginPattern(name) {
+        const { hash, h1, h2 } = this._pluginHues(name);
+        const bg = `hsl(${h1} 60% 42%)`, ink = `hsl(${h2} 75% 70%)`, soft = `hsl(${h2} 70% 58%)`;
+        const patterns = [
+            `<pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2.5" fill="${ink}" opacity=".55"/></pattern>`,
+            `<pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="10" height="28" fill="${soft}" opacity=".45"/></pattern>`,
+            `<pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="30" cy="30" r="26" fill="none" stroke="${ink}" stroke-width="2" opacity=".4"/><circle cx="30" cy="30" r="14" fill="none" stroke="${ink}" stroke-width="2" opacity=".4"/></pattern>`,
+            `<pattern id="p" width="80" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q20 0 40 12 T80 12" fill="none" stroke="${ink}" stroke-width="2.5" opacity=".5"/></pattern>`,
+        ];
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="hsl(${h2} 65% 30%)"/></linearGradient>${patterns[(hash >>> 3) % patterns.length]}</defs><rect width="1200" height="400" fill="url(#g)"/><rect width="1200" height="400" fill="url(#p)"/></svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    },
+
+    _pluginBadges(p) {
+        const el = this._pluginEl.bind(this);
+        const badges = [p.official
+            ? el('span', { className: 'badge badge-info', textContent: 'Official' })
+            : el('span', { className: 'badge badge-neutral', textContent: 'Community' })];
+        if (p.stage) badges.push(el('span', { className: 'badge badge-warning', textContent: p.stage[0].toUpperCase() + p.stage.slice(1) }));
+        if (p.error) badges.push(el('span', { className: 'badge badge-danger', textContent: 'Not running' }));
+        else if (p.needsSetup) badges.push(el('span', { className: 'badge badge-warning', textContent: 'Needs setup' }));
+        else if (p.enabled) badges.push(el('span', { className: 'badge badge-success', textContent: 'On' }));
+        else if (p.installed) badges.push(el('span', { className: 'badge badge-neutral', textContent: 'Off' }));
+        return badges;
+    },
+
+    _pluginByline(p) {
+        if (!p.author?.name) return null;
+        const line = this._pluginEl('p', { className: 'plugin-byline' }, ['by ']);
+        line.append(p.author.url
+            ? this._pluginEl('a', { href: p.author.url, target: '_blank', rel: 'noopener noreferrer', textContent: p.author.name })
+            : p.author.name);
+        return line;
+    },
+
+    _pluginHelp(p) {
+        if (!p.homepage) return null;
+        return this._pluginEl('a', { className: 'btn btn-ghost btn-sm', href: p.homepage, target: '_blank', rel: 'noopener noreferrer', textContent: 'Help ↗' });
+    },
+
+    renderPluginDirectory() {
+        const el = this._pluginEl.bind(this);
+        const list = document.getElementById('plugins-list');
+        document.getElementById('plugin-page').classList.add('hidden');
+        document.getElementById('plugins-intro').classList.remove('hidden');
+        list.classList.remove('hidden');
+        list.replaceChildren();
+        if (!this.plugins.length) {
+            list.append(el('p', { className: 'field-help-text', style: 'display:block', textContent: 'This server has no plugins yet. Plugin developers can load their own with DISCUSS_PLUGIN_DEV.' }));
+            return;
+        }
+        for (const p of this.plugins) {
+            const card = el('article', { className: 'plugin-card' });
+            card.setAttribute('aria-label', p.title);
+            const title = el('div', { className: 'plugin-title' }, [
+                el('h3', { textContent: p.title }),
+                p.version ? el('span', { className: 'plugin-version', textContent: p.version }) : '',
+            ]);
+            card.append(el('div', { className: 'plugin-head' }, [this._pluginIcon(p), el('div', {}, [title, el('div', { className: 'plugin-badges' }, this._pluginBadges(p))])]));
+            card.append(el('p', { className: 'plugin-desc', textContent: p.description }));
+            const byline = this._pluginByline(p);
+            if (byline) card.append(byline);
+            if (p.error) card.append(el('div', { className: 'alert alert-danger', textContent: p.error }));
+
+            const actions = el('div', { className: 'plugin-actions' });
+            const help = this._pluginHelp(p);
+            if (help) actions.append(help);
+            if (p.installed) {
+                const settings = el('button', { type: 'button', className: 'btn btn-secondary btn-sm', textContent: 'Settings' });
+                settings.addEventListener('click', () => this.openPlugin(p.name));
+                const remove = el('button', { type: 'button', className: 'btn btn-ghost btn-sm plugin-uninstall', textContent: 'Uninstall' });
+                remove.addEventListener('click', () => this.uninstallPlugin(p.name));
+                actions.append(remove, settings);
+            } else {
+                const install = el('button', { type: 'button', className: 'btn btn-primary btn-sm', textContent: 'Install', disabled: Boolean(p.error) });
+                install.addEventListener('click', () => this.installPlugin(p.name, install));
+                actions.append(install);
+            }
+            card.append(actions);
+            list.append(card);
+        }
+        if (window.lucide) lucide.createIcons();
+    },
+
+    openPlugin(name) {
+        const p = this.plugins.find(x => x.name === name);
+        if (!p) return;
+        history.pushState(null, '', `${this._pluginBase()}/${encodeURIComponent(name)}`);
+        this.renderPluginPage(p);
+    },
+
+    closePlugin() {
+        history.pushState(null, '', this._pluginBase());
+        this.renderPluginDirectory();
+    },
+
+    renderPluginPage(p) {
+        const el = this._pluginEl.bind(this);
+        const page = document.getElementById('plugin-page');
+        document.getElementById('plugins-list').classList.add('hidden');
+        document.getElementById('plugins-intro').classList.add('hidden');
+        page.classList.remove('hidden');
+        page.replaceChildren();
+
+        const back = el('button', { type: 'button', className: 'btn btn-ghost btn-sm plugin-back', textContent: '← All plugins' });
+        back.addEventListener('click', () => this.closePlugin());
+        page.append(back);
+        if (p.banner) {
+            page.append(el('img', { className: 'plugin-banner', src: p.banner, alt: '', width: 1200, height: 400 }));
+        } else {
+            const banner = el('div', { className: 'plugin-banner plugin-banner-pattern' });
+            banner.setAttribute('aria-hidden', 'true');
+            banner.style.backgroundImage = this._pluginPattern(p.name);
+            page.append(banner);
+        }
+
+        const heading = el('div', { className: 'plugin-title' }, [
+            el('h2', { textContent: p.title }),
+            p.version ? el('span', { className: 'plugin-version', textContent: p.version }) : '',
+        ]);
+        const help = this._pluginHelp(p);
+        page.append(el('div', { className: 'plugin-head plugin-page-head' }, [
+            this._pluginIcon(p, 'lg'),
+            el('div', { style: 'flex:1;min-width:0' }, [heading, el('div', { className: 'plugin-badges' }, this._pluginBadges(p)), this._pluginByline(p) || '']),
+            help || '',
+        ]));
+        page.append(el('p', { className: 'section-desc', style: 'margin-top:0.75rem', textContent: p.description }));
+        if (p.error) page.append(el('div', { className: 'alert alert-danger', style: 'margin-bottom:1.5rem', textContent: p.error }));
+
+        const checkbox = (id, label, checked) => {
+            const input = el('input', { type: 'checkbox', className: 'checkbox-input', id, checked });
+            const box = el('span', { className: 'checkbox-box' });
+            box.setAttribute('aria-hidden', 'true');
+            box.innerHTML = '<svg class="checkbox-icon" viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-6"/></svg>';
+            return { input, node: el('label', { className: 'checkbox-label', htmlFor: id }, [input, box, label]) };
+        };
+        const section = (title, children, danger = false) => el('section', { className: 'settings-section' }, [
+            el('h3', { className: danger ? 'plugin-section-title plugin-section-danger' : 'plugin-section-title', textContent: title }),
+            ...children,
+        ]);
+
+        const toggle = checkbox(`plugin-${p.name}-enabled`, 'On for this site', p.enabled);
+        const statusHelp = p.needsSetup ? 'Fill in the required settings below, then turn it on.' : 'Turning it off keeps its settings.';
+        page.append(section('Status', [el('div', { className: 'field-group' }, [toggle.node, el('p', { className: 'field-help-text', textContent: statusHelp })])]));
+
+        // Settings are grouped under their section's heading, in the order the manifest lists them.
+        const fields = [];
+        const groups = new Map();
+        for (const s of p.settings) {
+            const name = s.section || 'Settings';
+            if (!groups.has(name)) groups.set(name, []);
+            const fid = `plugin-${p.name}-${s.key}`;
+            let input, node;
+            if (s.type === 'boolean') {
+                ({ input, node } = checkbox(fid, s.label || s.key, Boolean(s.value)));
+                node = el('div', { className: 'field-group' }, [node]);
+            } else {
+                if (s.type === 'select') {
+                    input = el('select', { className: 'input', id: fid });
+                    for (const o of s.options) {
+                        const value = o.value ?? o;
+                        input.append(el('option', { value, textContent: o.label ?? o, selected: value === s.value }));
+                    }
+                } else {
+                    input = el('input', { className: 'input', id: fid, type: s.type === 'secret' ? 'password' : 'text', autocomplete: 'off' });
+                    if (s.type !== 'secret') input.value = s.value ?? '';
+                }
+                const label = el('label', { className: 'label', htmlFor: fid }, [s.label || s.key]);
+                if (s.required) label.append(el('span', { className: 'plugin-required', textContent: ' (required)' }));
+                let control = input;
+                // A saved secret is never sent back. Show that one is saved, and let it be replaced.
+                if (s.type === 'secret' && s.isSet) {
+                    const saved = '••••••••••••';
+                    input.value = saved;
+                    input.disabled = true;
+                    input.dataset.saved = 'true';
+                    const replace = el('button', { type: 'button', className: 'btn btn-secondary', textContent: 'Replace' });
+                    replace.addEventListener('click', () => {
+                        const editing = input.disabled;
+                        input.disabled = !editing;
+                        input.value = editing ? '' : saved;
+                        input.dataset.saved = String(!editing);
+                        replace.textContent = editing ? 'Cancel' : 'Replace';
+                        if (editing) input.focus();
+                    });
+                    control = el('div', { className: 'plugin-secret' }, [input, replace]);
+                }
+                node = el('div', { className: 'field-group' }, [label, control]);
+            }
+            if (s.help) node.append(el('p', { className: 'field-help-text', textContent: s.help }));
+            groups.get(name).push(node);
+            fields.push({ s, input });
+        }
+        for (const [name, nodes] of groups) page.append(section(name, nodes));
+
+        const save = el('button', { type: 'button', className: 'btn btn-primary', textContent: 'Save', disabled: Boolean(p.error) });
+        save.addEventListener('click', () => this.savePlugin(p.name, toggle.input.checked, fields, save));
+        page.append(el('div', { className: 'settings-section' }, [save]));
+
+        const remove = el('button', { type: 'button', className: 'btn btn-danger btn-sm', textContent: 'Uninstall' });
+        remove.addEventListener('click', () => this.uninstallPlugin(p.name));
+        page.append(section('Uninstall', [el('div', { className: 'plugin-danger' }, [
+            el('p', { textContent: `Removes ${p.title} from this site and deletes its settings, including saved keys.` }),
+            remove,
+        ])], true));
+
+        if (window.lucide) lucide.createIcons();
+    },
+
+    async _pluginRequest(name, method, body) {
+        const res = await fetch(`/api/admin/domains/${document.getElementById('settings-domain-id').value}/plugins/${encodeURIComponent(name)}`, {
+            method,
+            headers: body ? { 'Content-Type': 'application/json' } : {},
+            body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+        this.plugins = data.plugins;
+        return data;
+    },
+
+    _pluginTitle(name) {
+        return this.plugins?.find(x => x.name === name)?.title || name;
+    },
+
+    _rerenderNote(data, name) {
+        return data.rerendering ? ` This site's comments are being re-rendered with ${name}.` : '';
+    },
+
+    async installPlugin(name, btn) {
+        if (btn) btn.disabled = true;
+        try {
+            const data = await this._pluginRequest(name, 'POST');
+            const p = this.plugins.find(x => x.name === name);
+            this.showToast(`${p?.title || name} installed.${p?.needsSetup ? ' Finish setting it up to turn it on.' : this._rerenderNote(data, p?.title || name)}`);
+            this.openPlugin(name);
+        } catch (err) {
+            this.showToast(err.message, 'error');
+            if (btn) btn.disabled = false;
+        }
+    },
+
+    async uninstallPlugin(name) {
+        const title = this._pluginTitle(name);
+        const confirmed = await this.showConfirm({
+            title: `Uninstall ${title}?`,
+            message: `${title} stops working on this site, and its settings, including saved keys, are deleted.`,
+            confirmLabel: 'Uninstall',
+            isDanger: true,
+        });
+        if (!confirmed) return;
+        try {
+            const data = await this._pluginRequest(name, 'DELETE');
+            this.showToast(`${title} uninstalled.${this._rerenderNote(data, 'the remaining plugins')}`);
+            if (location.pathname !== this._pluginBase()) history.pushState(null, '', this._pluginBase());
+            this.renderPluginDirectory();
+        } catch (err) {
+            this.showToast(err.message, 'error');
+        }
+    },
+
+    async savePlugin(name, enabled, fields, btn) {
+        const settings = {};
+        for (const { s, input } of fields) {
+            if (input.dataset.saved === 'true') continue; // a saved secret that wasn't replaced is kept
+            settings[s.key] = s.type === 'boolean' ? input.checked : input.value;
+        }
+        btn.disabled = true;
+        try {
+            const data = await this._pluginRequest(name, 'PUT', { enabled, settings });
+            this.renderPluginPage(this.plugins.find(x => x.name === name));
+            this.showToast(`Saved.${this._rerenderNote(data, this._pluginTitle(name))}`);
+        } catch (err) {
+            this.showToast(err.message, 'error');
+            btn.disabled = false;
+        }
     },
 
     // ── Import ──────────────────────────────────────────────────────────────
@@ -1029,7 +1411,10 @@ const app = {
         this.blockedWords.forEach(word => {
             const tag = document.createElement('span');
             tag.className = 'bw-tag';
-            tag.innerHTML = `${word}<button type="button" aria-label="Remove ${word}" onclick="app._removeBlockedWord('${word.replace(/'/g, "\\'")}')">×</button>`;
+            const remove = Object.assign(document.createElement('button'), { type: 'button', textContent: '×' });
+            remove.setAttribute('aria-label', `Remove ${word}`);
+            remove.addEventListener('click', () => this._removeBlockedWord(word));
+            tag.append(word, remove);
             container.insertBefore(tag, field);
         });
 
@@ -1086,10 +1471,15 @@ const app = {
             document.getElementById('settings-notify-email').value      = d.notify_email || '';
             document.getElementById('settings-notify-on-comment').checked = !!d.notify_on_comment;
             document.getElementById('settings-notify-on-reply').checked   = !!d.notify_on_reply;
+            document.getElementById('settings-hold-for-review').checked   = !!d.hold_for_review;
+            document.getElementById('settings-notify-commenters').checked = d.notify_commenters !== 0;
+            document.getElementById('settings-smtp-allow-insecure').checked = !!d.smtp_allow_insecure;
             this._smtpPassSetSavedState(!!d.smtp_pass_set);
 
             // Reset to General tab and reveal
-            this.switchSettingsTab('general');
+            const tab = this._pendingSettingsTab;
+            this._pendingSettingsTab = null;
+            this.switchSettingsTab(document.querySelector(`#settings-tabs .tab[data-stab="${tab}"]`) ? tab : 'general', { remember: false });
             document.getElementById('settings-section').classList.remove('hidden');
         } catch (err) {
             console.error(err);
@@ -1230,6 +1620,9 @@ const app = {
                     notify_email:        document.getElementById('settings-notify-email').value.trim(),
                     notify_on_comment:   document.getElementById('settings-notify-on-comment').checked,
                     notify_on_reply:     document.getElementById('settings-notify-on-reply').checked,
+                    hold_for_review:     document.getElementById('settings-hold-for-review').checked,
+                    notify_commenters:   document.getElementById('settings-notify-commenters').checked,
+                    smtp_allow_insecure: document.getElementById('settings-smtp-allow-insecure').checked,
                 }),
             });
             if (res.ok) {
@@ -1302,22 +1695,45 @@ const app = {
         this._smtpPassSetSavedState(true);
     },
 
-    switchSettingsTab(tab) {
+    switchSettingsTab(tab, { remember = true } = {}) {
+        // Each tab has its own address, so a reload or a shared link opens the same tab.
+        if (remember && this.currentDomainId) {
+            const base = `/admin/domains/${this.currentDomainId}/settings`;
+            const path = tab === 'general' ? base : `${base}/${tab}`;
+            if (location.pathname !== path) history.replaceState(null, '', path);
+        }
         document.querySelectorAll('#settings-tabs .tab').forEach(t => {
             t.classList.toggle('active', t.dataset.stab === tab);
         });
-        // Importing has its own buttons, so Save Changes would only confuse there.
-        document.getElementById('settings-footer').style.display = tab === 'import' ? 'none' : 'flex';
+        // Plugins and importing have their own buttons, so Save Changes would only confuse there.
+        document.getElementById('settings-footer').style.display = tab === 'import' || tab === 'plugins' ? 'none' : 'flex';
+        if (tab === 'plugins') this.loadPlugins();
         document.querySelectorAll('.settings-tab-panel').forEach(p => {
             p.classList.toggle('hidden', p.id !== `stab-${tab}`);
         });
         requestAnimationFrame(() => {
-            const indicator  = document.getElementById('settings-tab-indicator');
+            const row = document.getElementById('settings-tabs');
             const activeTab  = document.querySelector(`#settings-tabs .tab[data-stab="${tab}"]`);
+            activeTab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            this._fadeSettingsTabs();
+            if (!row.dataset.fadeBound) {
+                row.dataset.fadeBound = 'true';
+                row.addEventListener('scroll', () => this._fadeSettingsTabs(), { passive: true });
+                window.addEventListener('resize', () => this._fadeSettingsTabs());
+            }
+            const indicator  = document.getElementById('settings-tab-indicator');
             if (!indicator || !activeTab) return;
             indicator.style.left  = activeTab.offsetLeft + 'px';
             indicator.style.width = activeTab.offsetWidth + 'px';
         });
+    },
+
+    // Fades the end of the tab row that has more tabs past it.
+    _fadeSettingsTabs() {
+        const row = document.getElementById('settings-tabs');
+        if (!row) return;
+        row.classList.toggle('fade-start', row.scrollLeft > 2);
+        row.classList.toggle('fade-end', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
     },
 
     async previewEmail(type) {

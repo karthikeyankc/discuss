@@ -1,6 +1,8 @@
 import { ICONS } from './icons.js';
 import { escapeHtml } from '../lib/escape-html.js';
 
+const HELD = 'Thanks. Your comment will appear once a moderator approves it.';
+
 const currentScript = document.currentScript;
 const defaultServerUrl = currentScript ? new URL(currentScript.src).origin : window.location.origin;
 
@@ -269,11 +271,14 @@ export class DiscussWidget {
     render(comments) {
         comments.forEach(c => { if (c.content_raw) this._rawContent.set(c.id, c.content_raw); });
         const roots = this.buildTree(comments);
+        const notice = this.notice ? `<p class="discuss-notice" role="status">${escapeHtml(this.notice)}</p>` : '';
+        this.notice = null;
 
         this.container.innerHTML = `
             <div class="discuss-font-sans" style="color:var(--text-primary)">
                 <div class="discuss-mb-10">
                     <h3 class="discuss-text-lg discuss-font-semibold" style="margin:0 0 1.25rem;color:var(--text-primary)">${escapeHtml(this.title)}</h3>
+                    ${notice}
                     ${this.renderForm(0)}
                 </div>
                 ${roots.length > 0 ? `
@@ -505,7 +510,9 @@ export class DiscussWidget {
             });
 
             if (res.ok) {
+                const data = await res.json();
                 this._rawContent.set(id, content.trim());
+                if (data.status === 'pending') this.notice = HELD;
                 this.init();
             } else {
                 const err = await res.json();
@@ -681,6 +688,7 @@ export class DiscussWidget {
             if (res.ok) {
                 const data = await res.json();
                 if (data.editToken) this.editTokens.set(data.id, data.editToken);
+                if (data.status === 'pending') this.notice = HELD;
                 form.reset();
                 if (parseInt(parentId, 10) !== 0) {
                     const wrapper = document.getElementById(`discuss-reply-form-${parentId}`);

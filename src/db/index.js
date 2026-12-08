@@ -37,6 +37,18 @@ try { db.exec('ALTER TABLE domains ADD COLUMN allowed_origins TEXT'); } catch {}
 try { db.exec('ALTER TABLE comments ADD COLUMN content_raw TEXT'); } catch {}
 try { db.exec('ALTER TABLE comments ADD COLUMN edited_at INTEGER'); } catch {}
 try { db.exec('ALTER TABLE comments ADD COLUMN import_ref TEXT'); } catch {}
+// What a comment was rendered with, so turning a render plugin on or off re-renders the comments that need it.
+try { db.exec('ALTER TABLE comments ADD COLUMN render_key TEXT'); } catch {}
+// Why a comment is held, and the request details a spam plugin reports back with
+// a moderator's decision. The request details are deleted once a moderator decides.
+try { db.exec('ALTER TABLE comments ADD COLUMN moderation_reason TEXT'); } catch {}
+try { db.exec('ALTER TABLE comments ADD COLUMN request_ip TEXT'); } catch {}
+try { db.exec('ALTER TABLE comments ADD COLUMN request_ua TEXT'); } catch {}
+try { db.exec('ALTER TABLE comments ADD COLUMN request_referrer TEXT'); } catch {}
+try { db.exec('ALTER TABLE domains ADD COLUMN hold_for_review INTEGER DEFAULT 0'); } catch {}
+try { db.exec('ALTER TABLE admins ADD COLUMN token_version INTEGER DEFAULT 0'); } catch {}
+try { db.exec('ALTER TABLE domains ADD COLUMN notify_commenters INTEGER DEFAULT 1'); } catch {}
+try { db.exec('ALTER TABLE domains ADD COLUMN smtp_allow_insecure INTEGER DEFAULT 0'); } catch {}
 // An imported comment is stored once per site, however many times its export is imported.
 try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_comments_import_ref ON comments (domain_id, import_ref) WHERE import_ref IS NOT NULL'); } catch {}
 // Backfill: existing rows get content (rendered HTML) as their raw value — not ideal
@@ -44,7 +56,9 @@ try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_comments_import_ref ON comm
 try { db.exec("UPDATE comments SET content_raw = content WHERE content_raw IS NULL"); } catch {}
 
 // Normalize post_url: strip trailing slashes so /guestbook and /guestbook/ resolve to the same post.
-try { db.exec("UPDATE comments SET post_url = RTRIM(post_url, '/') WHERE post_url LIKE '%/'"); } catch {}
+// The home page keeps "/" as its key, since an empty key can't be read back.
+try { db.exec("UPDATE comments SET post_url = CASE WHEN RTRIM(post_url, '/') = '' THEN '/' ELSE RTRIM(post_url, '/') END WHERE post_url LIKE '%/' AND post_url != '/'"); } catch {}
+try { db.exec("UPDATE comments SET post_url = '/' WHERE post_url = ''"); } catch {}
 
 // Backfill comments that were written before domain_id was wired up (domain_id = 0).
 // Assigns them to the first domain in the database so they show up in the admin.

@@ -1,0 +1,1 @@
+{ "name": "broken", "version": "1.0.0", "api": 0, "description": "Test plugin whose code doesn't match its manifest.", "declares": { "hooks": ["renderMath"] } }

@@ -1,5 +1,24 @@
 # Upgrading
 
+## Upgrading to v0.7.0
+
+This release adds plugins, with Akismet as the first, and closes several ways a stranger could misuse a Discuss server. Most of it needs nothing from you, but check these.
+
+- **`JWT_SECRET`.** Discuss now refuses to start unless it's at least 32 characters and isn't the example value from `.env.example`. If it stops with a FATAL message, generate a secret as the message says, put it in `.env`, and start again. Everyone is signed out once.
+- **`ENCRYPTION_KEY`.** It must be 64 hexadecimal characters if set. Without it, Discuss no longer saves a new SMTP password. Passwords already saved keep working.
+- **SMTP without SSL/TLS.** The connection must now upgrade with STARTTLS. Providers such as Resend, Postmark, Mailgun, SES, and Gmail already do. A relay on your own network that can't encrypt stops sending until you tick "Allow an unencrypted connection" in the site's Notifications settings.
+- **Rate limits.** One visitor can post 5 comments a minute and 30 an hour. Change them with `COMMENT_RATE_PER_MINUTE` and `COMMENT_RATE_PER_HOUR`. Behind Cloudflare or another CDN, read the note under Configuration in the README, or all your visitors will share one allowance.
+- **Reply emails to commenters** no longer quote the comments or names. They're a short notice with a link to the thread.
+- **Input limits.** Names over 100 characters, thread keys over 512, and an email field that holds more than one address now get a 400.
+- **The Author badge** from your own blog now needs the blog on `https` without a port, on `localhost`, or listed in the site's allowed origins.
+- **Delete** now wipes the comment's name, email, and text in the database. It can't be undone there either. Spam older than 30 days is wiped the same way each day.
+- **Signing out** ends every session of that admin on every device. `npm run setup -- --reset <username>` sets a new password.
+- **Home page threads.** A thread whose key is `/` was stored as an empty key and couldn't be loaded. The first start fixes those rows.
+
+The first start adds columns for these settings. No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.6
 
 Nothing to do. Discuss now serves the widget files compressed and with cache headers of its own. If you added compression or cache rules for `client.js` and `client.css` in Nginx or a CDN, they keep working, and you can drop them. A CDN that sets its own browser cache time, such as Cloudflare's Browser Cache TTL, overrides the hour Discuss asks for.

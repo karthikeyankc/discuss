@@ -1,0 +1,11 @@
+{
+  "name": "secretive",
+  "version": "1.0.0",
+  "api": 0,
+  "description": "Test plugin with a secret setting.",
+  "declares": { "hooks": ["afterModerate"] },
+  "settings": [
+    { "key": "apiKey", "label": "API key", "type": "secret" },
+    { "key": "strict", "label": "Strict", "type": "boolean" }
+  ]
+}

@@ -1,11 +1,11 @@
 <div align="center">
   <img src="public/logo.png" alt="Discuss comment system" width="480" />
-  <p>The Discuss comment system is lightweight, fast, and self-hosted. Add one script tag to any website, and every comment stays in a single SQLite file on your server.</p>
+  <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 12 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-247%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-108%20passing-brightgreen" alt="Browser Tests">
-    <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
+    <img src="https://img.shields.io/badge/unit_tests-318%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-122%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
   </p>
@@ -33,6 +33,7 @@
   - [Colours, title, and icons](#colours-title-and-icons)
   - [Widget HTML structure](#widget-html-structure)
   - [Example stylesheet](#example-stylesheet)
+- [Plugins](#plugins)
 - [Configuration](#configuration)
 - [Email Notifications](#email-notifications)
   - [Choosing a provider](#choosing-a-provider)
@@ -55,11 +56,11 @@
 
 | Feature | Description |
 |---|---|
-| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip and `client.css` is 5.3 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
+| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.8 KB gzip and `client.css` is 5.3 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
-| **Spam protection** | Honeypot field catches bots silently. Blocked word list queues matching comments for manual review. Both are configurable per domain. |
+| **Spam protection** | Honeypot field catches bots silently. Blocked words hold matching comments for review, and a site can hold every comment. The official Akismet plugin files spam in its own view and tells Akismet when you disagree with it. All of it is set per domain. |
 | **Email notifications** | Get notified when a new comment arrives or when someone replies. Visitors get notified when someone replies to them too. SMTP credentials are stored encrypted (AES-256-GCM). |
 | **Admin dashboard** | Approve, reject, pin, edit, and delete comments. Search across all threads. Everything is at `/admin`. |
 | **Full customisation** | Every colour, border, and surface is a CSS variable. Swap the widget's icons with your own SVGs, or hide them. Override the form title. Skip `client.css` entirely and write your own styles from scratch. |
@@ -640,22 +641,52 @@ If you embed without `client.css`, here is a minimal starting point. Copy it, ex
 
 ---
 
+## Plugins
+
+Plugins add features to a site's comments, such as math or highlighted code. They run on the server when a comment is saved, so showing a thread costs nothing extra and the widget stays the same size. Each site installs the plugins it wants from Site Settings, then Plugins, and each installed plugin has its own settings page.
+
+Official plugins live in [`plugins/`](plugins). The plugin API is experimental until it has proven itself, and its changes are listed in the changelog.
+
+### Writing a plugin
+
+A plugin is a folder with a manifest, `discuss-plugin.json`, and an ES module, `index.js`, that exports a function for each hook it uses. Plugins can render math and code blocks when a comment is saved, check a comment before it's saved, and hear about a moderator's decisions. Each can bring its own icon and settings, and the dashboard gives it a page.
+
+```bash
+DISCUSS_PLUGIN_DEV=/path/to/your-plugins npm run dev
+```
+
+[Writing a plugin](docs/plugins.md) starts with a working plugin built step by step, then covers every hook, the HTML a plugin may return, settings, limits, testing, and how to get a plugin into Discuss.
+
+### Akismet
+
+The Akismet plugin checks every new and edited comment with [Akismet](https://akismet.com). A comment it calls spam goes to the dashboard's Spam view, out of the thread, and nobody is emailed about it. When you mark a comment as spam, or take one out of spam, the plugin tells Akismet, so it learns from your decisions. If Akismet can't be reached, comments wait for review instead of being published unchecked.
+
+To turn it on, set `ENCRYPTION_KEY` so the API key can be stored encrypted, then open Site Settings, then Plugins, install Akismet, enter your API key, and turn it on. Akismet's own terms decide whether your site needs a paid plan.
+
+Akismet is run by Automattic, and the plugin sends it each comment with the commenter's name, email, IP address, and browser. Say so in your site's privacy policy. Discuss keeps the IP address, browser, and referrer only while a moderator might still need them, and deletes them once a comment is published or deleted, or after 30 days.
+
+---
+
 ## Configuration
 
 All configuration is done via environment variables. Copy `.env.example` to `.env` and set values before starting the server.
 
 | Variable | Default | Required | Description |
 |---|---|---|---|
-| `JWT_SECRET` | *(none)* | **Yes** | Signs admin session tokens. Generate with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `ENCRYPTION_KEY` | *(none)* | Recommended | 32-byte hex key for encrypting SMTP credentials at rest (AES-256-GCM). Generate the same way as `JWT_SECRET`. If not set, credentials are stored as plaintext. |
+| `JWT_SECRET` | *(none)* | **Yes** | Signs admin session tokens. At least 32 characters. Generate with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `ENCRYPTION_KEY` | *(none)* | Recommended | 32-byte hex key for encrypting SMTP passwords and plugin keys at rest (AES-256-GCM). Generate the same way as `JWT_SECRET`. Discuss won't save an SMTP password or a plugin key without it. |
 | `PORT` | `3000` | No | Port the server listens on. |
 | `HOST` | `127.0.0.1` | No | Interface the server binds to. The default is localhost-only, which is correct behind a reverse proxy. Don't set to `0.0.0.0` unless you have a specific reason to expose the port directly. |
 | `DB_PATH` | `discuss.db` in the project root | No | Path to the SQLite database. Set it to keep the database outside the code folder, for example when a deploy replaces that folder. SQLite writes its `-wal` and `-shm` files next to the database, so its folder must be writable by the server. |
 | `TRUST_PROXY` | `loopback` | No | Which proxies may tell Discuss the visitor's IP through `X-Forwarded-For`. The default trusts a proxy on the same machine, which fits the Nginx and Apache setups below. Set a number of hops, a comma-separated list of addresses, or `false` when the proxy runs elsewhere, such as in another container. |
 | `APP_URL` | *(none)* | No | Public URL of your Discuss instance, e.g. `https://discuss.example.com`. Used to generate dashboard links and the logo in notification emails. |
-| `NODE_ENV` | `development` | No | Set to `production` for production deployments. |
+| `NODE_ENV` | *(none)* | No | `npm start` sets `production` and `npm run dev` sets `development`. |
+| `COMMENT_RATE_PER_MINUTE` | `5` | No | New comments one visitor can post in a minute. The signed-in site owner isn't limited. |
+| `COMMENT_RATE_PER_HOUR` | `30` | No | New comments one visitor can post in an hour. |
 
-The server refuses to start in production if `JWT_SECRET` is not set.
+Discuss refuses to start unless `JWT_SECRET` is set to at least 32 characters and isn't the example value from `.env.example`. The only exception is `NODE_ENV` set to `development` or `test`, where a built-in secret is used. It also refuses an `ENCRYPTION_KEY` that isn't 64 hexadecimal characters.
+
+The rate limits count each visitor by IP address. Behind a CDN such as Cloudflare, Discuss sees the CDN's address unless your proxy restores the visitor's, so either have Nginx restore it from the CDN's published address ranges (`set_real_ip_from` and `real_ip_header`), or let only the CDN reach your server. Raising `TRUST_PROXY` instead lets anyone who can reach the server directly choose their own address.
 
 Settings that vary per site (brand colour, spam controls, SMTP credentials) are configured through the admin dashboard under **Domains > Settings**, not via environment variables. This lets you run multiple sites from a single Discuss instance with independent configurations.
 
@@ -666,7 +697,10 @@ Settings that vary per site (brand colour, spam controls, SMTP credentials) are 
 Discuss sends email notifications when new comments are posted or when someone replies. Configuration is per-domain under **Admin > Domains > Settings > Notifications**.
 
 - **Admin notifications** tell you when a new comment arrives or when someone replies to one of your comments.
-- **Commenter notifications** go out automatically when someone replies to a visitor's comment. They don't need to opt in.
+- **Commenter notifications** tell a visitor who left an email that someone replied, once the reply is published. The address was typed by whoever posted the comment and never confirmed, so the email is a short fixed notice with a link to the thread, and never includes anyone's comment or name. One address gets at most five a day, and a site can turn them off under Notifications.
+- **Limits.** The site owner gets at most 20 notification emails an hour for each site. The rest wait in the dashboard.
+
+Without "Use SSL/TLS", Discuss requires the SMTP server to upgrade the connection with STARTTLS, so the password never crosses the network in the clear. A relay on the same machine is exempt. For a relay on your own network that can't encrypt, tick "Allow an unencrypted connection".
 
 Set `ENCRYPTION_KEY` in `.env` before entering any SMTP credentials. If you skip it, credentials are stored as plaintext.
 
@@ -749,6 +783,8 @@ cp .env.example .env
 ```
 
 Edit `.env` and set `JWT_SECRET` at minimum.
+
+To set a new password for an admin, run `npm run setup -- --reset <username>`. It signs that admin out everywhere. Signing out of the dashboard also ends every session of that admin.
 
 ### systemd
 
@@ -1023,8 +1059,10 @@ The plugin work follows the [plugin design](docs/design/plugins.md).
 
 | Version | Feature | Status |
 |---|---|---|
-| v0.7.0 | Plugin hooks, with official math, code highlighting, and Akismet plugins | In progress |
-| v0.7.0 | Hold-for-review mode and a spam view in the dashboard | Planned |
+| v0.7.0 | The plugin system, with hooks for rendering math and code | Released |
+| v0.7.0 | Math and code highlighting plugins | In progress |
+| v0.7.0 | Moderation hooks and an Akismet plugin | Released |
+| v0.7.0 | Hold-for-review mode and a spam view in the dashboard | Released |
 | Later | Likes and reactions, as an engagement plugin | Planned |
 | Later | A signed plugin index and installing plugins from the dashboard | Planned |
 | Later | Webhooks | Planned |

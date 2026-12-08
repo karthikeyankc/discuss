@@ -33,8 +33,9 @@ const server = createServer((req, res) => {
         return;
     }
 
-    // Serve the admin SPA — assets resolve via the /public fallback below
-    if (url === '/admin' || url === '/admin/') {
+    // Serve the admin SPA for every dashboard path, like the real server does.
+    // Assets resolve via the /public fallback below.
+    if (url === '/admin' || (url.startsWith('/admin/') && !/\.(js|css|png|jpg|jpeg|gif|svg|ico)$/i.test(url.split('?')[0]))) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(readFileSync(resolve(root, 'public/admin/index.html')));
         return;

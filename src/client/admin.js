@@ -28,7 +28,9 @@ export class DiscussAdminWidget extends DiscussWidget {
 
     getAdminControls(c) {
         const rawForEdit = (c.content_raw || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const isoDate = new Date(c.created_at).toISOString().slice(0, 16);
+        // datetime-local shows local time, so fill it in local time.
+        const when = new Date(c.created_at);
+        const isoDate = new Date(when.getTime() - when.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
         return `
             <div style="width:1px;height:12px;background:var(--border-subtle);margin:0 0.25rem"></div>
@@ -74,7 +76,7 @@ export class DiscussAdminWidget extends DiscussWidget {
                     <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">Published date</label>
                     <input type="datetime-local" id="discuss-edit-date-${c.id}"
                            style="width:100%;padding:0.5rem 0.625rem;border:1px solid var(--border-control);border-radius:6px;font-size:0.875rem;color:var(--text-primary);background:var(--surface-base)"
-                           value="${isoDate}">
+                           value="${isoDate}" data-original="${isoDate}">
                 </div>
                 <div style="margin-bottom:0.75rem">
                     <label style="display:block;font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.25rem">Content (Markdown)</label>
@@ -101,8 +103,10 @@ export class DiscussAdminWidget extends DiscussWidget {
         const name     = document.getElementById(`discuss-edit-name-${id}`)?.value.trim();
         const email    = document.getElementById(`discuss-edit-email-${id}`)?.value.trim();
         const content  = document.getElementById(`discuss-edit-content-${id}`)?.value;
-        const dateVal  = document.getElementById(`discuss-edit-date-${id}`)?.value;
-        const created_at = dateVal ? new Date(dateVal).getTime() : null;
+        const dateInput = document.getElementById(`discuss-edit-date-${id}`);
+        // The date is sent only when the moderator changed it, so a save never moves it.
+        const created_at = dateInput?.value && dateInput.value !== dateInput.dataset.original
+            ? new Date(dateInput.value).getTime() : null;
 
         if (!name || !content) {
             window.app?.showToast('Name and content are required.', 'error');
@@ -164,7 +168,7 @@ export class DiscussAdminWidget extends DiscussWidget {
             });
             if (res.ok) {
                 const newStatus = currentStatus ? 0 : 1;
-                const btn = document.querySelector(`.discuss-action-btn[onclick*="toggleApprove(${id}"]`);
+                const btn = document.querySelector(`.discuss-action-btn[onclick*="toggleApprove(${id},"]`);
                 if (btn) {
                     btn.setAttribute('onclick', `window.DiscussWidgetInstance.toggleApprove(${id}, ${newStatus})`);
                     if (newStatus) {
@@ -194,7 +198,7 @@ export class DiscussAdminWidget extends DiscussWidget {
             });
             if (res.ok) {
                 const newStatus = currentStatus ? 0 : 1;
-                const btn = document.querySelector(`.discuss-action-btn[onclick*="togglePin(${id}"]`);
+                const btn = document.querySelector(`.discuss-action-btn[onclick*="togglePin(${id},"]`);
                 if (btn) {
                     btn.setAttribute('onclick', `window.DiscussWidgetInstance.togglePin(${id}, ${newStatus})`);
                     if (newStatus) {

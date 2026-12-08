@@ -1,0 +1,40 @@
+{
+  "name": "akismet",
+  "title": "Akismet",
+  "version": "1.0.0",
+  "api": 0,
+  "description": "Checks new and edited comments with Akismet and files spam away from your threads.",
+  "author": {
+    "name": "Karthikeyan KC",
+    "url": "https://github.com/karthikeyankc"
+  },
+  "homepage": "https://github.com/karthikeyankc/discuss/tree/main/plugins/akismet",
+  "icon": "icon.svg",
+  "declares": {
+    "hooks": [
+      "beforeSave",
+      "afterModerate"
+    ],
+    "hosts": [
+      "rest.akismet.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "apiKey",
+      "label": "Akismet API key",
+      "type": "secret",
+      "required": true,
+      "help": "From akismet.com. Each comment goes to Akismet, run by Automattic, with the commenter's IP address and browser, so say so in your site's privacy policy.",
+      "section": "Connection"
+    },
+    {
+      "key": "testMode",
+      "label": "Test mode",
+      "type": "boolean",
+      "default": false,
+      "help": "Marks every call as a test, so Akismet doesn't learn from it.",
+      "section": "Testing"
+    }
+  ]
+}

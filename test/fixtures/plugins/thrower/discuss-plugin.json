@@ -1,0 +1,1 @@
+{ "name": "thrower", "version": "1.0.0", "api": 0, "description": "Test plugin that throws.", "declares": { "hooks": ["renderMath"], "tags": ["math"] } }

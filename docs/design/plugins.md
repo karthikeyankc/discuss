@@ -1,6 +1,6 @@
 # Plugins
 
-This is the plan for plugins in Discuss. It's built in phases, and each phase is shipped and used before the next one starts. The first phase is being built for v0.7. Later phases may change as the earlier ones teach us things, and this document will change with them.
+This is the plan for plugins in Discuss. It's built in phases, and each phase is shipped and used before the next one starts. The first phase is being built for v0.7. The hook runner, the render and moderation hooks, per-site settings, re-rendering, and the Akismet plugin are built, and Libbum's math and code plugins come next. Later phases may change as the earlier ones teach us things, and this document will change with them. How to write a plugin today is in [../plugins.md](../plugins.md).
 
 ## What plugins are for
 
@@ -12,7 +12,7 @@ Two things don't change when a site turns plugins on. Reading a thread stays one
 
 | Phase | What ships | Who can write plugins |
 |---|---|---|
-| 1, in v0.7 | The hook runner, one save pipeline for every comment, and three official plugins (math, code, and Akismet) in the main repository. Each one is off until a site owner turns it on for a site. | The Discuss maintainers. Anyone can run a plugin of their own from disk with a development flag. |
+| 1, in v0.7 | The hook runner, one save pipeline for every comment, and three official plugins (math, code, and Akismet) in the main repository. Each one is off until a site owner turns it on for a site. | The Discuss maintainers and contributors, through reviewed pull requests to the main repository. The math and code plugins come from Libbum, who asked for them in issue #25. Anyone can run a plugin of their own from disk with a development flag. |
 | 2 | Slots, buttons, and plugin storage, proven by an official engagement plugin for likes and reactions. | The same as phase 1. |
 | 3 | The signed plugin index and installing plugins from the dashboard. | Anyone, through a reviewed submission to the index. |
 

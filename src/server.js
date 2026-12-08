@@ -14,6 +14,17 @@ const { version: APP_VERSION } = require('../package.json');
 import commentsRoutes from './routes/api/comments.js';
 import adminRoutes from './routes/api/admin.js';
 import { serveWidgetAssets } from './middleware/widget-assets.js';
+import { loadPlugins } from './lib/plugins/registry.js';
+import { createPluginHost, setPluginHost } from './lib/plugins/host.js';
+import { resumeRerenders } from './lib/plugins/rerender.js';
+import { sweepRequestData } from './lib/moderation.js';
+
+// Plugins load before the server takes requests, so the first comment already uses them.
+const pluginHost = createPluginHost(db, await loadPlugins());
+setPluginHost(pluginHost);
+resumeRerenders(db);
+sweepRequestData(db);
+setInterval(() => sweepRequestData(db), 24 * 60 * 60 * 1000).unref();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -86,14 +97,20 @@ app.use('/admin', (req, res, next) => {
 app.use(serveWidgetAssets(path.join(__dirname, '../public')));
 app.use(express.static(path.join(__dirname, '../public')));
 
-app.listen(PORT, HOST, () => {
+// Express 5 hands a failed listen, such as a port already in use, to this callback.
+app.listen(PORT, HOST, (err) => {
+    if (err) {
+        console.error(`FATAL: Discuss couldn't listen on ${HOST}:${PORT}: ${err.message}`);
+        process.exit(1);
+    }
     console.log(`Discuss server running on http://${HOST}:${PORT}`);
 });
 
 // Close the database on shutdown, so SQLite folds the -wal file into the
 // database file and a copy of that file alone is complete.
 for (const signal of ['SIGTERM', 'SIGINT']) {
-    process.once(signal, () => {
+    process.once(signal, async () => {
+        await pluginHost.dispose();
         db.close();
         process.exit(0);
     });

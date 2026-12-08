@@ -4,6 +4,43 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0] - 2026-12-09
+
+### Added
+- **Plugins**: the first part of the plugin system. Each site installs the plugins it wants from a directory under Site Settings and then Plugins, which shows each plugin's author, whether it's official, and a link to its help. Each installed plugin gets a settings page of its own, with its settings grouped by section, secrets stored encrypted and shown only as saved, and an Uninstall button that deletes them. A plugin can bring its own icon and header image, and a stage such as beta, shown as a badge next to Official or Community. A plugin that failed to load says why. Plugins can render math (`renderMath`) and fenced code blocks (`renderCode`) when a comment is saved. Core finds the math and code, and sanitises each plugin's output on its own with only what the plugin declares. Turning a render plugin on or off, or changing its settings, re-renders the site's comments in the background. Official plugins live in `plugins/`, and `DISCUSS_PLUGIN_DEV` loads plugins from another folder outside production. The plugin API is experimental (version 0). See `docs/plugins.md`.
+- **Akismet plugin**: the first official plugin checks new and edited comments with Akismet. Spam goes to the dashboard's Spam view, and marking a comment as spam or taking one out of spam is reported back to Akismet. If Akismet can't be reached, comments wait for review. It needs an Akismet API key and `ENCRYPTION_KEY`. Akismet receives each comment with the commenter's name, email, IP address, and browser, so mention it in your privacy policy.
+- **Moderation hooks**: plugins can check a comment before it's saved (`beforeSave`) and hear about a moderator's decisions (`afterModerate`). A check can publish a comment, hold it for review, send it to spam, or refuse it with a message. The strictest verdict wins, a failed check holds the comment, and the site owner's own comments are never checked.
+- **Spam view**: the dashboard's inbox has a Spam tab, a Spam button on each comment, and a Not spam button that publishes a comment again. A held comment shows why it was held.
+- **Hold every comment for review**: a setting under Anti-spam holds every visitor's comment until you approve it.
+- **Waiting for approval**: the widget tells a commenter when their comment is held for review. Before, it disappeared without a word.
+- **Request details for spam plugins**: on a site with a plugin that reports decisions, such as Akismet, each comment keeps the commenter's IP address, browser, and referrer until it's published or deleted, or for 30 days. Sites without such a plugin keep none of them, and the dashboard never shows them.
+
+### Security
+- **Notification mail can't be turned against strangers**: a commenter's email must be one plain address, and it's passed to the mailer so it can never be read as a list. Before, an email field holding many addresses sent each reply notification to all of them. Reply emails to commenters are now a fixed notice with no comment text and no names, go out only for a published reply to a published comment, at most five a day to one address, and a site can turn them off.
+- **Rate limits and input bounds**: one visitor can post 5 comments a minute and 30 an hour, and edits have their own allowance. Names, thread keys, and parent ids are checked, and a comment that renders to over 100,000 characters is refused. The site owner gets at most 20 notifications an hour for each site.
+- **Startup secrets**: Discuss refuses to start on a missing, short, or published `JWT_SECRET` outside development, and on a malformed `ENCRYPTION_KEY`. A failed listen, such as a port in use, now exits with an error.
+- **Links from thread keys**: links in emails, the dashboard, and spam checks are built so a thread key can't point them at another host.
+- **Sessions**: signing out ends every session of that admin, and `npm run setup -- --reset <username>` sets a new password with the input hidden. A wrong username takes as long as a wrong password, so sign-in no longer reveals which usernames exist.
+- **The Author badge** counts the dashboard cookie only from an origin that can't be another site on the same hostname.
+- **SMTP** requires STARTTLS when SSL/TLS is off, unless the relay is local or the site allows an unencrypted connection, and gives up after 10 seconds.
+- **The dashboard**: the site list no longer returns SMTP credentials, a new SMTP password needs `ENCRYPTION_KEY`, the brand colour must be a hex colour, toasts and blocked words are shown as text, and the email preview runs sandboxed.
+- **Plugins**: one site's failing spam plugin no longer pauses it for other sites, waiting checks are capped, and a plugin's `setup()` runs within the time limit.
+- **Delete** wipes a comment's name, email, and text instead of only hiding it, and spam older than 30 days is wiped the same way.
+
+### Fixed
+- **Comments on the home page**: a thread keyed `/` was stored as an empty key and could never be loaded.
+- **Editing in the thread view** moved a comment's date by the moderator's time zone on every save. The date is now sent only when changed.
+- **Approve and Pin in the thread view** could end up wired to a different comment whose id started with the same digits.
+- **Replies between visitors** now notify the site owner under "New comment on any post", so a held reply isn't missed.
+
+### Changed
+- **Comment length**: a visitor's comment can be up to 20,000 characters. Longer ones are refused with a message. There was no limit before.
+- **Code block languages**: a fenced code block keeps its language as a `language-…` class on its `<code>` element, so a site's CSS can style it.
+- **Reply emails wait for approval**: a reply held for review no longer emails the person it answers. The email goes out when a moderator approves the reply.
+- **Spam is left out of counts**: the dashboard's comment counts, its default comment list, and its list of posts leave out spam.
+- **Settings tabs**: each tab has an icon. On a screen too narrow for all of them, the row scrolls and fades at the edge. Each tab and each plugin has its own address, so a reload or a shared link opens the same place.
+- **Posting a comment returns its status**: the response to a new or edited comment includes `status`, which is `published` or `pending`.
+
 ## [0.6.6] - 2026-12-08
 
 ### Changed

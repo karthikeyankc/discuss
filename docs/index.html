@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discuss Comment System | Lightweight and fast self-hosted comments</title>
-  <meta name="description" content="Discuss is a free, open-source, self-hosted comment system with a 12 KB widget, threaded replies, and one dashboard for all your sites. A lightweight Disqus alternative.">
+  <title>Discuss Comment System | Ultra-lightweight and fast self-hosted comments</title>
+  <meta name="description" content="Discuss is an ultra-lightweight, 12 KB open-source comment system with an admin dashboard, moderation, spam controls, and plugins. A private Disqus alternative.">
   <link rel="canonical" href="https://karthikeyankc.github.io/discuss/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://karthikeyankc.github.io/discuss/">
   <meta property="og:site_name" content="Discuss Comment System">
-  <meta property="og:title" content="Discuss Comment System | Lightweight and fast self-hosted comments">
-  <meta property="og:description" content="A 12 KB widget, one SQLite file on your server, and a full dashboard to moderate every site.">
+  <meta property="og:title" content="Discuss Comment System | Ultra-lightweight and fast self-hosted comments">
+  <meta property="og:description" content="Discuss is an ultra-lightweight, 12 KB open-source comment system with an admin dashboard, moderation, spam controls, and plugins. A private Disqus alternative.">
   <meta property="og:image" content="https://karthikeyankc.github.io/discuss/features/inbox.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -25,11 +25,11 @@
       "Discuss",
       "Discuss comments"
     ],
-    "description": "A lightweight, fast, open-source comment system you host yourself. It works on any website, stores every comment in one SQLite file, and adds a 12 KB widget to the page.",
+    "description": "Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 12 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.",
     "applicationCategory": "DeveloperApplication",
     "applicationSubCategory": "Comment system",
     "operatingSystem": "Linux, macOS, Windows (Node.js 22 or later)",
-    "softwareVersion": "0.6.6",
+    "softwareVersion": "0.7.0",
     "isAccessibleForFree": true,
     "license": "https://github.com/karthikeyankc/discuss/blob/main/LICENSE",
     "url": "https://karthikeyankc.github.io/discuss/",
@@ -46,7 +46,9 @@
       "One dashboard to moderate several sites",
       "Email notifications for new comments and replies",
       "Honeypot and blocked-word spam filtering",
-    "Import from Disqus and WordPress",
+      "Akismet spam checks, with a spam view in the dashboard",
+      "Plugins, installed per site from the dashboard",
+      "Import from Disqus and WordPress",
       "Markdown, rendered to sanitised HTML",
       "A brand colour, your own font, and dark mode",
       "A public JSON API for your own front end"
@@ -109,7 +111,7 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <h1>Lightweight and fast <span class="nowrap">self-hosted</span> comment system</h1>
+        <h1>Ultra-lightweight and fast <span class="nowrap">self-hosted</span> comment system</h1>
         <div class="hero-grid">
           <div>
             <p class="lede">The Discuss comment system adds 12&nbsp;KB to your page and runs as one Node.js app with a single SQLite file. It still has threaded replies, a dashboard to moderate all your sites, email notifications, spam filtering, and a widget you can style to match your site.</p>
@@ -214,8 +216,8 @@
         </div>
         <div class="features">
           <div class="feature">
-            <h3><button type="button" aria-expanded="true" aria-controls="shot-inbox">One inbox for all your sites</button></h3>
-            <p>Approve, pin, edit, and search the comments from every site you run, all in one place.</p>
+            <h3><button type="button" aria-expanded="true" aria-controls="shot-inbox">An admin dashboard for all your sites</button></h3>
+            <p>One install is multi-site. Approve, pin, edit, and search the comments from every site you run, all in one place.</p>
             <figure class="feature-shot" id="shot-inbox">
               <div>
                 <div class="frame"><img src="features/inbox.jpg" width="1290" height="1110" alt="The Discuss dashboard's comments inbox, listing comments from two sites. A spam comment and a reader's question are pending review, each with Approve, Pin, Edit, and Delete buttons."></div>
@@ -254,12 +256,22 @@
             </figure>
           </div>
           <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-spam">Spam held for review</button></h3>
-            <p>A hidden honeypot field turns away simple bots. Comments containing words from your blocked list wait for your approval, and the commenter isn't told.</p>
+            <h3><button type="button" aria-expanded="false" aria-controls="shot-spam">Spam controls, with Akismet</button></h3>
+            <p>A hidden honeypot field turns away simple bots, and comments with words from your blocked list wait for your approval. Install the Akismet plugin and spam goes to its own view, out of your threads. You can also hold every comment for review.</p>
             <figure class="feature-shot" id="shot-spam">
               <div>
-                <div class="frame"><img src="features/spam.jpg" width="1290" height="1110" loading="lazy" alt="The Anti-spam tab of a site's settings, with a honeypot field label and a blocked-word list containing casino, cheap watches, crypto giveaway, and replica."></div>
-                <figcaption>Spam settings for one site.</figcaption>
+                <div class="frame"><img src="features/spam.jpg" width="1290" height="1110" loading="lazy" alt="The Spam tab of the dashboard's comments inbox, listing three comments from two sites that Akismet flagged. Each shows why it was flagged, such as Akismet: blatant spam, with Not spam, Edit, and Delete buttons."></div>
+                <figcaption>The Spam view, with comments Akismet flagged on two sites.</figcaption>
+              </div>
+            </figure>
+          </div>
+          <div class="feature">
+            <h3><button type="button" aria-expanded="false" aria-controls="shot-plugins">Extensible with plugins</button></h3>
+            <p>Each site installs the plugins it wants from the dashboard, and each one gets a settings page of its own. Akismet is the first official plugin. Plugins run when a comment is saved, so they never add weight to your pages.</p>
+            <figure class="feature-shot" id="shot-plugins">
+              <div>
+                <div class="frame"><img src="features/plugins.jpg" width="1290" height="1110" loading="lazy" alt="The Akismet plugin's page in a site's settings. It shows the plugin's shield icon, Official and On badges, an On for this site checkbox, and the Akismet API key field with a note that the key is saved."></div>
+                <figcaption>The Akismet plugin, installed and turned on for one site.</figcaption>
               </div>
             </figure>
           </div>
@@ -329,11 +341,14 @@
           <li><span class="dot good" aria-hidden="true"></span>Good answer</li>
           <li><span class="dot part" aria-hidden="true"></span>With conditions</li>
           <li><span class="dot none" aria-hidden="true"></span>No, or a drawback</li>
-          <li><span class="soon">Soon</span>Coming to Discuss</li>
         </ul>
 
+        <div class="compare-more">
+          <button type="button" class="text-link" id="compare-toggle" aria-controls="compare-table" aria-expanded="false">Show 3 more projects</button>
+        </div>
+
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-title">
-          <table class="compare">
+          <table class="compare collapsed" id="compare-table">
             <thead>
               <tr>
                 <th scope="col"><span class="skip">Question</span></th>
@@ -342,8 +357,9 @@
                 <th scope="col">giscus</th>
                 <th scope="col">Isso</th>
                 <th scope="col">Remark42</th>
-                <th scope="col">Comentario</th>
-                <th scope="col">Artalk</th>
+                <th scope="col" class="more">utterances</th>
+                <th scope="col" class="more">Comentario</th>
+                <th scope="col" class="more">Hyvor Talk</th>
               </tr>
             </thead>
             <tbody>
@@ -354,8 +370,9 @@
                 <td><span class="answer"><span class="dot none" aria-hidden="true"></span>No, GitHub only</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>If the site allows it</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot none" aria-hidden="true"></span>No, GitHub only</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
               </tr>
               <tr>
                 <th scope="row">Whose servers hold the comments?</th>
@@ -364,8 +381,9 @@
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>GitHub's</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yours</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yours</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yours</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yours</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>GitHub's</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yours</span></td>
+                <td class="more"><span class="answer"><span class="dot none" aria-hidden="true"></span>Hyvor's</span></td>
               </tr>
               <tr>
                 <th scope="row">How much does it add to each page?</th>
@@ -374,8 +392,9 @@
                 <td><span class="answer"><span class="dot none" aria-hidden="true"></span>About 100 KB</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>20 KB</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>56 KB</span></td>
-                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>72 KB</span></td>
-                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>66 KB</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>17 KB</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>72 KB</span></td>
+                <td class="more"><span class="answer"><span class="dot none" aria-hidden="true"></span>145 KB</span></td>
               </tr>
               <tr>
                 <th scope="row">Are there ads?</th>
@@ -384,8 +403,9 @@
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>No</span></td>
               </tr>
               <tr>
                 <th scope="row">Does it match your site's design?</th>
@@ -394,8 +414,9 @@
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>Themes, in an iframe</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
                 <td><span class="answer"><span class="dot none" aria-hidden="true"></span>No, it's an iframe</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>Themes, in an iframe</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>Colours and CSS, in a shadow DOM</span></td>
               </tr>
               <tr>
                 <th scope="row">What do you need to run?</th>
@@ -404,8 +425,9 @@
                 <td>Nothing, it's on GitHub</td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Python and SQLite</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Go and BoltDB</span></td>
-                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>Go and PostgreSQL</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Go and SQLite</span></td>
+                <td class="more">Nothing, it's on GitHub</td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>Go and PostgreSQL</span></td>
+                <td class="more">Nothing, it's hosted, from €5 a month</td>
               </tr>
               <tr>
                 <th scope="row">How deep can replies go?</th>
@@ -414,8 +436,9 @@
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One level</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One level</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No practical limit</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Ten levels by default</span></td>
-                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One level by default</span></td>
+                <td class="more"><span class="answer"><span class="dot none" aria-hidden="true"></span>No replies</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Ten levels by default</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Three levels by default</span></td>
               </tr>
               <tr>
                 <th scope="row">Can one install serve several sites?</th>
@@ -424,8 +447,9 @@
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One repository each</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One config each</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>One repository each</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>One on the cheapest plan</span></td>
               </tr>
               <tr>
                 <th scope="row">Where do you moderate?</th>
@@ -434,18 +458,20 @@
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>On GitHub</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>A basic admin page</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>Inside the widget</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>A dashboard with roles</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>A dashboard</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>On GitHub</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>A dashboard with roles</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>A dashboard with roles</span></td>
               </tr>
               <tr>
                 <th scope="row">How does it stop spam?</th>
-                <td class="ours"><span class="answer"><span class="dot part" aria-hidden="true"></span><span>Honeypot and word list, Akismet <span class="soon">Soon</span></span></span></td>
+                <td class="ours"><span class="answer"><span class="dot good" aria-hidden="true"></span>Honeypot, word list, and Akismet</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Built-in filtering</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>GitHub accounts</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>A review queue</span></td>
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>Sign-in and review</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Akismet and CAPTCHA</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Akismet and CAPTCHA</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>GitHub accounts</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Akismet and CAPTCHA</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Akismet or its own AI check</span></td>
               </tr>
               <tr>
                 <th scope="row">Can you bring your old comments?</th>
@@ -454,8 +480,9 @@
                 <td><span class="answer"><span class="dot none" aria-hidden="true"></span>No</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot none" aria-hidden="true"></span>No</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>From Disqus and WordPress</span></td>
               </tr>
               <tr>
                 <th scope="row">Can readers sign in with Google or GitHub?</th>
@@ -464,8 +491,9 @@
                 <td><span class="answer"><span class="dot part" aria-hidden="true"></span>GitHub only</span></td>
                 <td><span class="answer"><span class="dot none" aria-hidden="true"></span>No</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
-                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>GitHub only</span></td>
+                <td class="more"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
+                <td class="more"><span class="answer"><span class="dot part" aria-hidden="true"></span>No, its own accounts or your SSO</span></td>
               </tr>
               <tr class="quiet">
                 <th scope="row">Licence</th>
@@ -474,25 +502,27 @@
                 <td>MIT</td>
                 <td>MIT</td>
                 <td>MIT</td>
-                <td>MIT</td>
-                <td>MIT</td>
+                <td class="more">MIT</td>
+                <td class="more">MIT</td>
+                <td class="more">Proprietary</td>
               </tr>
               <tr class="quiet">
-                <th scope="row">Latest release</th>
-                <td class="ours">8 Dec 2026</td>
+                <th scope="row">Last commit</th>
+                <td class="ours" data-repo="github:karthikeyankc/discuss">8 Dec 2026</td>
                 <td>Hosted service</td>
-                <td>No releases</td>
-                <td>26 Mar 2026</td>
-                <td>11 Oct 2026</td>
-                <td>27 Nov 2026</td>
-                <td>25 Oct 2026</td>
+                <td data-repo="github:giscus/giscus">26 May 2026</td>
+                <td data-repo="github:isso-comments/isso">29 Nov 2026</td>
+                <td data-repo="github:umputun/remark42">8 Dec 2026</td>
+                <td class="more" data-repo="github:utterance/utterances">12 Feb 2022</td>
+                <td class="more" data-repo="gitlab:comentario/comentario">7 Dec 2026</td>
+                <td class="more">Hosted service</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div class="method" id="method">
-          <p>Checked on 7 December 2026 against each project's documentation, code, and live demo. Page weight counts everything the widget downloads from the project's own servers (scripts, styles, fonts, and frames), compressed the same way Discuss's own builds are measured. Disqus reaches 466 KB with its recommendations turned on, and giscus reaches 303 KB on threads with maths. Utterances, Commento, Commento++, Cactus Comments, and Cusdis are left out, as they've had no release in over a year or have been archived.</p>
+          <p>Checked on 7 and 9 December 2026 against each project's documentation, code, and live demo. The last commit is read from GitHub or GitLab when you view this table. Page weight counts everything the widget downloads from the project's own servers (scripts, styles, fonts, and frames), compressed the same way Discuss's own builds are measured. Disqus reaches 466 KB with its recommendations turned on, giscus reaches 303 KB on threads with maths, and Hyvor Talk was measured on a live blog that uses it. utterances is shown although it hasn't changed since February 2022, because so many sites still use it. Commento, Commento++, Cactus Comments, and Cusdis are left out, as they've had no release in over a year or have been archived, and so are Artalk, Waline, and Twikoo, which are built mainly for Chinese-language blogs.</p>
           <p>Spot a mistake? <a href="https://github.com/karthikeyankc/discuss/issues/new">Open an issue</a> and I'll fix it.</p>
         </div>
 
@@ -519,7 +549,6 @@
           <h2 id="gaps-title">What's missing?</h2>
         </div>
         <dl class="gaps">
-          <div><dt>Akismet spam filtering <span class="soon">Soon</span></dt><dd>Coming as the first plugin.</dd></div>
           <div><dt>Reactions and votes</dt><dd>Planned as a plugin.</dd></div>
           <div><dt>Sign-in with Google or GitHub</dt><dd>Not planned yet.</dd></div>
           <div><dt>A Docker image</dt><dd>For now, install with Node.js and npm.</dd></div>

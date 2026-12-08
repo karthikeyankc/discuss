@@ -1,6 +1,8 @@
 import nodemailer from 'nodemailer';
 import { decrypt } from './encrypt.js';
 import { escapeHtml } from './escape-html.js';
+import { isSingleEmail } from './email-address.js';
+import { threadLink } from './thread-link.js';
 
 const GITHUB_URL = 'https://github.com/KarthikeyanKC/discuss';
 
@@ -13,23 +15,58 @@ function logoSrc() {
 let _createTransport = (...args) => nodemailer.createTransport(...args);
 export function _setTransportForTest(fn) { _createTransport = fn; }
 
-function buildTransport(domain) {
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
+
+// Without SSL/TLS, the connection must still upgrade with STARTTLS, so nobody on
+// the way can strip it and read the password. A relay on this machine, or a site
+// that ticks "Allow an unencrypted connection", is the exception.
+export function transportOptions(domain) {
     const host = decrypt(domain.smtp_host);
     const user = decrypt(domain.smtp_user);
     const pass = decrypt(domain.smtp_pass);
     if (!host) return null;
-    return _createTransport({
+    const secure = !!domain.smtp_secure;
+    return {
         host,
         port: domain.smtp_port || 587,
-        secure: !!domain.smtp_secure,
+        secure,
+        requireTLS: !secure && !LOCAL_HOSTS.has(host.toLowerCase()) && !domain.smtp_allow_insecure,
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 10_000,
         auth: user && pass ? { user, pass } : undefined,
-    });
+    };
 }
 
-// Escaped for HTML, because post_url comes from the commenter.
-function fullPostUrl(domain, postUrl) {
-    return escapeHtml(`https://${domain.domain}${postUrl}`);
+function buildTransport(domain) {
+    const options = transportOptions(domain);
+    return options ? _createTransport(options) : null;
 }
+
+// Escaped for HTML. The thread key comes from the page, so the link is checked
+// to stay on the site.
+function fullPostUrl(domain, postUrl) {
+    return escapeHtml(threadLink(domain, postUrl));
+}
+
+// Limits on how much mail one site can send, counted in memory. A restart resets them.
+export const OWNER_EMAILS_PER_HOUR = 20;
+export const COMMENTER_EMAILS_PER_DAY = 5;
+const counters = new Map();
+
+function withinLimit(key, limit, windowMs) {
+    const now = Date.now();
+    const entry = counters.get(key);
+    if (!entry || now - entry.start >= windowMs) {
+        counters.set(key, { start: now, count: 1 });
+        return true;
+    }
+    if (entry.count >= limit) return false;
+    entry.count++;
+    return true;
+}
+
+export function _resetMailLimitsForTest() { counters.clear(); }
 
 function emailFooter(domain, { isCommenter = false } = {}) {
     const reason = isCommenter
@@ -81,6 +118,10 @@ export async function sendCommentNotification(domain, comment, { isReply = false
     const from = user ? (name ? `${name} <${user}>` : user) : null;
     const to   = decrypt(domain.notify_email);
     if (!to) return;
+    if (!withinLimit(`owner:${domain.id}`, OWNER_EMAILS_PER_HOUR, 3600_000)) {
+        console.warn(`[mail] ${domain.domain} reached ${OWNER_EMAILS_PER_HOUR} notifications this hour. The rest wait in the dashboard.`);
+        return;
+    }
 
     const subject = isReply
         ? `New reply on ${domain.site_name}`
@@ -99,9 +140,7 @@ export function previewEmailHtml(domain, type) {
         });
     }
     if (type === 'reply-to-commenter') {
-        const fakeParent = { name: 'John Doe', content: '<p>This is the original comment left by a visitor.</p>', post_url: '/hello-world', email: 'visitor@example.com', is_author: 0 };
-        const fakeReply  = { name: 'Jane Smith', content: '<p>Thanks for your comment! Here is a reply.</p>', post_url: '/hello-world' };
-        return buildReplyToCommenterHtml(fakeDomain, fakeParent, fakeReply);
+        return buildReplyToCommenterHtml(fakeDomain, { post_url: '/hello-world' });
     }
     // default: new comment
     return commentEmailHtml({
@@ -111,7 +150,10 @@ export function previewEmailHtml(domain, type) {
     });
 }
 
-function buildReplyToCommenterHtml(domain, parentComment, replyComment) {
+// The email a commenter gets when someone replies. The address was typed by
+// whoever posted the comment and never confirmed, so the email carries nothing a
+// visitor wrote: no names and no comment text, only the site and a link to the thread.
+function buildReplyToCommenterHtml(domain, parentComment) {
     const postUrl = fullPostUrl(domain, parentComment.post_url);
     return `<!DOCTYPE html><html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#f8fafc;margin:0;padding:2rem">
 <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden">
@@ -119,17 +161,10 @@ function buildReplyToCommenterHtml(domain, parentComment, replyComment) {
     ${logoSrc() ? `<img src="${logoSrc()}" alt="Discuss" style="height:28px;width:auto;display:inline-block">` : `<span style="color:#1e40af;font-size:1rem;font-weight:700">Discuss</span>`}
   </div>
   <div style="padding:1.75rem">
-    <h2 style="margin:0 0 1.25rem;font-size:1.0625rem;color:#0f172a">
-      <strong>${escapeHtml(replyComment.name)}</strong> replied to your comment on <em>${escapeHtml(domain.site_name)}</em>
+    <h2 style="margin:0 0 0.75rem;font-size:1.0625rem;color:#0f172a">
+      Someone replied to your comment on <em>${escapeHtml(domain.site_name)}</em>
     </h2>
-    <div style="border-left:3px solid #e2e8f0;padding:0.75rem 1rem;margin-bottom:1rem;background:#f8fafc;border-radius:0 6px 6px 0">
-      <p style="margin:0 0 0.25rem;font-size:0.75rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em">Your comment</p>
-      <div style="font-size:0.875rem;color:#64748b;line-height:1.6">${parentComment.content}</div>
-    </div>
-    <div style="border-left:3px solid #2563eb;padding:0.75rem 1rem;margin-bottom:1.25rem;background:#eff6ff;border-radius:0 6px 6px 0">
-      <p style="margin:0 0 0.25rem;font-size:0.75rem;font-weight:600;color:#2563eb;text-transform:uppercase;letter-spacing:0.04em">${escapeHtml(replyComment.name)}</p>
-      <div style="font-size:0.9375rem;color:#334155;line-height:1.6">${replyComment.content}</div>
-    </div>
+    <p style="margin:0 0 1.25rem;font-size:0.9375rem;color:#334155;line-height:1.6">Open the thread to read the reply.</p>
     <a href="${postUrl}" style="display:inline-block;padding:0.5rem 1.25rem;background:#2563eb;color:#fff;font-size:0.875rem;font-weight:600;border-radius:6px;text-decoration:none" target="_blank">Continue the conversation</a>
   </div>
   ${emailFooter(domain, { isCommenter: true })}
@@ -137,9 +172,16 @@ function buildReplyToCommenterHtml(domain, parentComment, replyComment) {
 </body></html>`;
 }
 
-export async function sendReplyNotification(domain, parentComment, replyComment) {
+// Emails a commenter that someone replied. Skipped when the site turned these
+// off, when the stored address isn't one plain address, and after
+// COMMENTER_EMAILS_PER_DAY to the same address.
+export async function sendReplyNotification(domain, parentComment) {
+    if (domain.notify_commenters === 0) return;
+    const to = (parentComment.email || '').trim();
+    if (!to || !isSingleEmail(to)) return;
     const transport = buildTransport(domain);
-    if (!transport || !parentComment.email) return;
+    if (!transport) return;
+    if (!withinLimit(`commenter:${domain.id}:${to.toLowerCase()}`, COMMENTER_EMAILS_PER_DAY, 86_400_000)) return;
 
     const user = decrypt(domain.smtp_user);
     const name = decrypt(domain.smtp_from);
@@ -147,9 +189,9 @@ export async function sendReplyNotification(domain, parentComment, replyComment)
 
     await transport.sendMail({
         from,
-        to: parentComment.email,
+        to: { address: to },
         subject: `Someone replied to your comment on ${domain.site_name}`,
-        html: buildReplyToCommenterHtml(domain, parentComment, replyComment),
+        html: buildReplyToCommenterHtml(domain, parentComment),
     });
 }
 

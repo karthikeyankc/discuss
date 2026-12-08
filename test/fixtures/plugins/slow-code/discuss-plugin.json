@@ -1,0 +1,1 @@
+{ "name": "slow-code", "version": "1.0.0", "api": 0, "description": "Test plugin that never answers.", "declares": { "hooks": ["renderCode"], "tags": ["span"] } }

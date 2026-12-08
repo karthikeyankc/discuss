@@ -10,6 +10,11 @@ function getKey() {
     return buf;
 }
 
+// Whether ENCRYPTION_KEY is set, so secrets can be stored encrypted.
+export function canEncrypt() {
+    return getKey() !== null;
+}
+
 // Returns "ivB64:tagB64:dataB64", or the original value if no key is configured.
 export function encrypt(text) {
     if (!text) return null;

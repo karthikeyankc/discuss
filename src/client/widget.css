@@ -449,3 +449,13 @@
 
 /* The Post button matches the height of the name and email fields beside it. */
 #discuss-comments .discuss-form-actions .discuss-btn { height: 2.75rem; }
+
+/* ── Notice shown after posting, such as a comment held for review ── */
+#discuss-comments .discuss-notice {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--accent-surface);
+    color: var(--accent-fg);
+    font-size: 0.875rem;
+}

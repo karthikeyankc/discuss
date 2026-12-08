@@ -4,7 +4,7 @@ Discuss is a self-hosted comment system for static sites. A site owner runs one 
 
 These notes are for coding agents working in this repository, whether for the maintainer or for a contributor. Human contributors can read [CONTRIBUTING.md](CONTRIBUTING.md). Where the two disagree, this file describes the code as it is today.
 
-These notes match Discuss v0.6. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
+These notes match Discuss v0.7. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
 
 ## Where things live
 
@@ -18,6 +18,10 @@ These notes match Discuss v0.6. The pre-commit hook blocks commits once the mino
 | `src/lib/comment-pipeline.js` | The one path every comment's text is saved through (posting, edits, admin edits, and re-rendering). Plugin hooks attach here. |
 | `src/lib/mailer.js` | Notification email templates and sending. |
 | `src/lib/import/` | Reading Disqus and WordPress exports, and importing their comments into a site. The dashboard's Import tab calls it. |
+| `src/lib/plugins/` | The plugin system: loading and checking plugins (`registry.js`), running them per site (`host.js`), sanitising their output (`sanitize.js`), and re-rendering comments (`rerender.js`). |
+| `src/lib/email-address.js`, `src/lib/thread-link.js`, `src/lib/comment-input.js`, `src/lib/origins.js` | Checks on what visitors send: one email address, safe links from thread keys, bounds on names and keys, and which origins the admin cookie counts from. |
+| `src/lib/moderation.js` | Telling plugins about a moderator's decision, and keeping and deleting the request details spam plugins need. |
+| `plugins/` | Official plugins, one folder each. `docs/plugins.md` explains how to write one. |
 | `src/lib/gravatar.js` | The Gravatar address for an email, used by new, edited, and imported comments. |
 | `src/lib/encrypt.js` | AES-256-GCM helpers for stored SMTP credentials. |
 | `src/middleware/` | Auth and per-site CORS. |
@@ -59,7 +63,11 @@ Comments come from anonymous visitors, so most bugs here are security bugs.
 - Scope every public read and write to the calling site. Resolve the site with `getDomainOrError` in `comments.js` and filter on `domain_id`. Filtering on `post_url` alone leaks one site's comments to another site with the same path.
 - CORS checks the request's origin against the `domains` table on every request. Don't add a static allowlist.
 - SMTP credentials are stored encrypted with `encrypt.js`. Never return them from the API or write them to logs.
-- Passwords use argon2id. The admin JWT lives in an HttpOnly, Secure cookie.
+- A commenter's IP address, browser, and referrer (`request_ip`, `request_ua`, `request_referrer`) are kept only for spam plugins. The dashboard API strips them with `withoutRequestData`, so keep them out of any new response.
+- Passwords use argon2id. The admin JWT lives in an HttpOnly, Secure cookie. Check it with `verifyAdminToken(db, token)`, never `jwt.verify` alone, because signing out raises `admins.token_version` and older tokens must stop working.
+- A commenter's email was typed by a stranger. Check it with `isSingleEmail`, pass it to the mailer as `{ address }`, and never put visitor text in an email to it.
+- Build every link from a thread key with `threadLink(site, key)` in `src/lib/thread-link.js`, so a key can't point it at another host.
+- The public routes are rate limited. Tests that call them with fake request objects build the router with `{ limits: false }`.
 
 ## Database
 
