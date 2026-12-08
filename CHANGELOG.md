@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.5] - 2026-12-08
 
 ### Added
 - **Import from Disqus and WordPress**: a new Import tab in each site's settings takes a Disqus or WordPress export, shows what it would import, and imports it, keeping each comment's date, replies, and page. Spam, deleted comments, pingbacks, and WordPress comment types that aren't public comments (such as block notes) are left out. WordPress text keeps its wording, even where it looks like Markdown. Importing the same file twice adds nothing, so an import that stops partway can be finished by importing the file again. Comments are written in batches, so the server keeps answering readers during a large import. Imported comments send no notifications, and commenters' emails are only kept when you tick the option. Exports up to 50 MB are accepted, so behind Nginx you need the import `location` from the README's Nginx config. Adds `sax` as a dependency for reading the export.
