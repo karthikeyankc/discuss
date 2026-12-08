@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- **A smaller widget**: the widget's JavaScript and CSS together drop from 19.05 KB to 11.99 KB gzipped. `client.css` used to carry the whole design system, including dropdowns, modals, tables, and dashboard colours the widget never shows. The build now keeps only the rules whose classes appear in the widget's source, drops custom properties and animations nothing uses, and minifies the result. The widget looks exactly as before.
+- **Compressed widget files**: Discuss now serves `client.js`, `client.css`, and `client-admin.js` brotli- or gzip-compressed, from copies made at build time. Before, they were only compressed if something in front of Discuss did it, and a default Nginx setup doesn't compress CSS or JavaScript, so readers downloaded about 110 KB instead of about 12. Nothing to do on upgrade.
+- **Caching**: the widget files are cached for an hour, then shown from the cache while the browser checks for a new copy in the background, for up to a week. A returning reader downloads nothing unless the files changed. After an upgrade, a reader may see the old widget for up to an hour and one more page view.
+
 ## [0.6.5] - 2026-12-08
 
 ### Added

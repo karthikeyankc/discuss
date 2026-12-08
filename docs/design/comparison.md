@@ -16,7 +16,7 @@ These are the points that hold up against every system in the table.
 
 1. **No account, no platform.** Commenters type a name and an optional email. giscus and Utterances need a GitHub account and store every comment in GitHub. Disqus pushes readers towards a Disqus account. Discuss works on any site and stores comments on your own server.
 2. **No attribution in the widget.** Discuss never shows "Powered by" next to your comments. Only its notification emails mention it. Remark42, Comentario, giscus, Disqus, and Artalk all show a "Powered by" line inside the widget (checked on their live demos, and in Artalk's published code), and Hyvor Talk shows its branding on its cheapest plan.
-3. **The smallest widget of the maintained systems**, at 18.8 KB gzipped, just ahead of Isso at 20.2 KB, and a fraction of Remark42 (56 KB), Artalk (66 KB), Comentario (72 KB), giscus (about 100 KB), and Disqus (315 KB before its recommendations and ads).
+3. **The smallest widget of the maintained systems**, at 12 KB gzipped since v0.6.6, ahead of Isso at 20.2 KB, and a fraction of Remark42 (56 KB), Artalk (66 KB), Comentario (72 KB), giscus (about 100 KB), and Disqus (315 KB before its recommendations and ads).
 4. **Styled by your site, not an iframe.** The widget renders in your page, so it inherits your fonts and can be restyled through CSS variables, icon and text options, or no stylesheet at all. Disqus, giscus, Utterances, and Remark42 render inside an iframe, where your CSS can't reach. Isso, Comentario, and Artalk also render in the page, so this is shared with them.
 5. **One process and one SQLite file, in production too.** Node.js and a single SQLite file, with no database server to run. Comentario uses SQLite by default, but its docs recommend PostgreSQL for production. Commento needs PostgreSQL. Isso (SQLite), Remark42 (an embedded BoltDB file), and Artalk (SQLite by default) share this strength, so say "no database server to run", not "the only one".
 6. **A JSON API to build your own front end.** The widget is one client of a public API, so Discuss can run headless. Remark42 and Comentario also have APIs, so this is a strength rather than a first.
@@ -47,7 +47,7 @@ Isso is maintained. It released 0.14.0 on 26 March 2026, and its last commit was
 | Where comments live | Your server | Disqus | GitHub Discussions | Your server | Your server | Your server | Your server | Hyvor |
 | What it needs to run | Node.js and a SQLite file | Nothing, hosted | Nothing, GitHub app | Python and a SQLite file | One Go binary and a BoltDB file | Go and PostgreSQL for production | Go and SQLite, or MySQL or PostgreSQL | Nothing, hosted |
 | "Powered by" in the widget | None | Yes | Yes | None found | Yes | Yes | Yes, in `Artalk.js` 2.10.1 | On the cheapest plan |
-| Widget size, gzipped | 18.8 KB | 315 KB, 466 KB with recommendations | About 100 KB, 300 KB with math | 20.2 KB | 56.4 KB | 72.1 KB | 66.1 KB | 125 KB or more |
+| Widget size, gzipped | 12.0 KB | 315 KB, 466 KB with recommendations | About 100 KB, 300 KB with math | 20.2 KB | 56.4 KB | 72.1 KB | 66.1 KB | 125 KB or more |
 | Renders in your page | Yes | No, iframe | No, iframe | Yes | No, iframe | Yes | Yes | **Unverified** |
 | Ads or tracking | None | Ads on the free plan | None | None | None | None | None | None (**unverified**) |
 | Moderation | Dashboard with inbox, approve, pin, edit, search, blocked words | Dashboard | Through GitHub | Queue and a basic admin page | In the widget | Full admin UI, roles, rules | Admin dashboard | Dashboard |
@@ -65,7 +65,7 @@ Inactive projects, for a footnote. Utterances (last commit 15 Aug 2024, needs a 
 
 | System | Files counted | Gzipped |
 |---|---|---|
-| Discuss | `client.js` 6.7 KB, `client.css` 12.1 KB. | 18.8 KB |
+| Discuss | `client.js` 6.7 KB, `client.css` 5.3 KB, as of v0.6.6. | 12.0 KB |
 | Isso | `embed.min.js` 18.6 KB, `isso.css` 1.6 KB. | 20.2 KB |
 | Remark42 | `embed.mjs`, the iframe page, `remark.mjs` 43.3 KB, and two stylesheets. | 56.4 KB |
 | Artalk | `Artalk.js` 59.4 KB, `Artalk.css` 6.8 KB, from unpkg. | 66.1 KB |

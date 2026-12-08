@@ -3,7 +3,14 @@
  * Builds public/client.css for the embeddable widget. It compiles
  * src/design-system/client.css (which imports DDS) through Tailwind, scopes
  * every selector under #discuss-comments with a discuss- class prefix, drops
- * the dashboard-only components, and appends src/client/widget.css.
+ * the dashboard-only components, appends src/client/widget.css, then
+ * tree-shakes and minifies the result.
+ *
+ * Tree-shaking keeps a design-system rule only if every discuss- class in it
+ * appears somewhere in the widget's source (src/client/), and drops base
+ * styles for elements a comment can never contain. Custom properties and
+ * animations that nothing references go too. A class the widget starts using
+ * later comes back on its own at the next build.
  */
 
 const fs = require('fs');
@@ -12,6 +19,7 @@ const postcss        = require('postcss');
 const tailwindcss    = require('@tailwindcss/postcss');
 const autoprefixer   = require('autoprefixer');
 const prefixSelector = require('postcss-prefix-selector');
+const { transform } = require('lightningcss');
 
 const ROOT = path.join(__dirname, '..');
 const designSystemPath = path.join(ROOT, 'src/design-system/client.css');
@@ -58,6 +66,72 @@ function stripAdminPlugin() {
 }
 stripAdminPlugin.postcss = true;
 
+// Every discuss- class the widget's markup can use.
+const clientDir = path.join(ROOT, 'src/client');
+const clientSources = fs.readdirSync(clientDir)
+    .filter(f => /\.(js|css)$/.test(f))
+    .map(f => fs.readFileSync(path.join(clientDir, f), 'utf8'))
+    .join('\n');
+const USED_CLASSES = new Set(clientSources.match(/discuss-[a-z0-9-]+/g));
+
+// Elements the sanitiser never lets into a comment (src/lib/render.js), minus
+// any the widget's own markup uses, such as the h3 title and h4 comment count.
+const NEVER_IN_COMMENTS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'dl', 'dt', 'dd', 'figure', 'figcaption'];
+const absent = NEVER_IN_COMMENTS.filter(tag => !new RegExp(`<${tag}[\\s>]`).test(clientSources) && !new RegExp(`createElement\\(['"]${tag}['"]\\)`).test(clientSources));
+const ABSENT_ELEMENTS = new RegExp(`(^|[\\s>+~(,])(${absent.join('|')})(?![\\w-])`);
+
+function selectorIsLive(selector) {
+    const classes = selector.match(/\.discuss-[a-z0-9-]+/g) || [];
+    if (classes.some(c => !USED_CLASSES.has(c.slice(1)))) return false;
+    return !ABSENT_ELEMENTS.test(selector.replace('#discuss-comments', ''));
+}
+
+function treeShakePlugin() {
+    return {
+        postcssPlugin: 'tree-shake-widget',
+        OnceExit(root) {
+            root.walkRules(rule => {
+                if (rule.parent.type === 'atrule' && /keyframes/.test(rule.parent.name)) return;
+                if (!rule.selectors.some(selectorIsLive)) rule.remove();
+            });
+            removeEmptyAtRules(root);
+        },
+    };
+}
+treeShakePlugin.postcss = true;
+
+function removeEmptyAtRules(root) {
+    let removed = true;
+    while (removed) {
+        removed = false;
+        root.walkAtRules(a => {
+            if (a.nodes && a.nodes.length === 0) { a.remove(); removed = true; }
+        });
+    }
+}
+
+// Drops custom properties and animations that nothing in the widget's CSS or
+// JavaScript refers to. Only the design-system part is pruned.
+function pruneUnreferenced(ddsCss, widgetCss) {
+    const everything = ddsCss + widgetCss + clientSources;
+    const usedVars = new Set(everything.match(/var\(\s*--[\w-]+/g)?.map(v => v.replace(/var\(\s*/, '')));
+    for (const m of clientSources.matchAll(/['"`](--[\w-]+)['"`]/g)) usedVars.add(m[1]);
+    const root = postcss.parse(ddsCss);
+    root.walkDecls(/^--/, d => { if (!usedVars.has(d.prop)) d.remove(); });
+    root.walkAtRules('property', a => { if (!usedVars.has(a.params.trim())) a.remove(); });
+    root.walkAtRules(/keyframes$/, a => {
+        const name = a.params.trim();
+        if (!new RegExp(`animation(-name)?\\s*:[^;}]*\\b${name}\\b`).test(everything.replace(a.toString(), ''))) a.remove();
+    });
+    root.walkRules(r => { if (r.nodes.length === 0) r.remove(); });
+    removeEmptyAtRules(root);
+    return root.toString();
+}
+
+// The browsers the design system supports (dds.md): Safari 16.4, Chrome 111, Firefox 128.
+const TARGETS = { safari: (16 << 16) | (4 << 8), chrome: 111 << 16, firefox: 128 << 16 };
+const minify = (css, filename) => transform({ filename, code: Buffer.from(css), minify: true, targets: TARGETS }).code.toString();
+
 const input = fs.readFileSync(designSystemPath, 'utf8');
 
 postcss([
@@ -81,11 +155,13 @@ postcss([
         },
     }),
     stripAdminPlugin(),
+    treeShakePlugin(),
 ])
     .process(input, { from: designSystemPath, to: outputPath })
     .then(result => {
         const widget   = fs.readFileSync(widgetPath, 'utf8');
-        const combined = result.css + '\n\n' + WIDGET_SENTINEL + '\n' + widget;
+        const dds      = pruneUnreferenced(result.css, widget);
+        const combined = minify(dds, 'dds.css') + '\n' + WIDGET_SENTINEL + '\n' + minify(widget, 'widget.css') + '\n';
         fs.writeFileSync(outputPath, combined);
         const kb = (combined.length / 1024).toFixed(1);
         console.log(`✓ client.css built — ${kb} KB`);

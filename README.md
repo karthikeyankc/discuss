@@ -3,7 +3,7 @@
   <p>The Discuss comment system is lightweight, fast, and self-hosted. Add one script tag to any website, and every comment stays in a single SQLite file on your server.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-239%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-247%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-108%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
@@ -55,7 +55,7 @@
 
 | Feature | Description |
 |---|---|
-| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip and `client.css` is 12.3 KB gzip, about 19 KB in total. |
+| **Lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.7 KB gzip and `client.css` is 5.3 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -75,11 +75,13 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 21.48 KB | 6.71 KB |
-| `client.css` | 88.15 KB | 12.33 KB |
-| **Total** | **109.63 KB** | **19.05 KB** |
+| `client.js` | 21.49 KB | 6.72 KB |
+| `client.css` | 26.46 KB | 5.27 KB |
+| **Total** | **47.96 KB** | **11.99 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
+
+`client.css` carries only the design-system rules the widget uses. The build drops every rule whose classes never appear in `src/client/`, then minifies the result. Discuss serves `client.js` and `client.css` brotli- or gzip-compressed, from copies made at build time, so they arrive compressed even when nothing in front of Discuss compresses. Browsers cache them for an hour, then use the cached copy while checking for a new one in the background for up to a week.
 
 ---
 
@@ -889,6 +891,10 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.6.6
+
+**Changed:** the widget is now about 12 KB gzipped, down from 19 KB, and looks the same. Discuss serves `client.js` and `client.css` compressed itself, and browsers cache them for an hour, then use the cached copy while checking for a new one for up to a week. Nothing to do on upgrade.
 
 ### v0.6.5
 

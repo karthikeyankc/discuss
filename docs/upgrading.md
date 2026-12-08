@@ -1,5 +1,13 @@
 # Upgrading
 
+## Upgrading to v0.6.6
+
+Nothing to do. Discuss now serves the widget files compressed and with cache headers of its own. If you added compression or cache rules for `client.js` and `client.css` in Nginx or a CDN, they keep working, and you can drop them. A CDN that sets its own browser cache time, such as Cloudflare's Browser Cache TTL, overrides the hour Discuss asks for.
+
+No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.5
 
 The dashboard can now import comments from Disqus and WordPress. If Discuss runs behind Nginx, add the import `location` from the README's Nginx config and reload Nginx, or exports over 1 MB are refused. It raises the upload limit to 50 MB for the import address only.

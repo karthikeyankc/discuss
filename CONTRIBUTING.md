@@ -60,12 +60,12 @@ src/
 
 ## Building Assets
 
-`public/client.js` and `public/admin/admin.css` are compiled outputs, so don't edit them directly.
+`public/client.js`, `public/client-admin.js`, `public/client.css`, their `.br` and `.gz` copies, and `public/admin/admin.css` are compiled outputs, so don't edit them directly. `client.css` is tree-shaken, so it only carries the design-system rules whose classes appear in `src/client/`.
 
 ```bash
 npm run build           # full rebuild (admin CSS + widget)
 npm run build:css       # admin dashboard CSS only
-npm run build:client    # widget (client.js) only
+npm run build:client    # widget only (client.js, client-admin.js, client.css, and their compressed copies)
 ```
 
 After editing the widget source or the design system, rebuild and commit **both** source changes and updated compiled assets.

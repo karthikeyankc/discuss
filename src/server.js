@@ -13,6 +13,7 @@ const { version: APP_VERSION } = require('../package.json');
 // Route imports
 import commentsRoutes from './routes/api/comments.js';
 import adminRoutes from './routes/api/admin.js';
+import { serveWidgetAssets } from './middleware/widget-assets.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,14 +82,9 @@ app.use('/admin', (req, res, next) => {
     });
 });
 
-// Static files — client.js and client.css are public embeddable assets, must be loadable from any origin
-app.use(express.static(path.join(__dirname, '../public'), {
-    setHeaders(res, filePath) {
-        if (filePath.endsWith('client.js') || filePath.endsWith('client.css')) {
-            res.setHeader('Access-Control-Allow-Origin', '*');
-        }
-    },
-}));
+// The widget files, compressed and cached, then everything else in public/.
+app.use(serveWidgetAssets(path.join(__dirname, '../public')));
+app.use(express.static(path.join(__dirname, '../public')));
 
 app.listen(PORT, HOST, () => {
     console.log(`Discuss server running on http://${HOST}:${PORT}`);

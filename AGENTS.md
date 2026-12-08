@@ -32,12 +32,13 @@ These notes match Discuss v0.6. The pre-commit hook blocks commits once the mino
 
 ## Build outputs
 
-`public/client.js`, `public/client-admin.js`, `public/client.css`, and `public/admin/admin.css` are generated. Edit the source, rebuild, and commit the source and the rebuilt files together.
+`public/client.js`, `public/client-admin.js`, `public/client.css`, their `.br` and `.gz` copies, and `public/admin/admin.css` are generated. Edit the source, rebuild, and commit the source and the rebuilt files together. A unit test fails when a compressed copy is out of date.
 
 - `npm run build` rebuilds everything. `npm run build:css` rebuilds only the dashboard CSS, and `npm run build:client` only the widget's JS and CSS.
 - Both stylesheets come from DDS, so a token or component changed in `dds.css` reaches the dashboard and the widget. Use the semantic token names (`--text-primary`, `--surface-base`, `--border-default`, `--brand-600`, and the rest) in new code.
 - Tailwind only emits a utility when it finds its name in the project's files (Markdown and `docs/` are excluded), so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
-- The widget's size is part of the product (under 20 KB gzip for JS and CSS together). CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
+- `client.css` is tree-shaken. A design-system rule reaches the widget only if every `discuss-` class in it appears somewhere in `src/client/`, so write class names out in full there instead of building them from pieces.
+- The widget's size is part of the product (about 12 KB gzip for JS and CSS together, with a hard limit of 20 KB). CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
 
 ## Tests
 
