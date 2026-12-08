@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - **Contrast tests**: browser tests now measure the contrast of comment text, links, and the post button against their background, for the default theme and three brand colours, in light and dark mode, and fail below WCAG's 4.5:1. They catch the dark-mode link bug fixed in v0.6.3, which measured 1.35:1 to 1.91:1.
 
+### Changed
+- **Squircles instead of pills and circles**: badges, tags, and avatars in the widget and the dashboard are now rounded squares, and every rounded corner comes from a radius token. In Chrome and Edge 139 and later the corners are drawn as squircles with `corner-shape`, and other browsers show ordinary rounded corners. There's nothing to do on upgrade. To bring round avatars back, set `border-radius: 50%` and `corner-shape: round` on `#discuss-comments .discuss-avatar` in your own stylesheet.
+
+### Fixed
+- **Badges in dark mode**: the widget's Pinned and Author badges kept their light colours when the site was in dark mode. They now switch with the rest of the widget.
+- **Post button height**: the Post button was 40px tall beside 44px name and email fields. All three are now 44px, the same size as the design system's touch targets.
+
 ---
 
 ## [0.6.3] - 2026-12-07

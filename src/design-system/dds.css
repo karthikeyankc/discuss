@@ -84,6 +84,7 @@
   --radius-lg:   14px;
   --radius-xl:   20px;
   --radius-2xl:  28px;
+  --radius-avatar: 30%;
 
   --shadow-sm: 0 0 0 1px rgba(15,23,42,0.06), 0 1px 2px -0.5px rgba(15,23,42,0.07), 0 2px 4px rgba(15,23,42,0.04);
   --shadow-md: 0 0 0 1px rgba(15,23,42,0.07), 0 4px 8px -2px rgba(15,23,42,0.10), 0 8px 16px rgba(15,23,42,0.07);
@@ -314,6 +315,21 @@
     @apply border-0 border-t my-6;
     border-color: var(--border-subtle);
   }
+
+  /* Shapes are squircles. Where the browser draws them (corner-shape, Chrome
+     and Edge 139+), a squircle needs about 1.5 times the radius to look as
+     soft as a round corner, so the tokens grow with it. See dds.md, Shape. */
+  @supports (corner-shape: squircle) {
+    :root {
+      --radius-sm:   9px;
+      --radius-md:   15px;
+      --radius-lg:   21px;
+      --radius-xl:   30px;
+      --radius-2xl:  42px;
+      --radius-avatar: 50%;
+    }
+    *, ::before, ::after { corner-shape: squircle; }
+  }
 }
 
 /* ═══════════════════════════════════
@@ -539,6 +555,7 @@
   .radio-box {
     @apply w-4 h-4 rounded-full flex items-center justify-center shrink-0
            transition-[border-color];
+    corner-shape: round; /* A radio stays a circle, so it reads as a radio. */
     border: 2px solid var(--border-control);
     background-color: var(--surface-base);
     transition-duration: var(--duration-fast);
@@ -552,6 +569,7 @@
   .radio-input:disabled  + .radio-box { @apply opacity-50 cursor-not-allowed; }
   .radio-dot {
     @apply w-1.5 h-1.5 rounded-full;
+    corner-shape: round;
     background-color: var(--brand-600);
     transform: scale(0);
     transition: transform 100ms ease-in;
@@ -587,7 +605,7 @@
 
   /* ── Badge ──────────────────────── */
   .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded-full;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium rounded-sm;
     letter-spacing: 0.010em;
   }
   /* badge-info uses fixed blue — semantic signal must hold regardless of brand hue */
@@ -613,7 +631,7 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-default);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
   }
   .table { @apply w-full text-sm text-left border-collapse; }
 
@@ -640,7 +658,7 @@
 
   /* ── Avatar ─────────────────────── */
   .avatar {
-    @apply inline-flex items-center justify-center rounded-full font-medium overflow-hidden shrink-0;
+    @apply inline-flex items-center justify-center rounded-avatar font-medium overflow-hidden shrink-0;
     background-color: var(--surface-overlay);
     color: var(--text-tertiary);
   }
@@ -654,6 +672,7 @@
   /* ── Spinner ────────────────────── */
   .spinner {
     @apply inline-block rounded-full border-2 border-current border-t-transparent animate-spin opacity-75;
+    corner-shape: round; /* A spinning squircle wobbles. */
   }
   .spinner-sm { @apply w-3 h-3; }
   .spinner-md { @apply w-4 h-4; }
@@ -829,7 +848,7 @@
     line-height: 1rem;
     letter-spacing: 0em;
     color: var(--text-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
@@ -950,7 +969,7 @@
   .modal {
     width: 100%;
     max-width: 480px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background-color: var(--surface-base);
     box-shadow: var(--surface-shadow-lg);
     transform: scale(0.96) translateY(8px);
@@ -984,7 +1003,7 @@
     gap: 0.5rem;
     padding: 1rem 1.25rem;
     border-top: 1px solid var(--border-subtle);
-    border-radius: 0 0 12px 12px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     background-color: var(--surface-overlay);
   }
 
@@ -1004,7 +1023,7 @@
     align-items: center;
     gap: 0.625rem;
     padding: 0.75rem 1rem;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--toast-fg);
@@ -1126,7 +1145,7 @@
     line-height: 1rem;
     letter-spacing: 0em;
     color: var(--text-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     text-decoration: none;
     outline: none;

@@ -216,7 +216,9 @@ export class DiscussWidget {
         ${this.darkSelector} #discuss-comments .discuss-comment-body pre {
             background: var(--surface-base);
             color: var(--text-secondary);
-        }`;
+        }
+        ${this.darkSelector} #discuss-comments .discuss-badge-info { background: #1e3a8a; color: #dbeafe; }
+        ${this.darkSelector} #discuss-comments .discuss-badge-success { background: #14532d; color: #dcfce7; }`;
         document.head.appendChild(style);
     }
 

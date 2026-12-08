@@ -76,3 +76,22 @@ for (const brand of BRANDS) {
         });
     }
 }
+
+test('the Pinned and Author badges are readable in dark mode', async ({ page }) => {
+    await mockApi(page, { comments: [sampleComment({ is_pinned: 1, is_author: 1 })] });
+    await page.goto('/test/fixtures/base.html');
+    await initWidget(page, { darkSelector: 'html.dark' });
+    await page.waitForSelector('#discuss-comments .discuss-badge-success');
+    const before = await surface(page);
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect.poll(() => surface(page)).not.toBe(before);
+
+    for (const badge of ['.discuss-badge-info', '.discuss-badge-success']) {
+        const selector = `#discuss-comments ${badge}`;
+        const ratio = await contrast(page, await colourOf(page, selector), await colourOf(page, selector, 'backgroundColor'));
+        expect(ratio, `${badge}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA);
+        // The badge sits on the dark surface, so a light fill would stand out as a bright block.
+        const fill = await contrast(page, await colourOf(page, selector, 'backgroundColor'), '#ffffff');
+        expect(fill, `${badge} fill against white: ${fill.toFixed(2)}:1`).toBeGreaterThanOrEqual(AA);
+    }
+});

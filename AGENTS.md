@@ -67,6 +67,7 @@ SQLite through `better-sqlite3`, with WAL, `busy_timeout`, and foreign keys swit
 - Plain JavaScript with ES modules on Node.js 22 or later. No TypeScript, and no frontend framework.
 - Ask before adding a dependency. The widget ships to other people's sites and the server is meant to stay small.
 - Keep route handlers thin. Logic belongs in `src/lib/` or the database layer.
+- Shapes are squircles, never pills or circles. Round corners with the radius tokens, and see Shape in `src/design-system/dds.md` for the two exceptions.
 - Widget class names start with `discuss-`. New widget markup uses classes instead of inline `style` attributes, so site owners can restyle it (issue #20).
 - Dashboard routes are hierarchical paths such as `/admin/domains/:id/posts/:post/comments`.
 - Write a code comment only when the reason behind the code isn't obvious from reading it.

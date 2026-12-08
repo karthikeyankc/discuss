@@ -160,6 +160,13 @@ test.describe('form', () => {
         expect(emailAttr).toBeNull();
     });
 
+    test('the Post button is as tall as the name and email fields', async ({ page }) => {
+        const height = locator => locator.evaluate(el => el.getBoundingClientRect().height);
+        const post = await height(page.getByRole('button', { name: 'Post' }));
+        expect(post).toBe(await height(page.getByPlaceholder('Name')));
+        expect(post).toBe(await height(page.getByPlaceholder('Email (optional)')));
+    });
+
     test('honeypot field is present in DOM but hidden from users', async ({ page }) => {
         const honeypot = page.locator('input[name="honeypot_field"]');
         await expect(honeypot).not.toBeVisible();

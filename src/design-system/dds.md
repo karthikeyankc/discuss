@@ -160,6 +160,15 @@ Buttons, inputs, and nav items share the 40px default height so they sit flush w
 
 Nav items: `padding: .75rem`, `font-size: .875rem`, `line-height: 1rem` = 40px. Meets WCAG 2.5.5.
 
+## Shape
+
+Every rounded shape in Discuss is a squircle. There are no pills and no circles by default, so badges, tags, buttons, and avatars are all rounded squares.
+
+- Round a corner with a radius token, `--radius-sm` through `--radius-2xl`, or `--radius-avatar` for avatars. Never use `rounded-full`, `9999px`, or `50%`.
+- DDS switches on `corner-shape: squircle` where the browser supports it, which is Chrome and Edge 139 and later. A squircle needs about 1.5 times the radius to look as soft as a round corner, so the tokens grow there. Other browsers draw the same shapes with ordinary rounded corners.
+- Radio buttons and spinners stay circles, with `corner-shape: round`. A circle is what tells people a control is a radio button, and a spinning squircle wobbles.
+- Corners of 4px or less are too small to show the difference, so they can stay as plain values.
+
 ## Color rules
 
 - Never invent color values. Use `--brand-50` through `--brand-900` or the neutral palette in `components.md`.

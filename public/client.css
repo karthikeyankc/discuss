@@ -43,6 +43,7 @@
       --tracking-wide: 0.025em;
       --tracking-widest: 0.1em;
       --leading-relaxed: 1.625;
+      --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
       --shadow-sm: 0 0 0 1px rgba(15,23,42,0.06), 0 1px 2px -0.5px rgba(15,23,42,0.07), 0 2px 4px rgba(15,23,42,0.04);
@@ -80,6 +81,7 @@
       --color-danger-700: oklch(44.5% 0.188 20);
       --color-danger-800: oklch(36.0% 0.158 20);
       --radius-none: 0;
+      --radius-avatar: 30%;
       --duration-fast: 120ms;
       --ease-DEFAULT: cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -674,6 +676,19 @@
       border-top-width: 1px;
       border-color: var(--border-subtle);
     }
+    @supports (corner-shape: squircle) {
+      #discuss-comments {
+        --radius-sm: 9px;
+        --radius-md: 15px;
+        --radius-lg: 21px;
+        --radius-xl: 30px;
+        --radius-2xl: 42px;
+        --radius-avatar: 50%;
+      }
+      #discuss-comments *, #discuss-comments ::before, #discuss-comments ::after {
+        corner-shape: squircle;
+      }
+    }
   }
   @layer components {
     #discuss-comments .discuss-btn {
@@ -1052,6 +1067,7 @@
       transition-property: border-color;
       transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
       transition-duration: var(--tw-duration, var(--default-transition-duration));
+      corner-shape: round;
       border: 2px solid var(--border-control);
       background-color: var(--surface-base);
       transition-duration: var(--duration-fast);
@@ -1072,6 +1088,7 @@
       height: calc(var(--spacing) * 1.5);
       width: calc(var(--spacing) * 1.5);
       border-radius: calc(infinity * 1px);
+      corner-shape: round;
       background-color: var(--brand-600);
       transform: scale(0);
       transition: transform 100ms ease-in;
@@ -1141,7 +1158,7 @@
       display: inline-flex;
       align-items: center;
       gap: var(--spacing);
-      border-radius: calc(infinity * 1px);
+      border-radius: var(--radius-sm);
       padding-inline: calc(var(--spacing) * 2.5);
       padding-block: calc(var(--spacing) * 0.5);
       font-size: var(--text-xs);
@@ -1209,7 +1226,7 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border-default);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
     }
     #discuss-comments .discuss-table {
       width: 100%;
@@ -1264,7 +1281,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      border-radius: calc(infinity * 1px);
+      border-radius: var(--radius-avatar);
       --tw-font-weight: var(--font-weight-medium);
       font-weight: var(--font-weight-medium);
       background-color: var(--surface-overlay);
@@ -1309,6 +1326,7 @@
       border-color: currentcolor;
       border-top-color: transparent;
       opacity: 75%;
+      corner-shape: round;
     }
     #discuss-comments .discuss-spinner-sm {
       height: calc(var(--spacing) * 3);
@@ -1601,7 +1619,7 @@
     #discuss-comments .discuss-modal {
       width: 100%;
       max-width: 480px;
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       background-color: var(--surface-base);
       box-shadow: var(--surface-shadow-lg);
       transform: scale(0.96) translateY(8px);
@@ -1638,7 +1656,7 @@
       gap: 0.5rem;
       padding: 1rem 1.25rem;
       border-top: 1px solid var(--border-subtle);
-      border-radius: 0 0 12px 12px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
       background-color: var(--surface-overlay);
     }
     #discuss-comments .discuss-toast-region {
@@ -1656,7 +1674,7 @@
       align-items: center;
       gap: 0.625rem;
       padding: 0.75rem 1rem;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       font-size: 0.875rem;
       font-weight: 500;
       color: var(--toast-fg);
@@ -1776,7 +1794,7 @@
       line-height: 1rem;
       letter-spacing: 0em;
       color: var(--text-secondary);
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       text-decoration: none;
       outline: none;
@@ -2244,7 +2262,7 @@
     font-size: 1rem;
     font-weight: 500;
     line-height: 1;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-sm);
     border: 1px solid transparent;
     box-sizing: border-box;
     cursor: pointer;
@@ -2369,7 +2387,7 @@
     padding: 1rem 1.25rem;
     background: var(--text-primary);
     color: var(--surface-inset);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow-x: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.875rem;
@@ -2413,7 +2431,7 @@
     font-size: 0.75rem;
     line-height: 1rem;
     font-weight: 500;
-    border-radius: 9999px;
+    border-radius: var(--radius-sm);
 }
 #discuss-comments .discuss-badge-info    { background: #dbeafe; color: #1e40af; }
 #discuss-comments .discuss-badge-success { background: #dcfce7; color: #15803d; }
@@ -2424,7 +2442,7 @@
     align-items: center;
     gap: 0.25rem;
     padding: 0.125rem 0.5rem;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 0.8125rem;
     font-weight: 600;
     background-color: var(--accent-surface);
@@ -2446,7 +2464,7 @@
 /* ── New comment form ── */
 #discuss-comments .discuss-form-container {
     border: 1px solid var(--border-control);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     background-color: var(--surface-base);
     overflow: hidden;
     transition: border-color 150ms, box-shadow 150ms;
@@ -2529,8 +2547,9 @@
 }
 #discuss-comments .discuss-form-input {
     width: 100%;
+    height: 2.75rem;
     border: 1px solid var(--border-control);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     padding: 0.75rem 0.75rem 0.75rem 2.25rem;
     font-size: 1rem;
     line-height: 1rem;
@@ -2583,7 +2602,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.25rem;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-button);
     background: transparent;
     color: var(--text-muted);
@@ -2610,6 +2629,9 @@
 /* ── Comment row target highlight ── */
 #discuss-comments .discuss-comment-row:target {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     transition: box-shadow 300ms ease;
 }
+
+/* The Post button matches the height of the name and email fields beside it. */
+#discuss-comments .discuss-form-actions .discuss-btn { height: 2.75rem; }
