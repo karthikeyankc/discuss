@@ -3,131 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>What's the most overengineered thing you've seen? — Discuss Demo</title>
-  <meta name="description" content="A live demo of Discuss — open-source, self-hosted comments for static sites. No tracking, no subscriptions. A free alternative to Disqus.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>What&#x27;s the most overengineered thing you&#x27;ve seen in a codebase? | Discuss demo</title>
+  <meta name="description" content="A demo thread for Discuss, a lightweight self-hosted comment system. Leave a comment to try the widget.">
   <link rel="canonical" href="https://karthikeyankc.github.io/discuss/overengineered.html">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; }
-
-    :root {
-      --bg: #f8fafc; --surface: #fff; --border: #e2e8f0;
-      --text: #0f172a; --text-2: #334155; --text-3: #64748b; --text-4: #94a3b8; --accent: #2563eb;
-      --brand-50:#eff6ff; --brand-400:#60a5fa; --brand-600:#2563eb; --brand-700:#1d4ed8; --brand-800:#1e40af;
-      --text-primary:#111827; --text-secondary:#334155; --text-tertiary:#475569; --text-muted:#64748b; --text-subtle:#94a3b8;
-      --surface-base:#fff; --surface-inset:#f8fafc; --surface-overlay:#f1f5f9;
-      --border-default:#cbd5e1; --border-subtle:#e2e8f0; --border-control:#cbd5e1; --border-button:#e2e8f0; --border-strong:#94a3b8;
-      --accent-fg:#1d4ed8; --accent-surface:#eff6ff; --focus-ring:#1d4ed8; --on-primary:#fff;
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="site.css">
+  <script>
+    document.documentElement.classList.add('js');
+    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
     }
-
-    .dark {
-      --bg: #0f172a; --surface: #1e293b; --border: #334155;
-      --text: #f1f5f9; --text-2: #cbd5e1; --text-3: #64748b; --text-4: #475569;
-      --text-primary:#f8fafc; --text-secondary:#e2e8f0; --text-tertiary:#cbd5e1; --text-muted:#94a3b8; --text-subtle:#64748b;
-      --surface-base:#111827; --surface-inset:#0a1120; --surface-overlay:#1e293b;
-      --border-default:#475569; --border-subtle:#334155; --border-control:#475569; --border-button:#334155; --border-strong:#94a3b8;
-      --accent-fg:#93c5fd; --accent-surface:color-mix(in srgb,#1e40af 32%,#111827); --focus-ring:#93c5fd;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .logo img { height: 28px; width: auto; display: block; }
-    .header-actions { display: flex; align-items: center; gap: 0.75rem; }
-
-    .dark-toggle {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 36px;
-      height: 36px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-3);
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .dark-toggle:hover { background: var(--bg); color: var(--text); }
-    .dark-toggle .icon-moon { display: block; }
-    .dark-toggle .icon-sun { display: none; }
-    .dark .dark-toggle .icon-moon { display: none; }
-    .dark .dark-toggle .icon-sun { display: block; }
-
-    .back { font-size: 0.875rem; color: var(--text-3); text-decoration: none; display: flex; align-items: center; gap: 0.375rem; }
-    .back:hover { color: var(--text); }
-
-    .container { max-width: 680px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
-    .thread-label { font-size: 0.75rem; font-weight: 600; color: var(--text-4); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
-    h1 { font-size: clamp(1.5rem, 3.5vw, 2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin: 0 0 1.25rem; }
-
-    .body { font-size: 1rem; color: var(--text-2); line-height: 1.75; margin-bottom: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--border); }
-    .body p { margin: 0 0 1rem; }
-    .body p:last-child { margin: 0; }
-
-    .github-buttons { display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; }
-
-    footer { text-align: center; padding: 2rem; font-size: 0.8rem; color: var(--text-4); border-top: 1px solid var(--border); margin-top: 4rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    footer a { color: var(--text-3); text-decoration: none; }
-    footer a:hover { color: var(--accent); }
-    .widget-note { margin-top: 1.5rem; padding: 0.75rem 1rem; border: 1px solid #0969da; border-radius: 6px; background: #ddf4ff; font-size: 0.8rem; color: var(--text-2); }
-    .widget-note-title { font-weight: 600; color: #0969da; margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.375rem; }
-    .widget-note p { margin: 0; }
-    html.dark .widget-note { border-color: #388bfd; background: rgba(56, 139, 253, 0.1); }
-    html.dark .widget-note-title { color: #58a6ff; }
-  </style>
+  </script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <header>
-    <a class="logo" href="/discuss/"><img src="https://raw.githubusercontent.com/karthikeyankc/discuss/main/public/logo.png" alt="Discuss"></a>
-    <div class="header-actions">
-      <a class="back" href="/discuss/">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        All threads
-      </a>
-      <button class="dark-toggle" onclick="toggleDark()" aria-label="Toggle dark mode">
-        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      </button>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/discuss/"><img src="favicon.svg" alt="" width="24" height="24">Discuss</a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="optional" href="/discuss/#live">More threads</a>
+        <a href="https://github.com/karthikeyankc/discuss">GitHub</a>
+        <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Switch between light and dark">
+          <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <div class="container">
-    <div class="thread-label">Thread 03</div>
-    <h1>What's the most overengineered thing you've seen in a codebase?</h1>
-    <div class="body">
-      <p>There's a specific kind of pain that comes from opening a codebase and realising someone spent three weeks building infrastructure for a problem that didn't exist yet.</p>
-      <p>Kubernetes for a personal blog with 200 visitors a month. A full event-driven microservices architecture for an internal tool used by five people. A custom query builder built on top of an ORM, itself wrapping a database that could have just been a JSON file.</p>
-      <p>No judgment — we've all been there, or worked with someone who has. What's the most spectacular case of over-engineering you've encountered? Anonymise it if you need to.</p>
-      <div class="widget-note">
-        <p class="widget-note-title">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
-          Note
-        </p>
-        <p>Widget: <code>primaryColor: '#7c3aed'</code> (violet), custom <code>title</code> ("Join the discussion"), custom <code>placeholder</code>.</p>
+  <main id="main">
+    <article class="thread">
+      <h1>What's the most overengineered thing you've seen in a codebase?</h1>
+      <div class="intro">
+        <p>There's a special kind of pain in opening a codebase and finding three weeks of infrastructure built for a problem that didn't exist yet.</p>
+        <p>Kubernetes for a personal blog with 200 visitors a month. Event-driven microservices for an internal tool used by five people. A custom query builder on top of an ORM, wrapping a database that could have been a JSON file.</p>
+        <p>No judgement, since most of us have been there or worked with someone who has. What's the most spectacular case you've seen? Anonymise it if you need to.</p>
+        <p class="setup"><strong>Widget setup.</strong> <code>primaryColor: '#7c3aed'</code> (violet), with a custom <code>title</code> and <code>placeholder</code>.</p>
       </div>
-    </div>
 
     <div id="discuss-comments" data-is-admin="true"></div>
     <link rel="stylesheet" href="https://discuss.arclind.com/client.css">
@@ -138,32 +52,32 @@
         darkSelector: '.dark',
         primaryColor: '#7c3aed',
         title: 'Join the discussion',
-        placeholder: 'What do you think? Be honest.',
+        placeholder: "What's on your mind?",
       });
     </script>
+    </article>
+  </main>
 
-
-  </div>
-
-  <footer>
-    <div class="github-buttons">
-      <a class="github-button" href="https://github.com/karthikeyankc/discuss" data-icon="octicon-star" data-show-count="true" aria-label="Star karthikeyankc/discuss on GitHub">Star</a>
-      <a class="github-button" href="https://github.com/karthikeyankc" data-show-count="true" aria-label="Follow @karthikeyankc on GitHub">Follow @karthikeyankc</a>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="made">
+        <p>Discuss is made by <a href="https://karthikeyankc.com">Karthikeyan KC</a>. AGPL-3.0 server, MIT widget.</p>
+        <div class="footer-buttons">
+          <span class="follow"><a class="github-button" href="https://github.com/karthikeyankc/discuss" data-icon="octicon-star" data-show-count="true" aria-label="Star karthikeyankc/discuss on GitHub">Star</a></span>
+          <span class="follow"><a class="github-button" href="https://github.com/karthikeyankc" data-show-count="true" aria-label="Follow @karthikeyankc on GitHub">Follow @karthikeyankc</a></span>
+        </div>
+      </div>
+      <nav aria-label="Project">
+        <a href="https://github.com/karthikeyankc/discuss">GitHub</a>
+        <a href="https://github.com/karthikeyankc/discuss/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/karthikeyankc/discuss/blob/main/docs/upgrading.md">Upgrading</a>
+        <a href="https://github.com/karthikeyankc/discuss/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/karthikeyankc/discuss/blob/main/ACCESSIBILITY.md">Accessibility</a>
+      </nav>
     </div>
-    <span>Powered by <a href="https://github.com/karthikeyankc/discuss" target="_blank" rel="noopener">Discuss</a> — self-hosted comments for static sites.</span>
-    <span>Made by <a href="https://karthikeyankc.com" target="_blank" rel="noopener">Karthikeyan KC</a>.</span>
   </footer>
 
+  <script src="site.js"></script>
   <script async defer src="https://buttons.github.io/buttons.js"></script>
-  <script>
-    function toggleDark() {
-      document.documentElement.classList.toggle('dark');
-      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    }
-    if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-    }
-  </script>
-
 </body>
 </html>
