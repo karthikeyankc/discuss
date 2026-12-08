@@ -413,10 +413,10 @@ export class DiscussWidget {
         return `
             <div style="width:100%;height:100%;background-color:${bgColor};display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.875rem;position:relative;overflow:hidden;border-radius:inherit;">
                 ${initials}
-                <img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(rawName)}" 
-                     onerror="this.style.opacity='0';this.style.visibility='hidden'" 
-                     onload="this.style.opacity='1';this.style.visibility='visible'" 
-                     style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity 0.2s;" />
+                ${c.avatar ? `<img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(rawName)}"
+                     onerror="this.style.opacity='0';this.style.visibility='hidden'"
+                     onload="this.style.opacity='1';this.style.visibility='visible'"
+                     style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity 0.2s;" />` : ''}
             </div>
         `;
     }
@@ -655,6 +655,7 @@ export class DiscussWidget {
         const form = e.target;
         const parentId = form.dataset.parent;
         const btn = form.querySelector('[type="submit"]');
+        const label = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<span class="discuss-spinner discuss-spinner-sm" style="margin-right:0.5rem"></span> Posting…';
 
@@ -695,7 +696,7 @@ export class DiscussWidget {
             alert('Network error. Please try again.');
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Post Comment';
+            btn.innerHTML = label;
         }
     }
 }

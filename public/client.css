@@ -835,11 +835,11 @@
       background-color: transparent;
       color: var(--text-tertiary);
     }
-    #discuss-comments .discuss-btn-sm.btn-icon {
+    #discuss-comments .discuss-btn-sm.discuss-btn-icon {
       width: 32px;
       height: 32px;
     }
-    #discuss-comments .discuss-btn-lg.btn-icon {
+    #discuss-comments .discuss-btn-lg.discuss-btn-icon {
       width: 48px;
       height: 48px;
     }
@@ -942,7 +942,7 @@
     #discuss-comments .discuss-input-error:focus, #discuss-comments .discuss-input-error:focus-visible {
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
     }
-    #discuss-comments .discuss-input-error.shake {
+    #discuss-comments .discuss-input-error.discuss-shake {
       animation: field-shake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
     #discuss-comments .discuss-input-success {
@@ -1004,16 +1004,16 @@
       transition-duration: var(--duration-fast);
       transition-timing-function: var(--ease-DEFAULT);
     }
-    #discuss-comments .discuss-checkbox-input:checked + .checkbox-box {
+    #discuss-comments .discuss-checkbox-input:checked + .discuss-checkbox-box {
       background-color: var(--brand-600);
       border-color: var(--brand-600);
       animation: checkbox-pop 250ms cubic-bezier(0.16,1,0.3,1) forwards;
     }
-    #discuss-comments .discuss-checkbox-input:focus-visible + .checkbox-box {
+    #discuss-comments .discuss-checkbox-input:focus-visible + .discuss-checkbox-box {
       outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
     }
-    #discuss-comments .discuss-checkbox-input:disabled + .checkbox-box {
+    #discuss-comments .discuss-checkbox-input:disabled + .discuss-checkbox-box {
       cursor: not-allowed;
       opacity: 50%;
     }
@@ -1031,7 +1031,7 @@
       stroke-dashoffset: 14;
       transition: stroke-dashoffset 150ms ease-out;
     }
-    #discuss-comments .discuss-checkbox-input:checked + .checkbox-box .checkbox-icon path {
+    #discuss-comments .discuss-checkbox-input:checked + .discuss-checkbox-box .discuss-checkbox-icon path {
       stroke-dashoffset: 0;
       transition: stroke-dashoffset 150ms ease-out 80ms;
     }
@@ -1073,14 +1073,14 @@
       transition-duration: var(--duration-fast);
       transition-timing-function: var(--ease-DEFAULT);
     }
-    #discuss-comments .discuss-radio-input:checked + .radio-box {
+    #discuss-comments .discuss-radio-input:checked + .discuss-radio-box {
       border-color: var(--brand-600);
     }
-    #discuss-comments .discuss-radio-input:focus-visible + .radio-box {
+    #discuss-comments .discuss-radio-input:focus-visible + .discuss-radio-box {
       outline: 2px solid var(--focus-ring);
       outline-offset: 2px;
     }
-    #discuss-comments .discuss-radio-input:disabled + .radio-box {
+    #discuss-comments .discuss-radio-input:disabled + .discuss-radio-box {
       cursor: not-allowed;
       opacity: 50%;
     }
@@ -1093,7 +1093,7 @@
       transform: scale(0);
       transition: transform 100ms ease-in;
     }
-    #discuss-comments .discuss-radio-input:checked + .radio-box .radio-dot {
+    #discuss-comments .discuss-radio-input:checked + .discuss-radio-box .discuss-radio-dot {
       transform: scale(1);
       transition: transform 200ms cubic-bezier(0.16,1,0.3,1);
     }
@@ -1406,7 +1406,7 @@
       border: 4px solid transparent;
       border-top-color: var(--tooltip-bg);
     }
-    #discuss-comments .discuss-tooltip:hover .tooltip-content {
+    #discuss-comments .discuss-tooltip:hover .discuss-tooltip-content {
       opacity: 1;
       visibility: visible;
       transform: translateX(-50%) translateY(0);
@@ -1450,7 +1450,7 @@
       border-radius: 4px;
       outline: none;
     }
-    #discuss-comments .discuss-tab.active {
+    #discuss-comments .discuss-tab.discuss-active {
       color: var(--accent-fg);
       font-weight: 500;
     }
@@ -1484,7 +1484,7 @@
       transform-origin: top center;
       transition: opacity 150ms ease-in, transform 150ms ease-in, visibility 0ms 150ms;
     }
-    #discuss-comments .discuss-dropdown-menu.open {
+    #discuss-comments .discuss-dropdown-menu.discuss-open {
       opacity: 1;
       visibility: visible;
       transform: scale(1) translateY(0);
@@ -1525,10 +1525,10 @@
       }
       outline: none;
     }
-    #discuss-comments .discuss-dropdown-item.danger {
+    #discuss-comments .discuss-dropdown-item.discuss-danger {
       color: var(--danger-fg);
     }
-    #discuss-comments .discuss-dropdown-item.danger:hover {
+    #discuss-comments .discuss-dropdown-item.discuss-danger:hover {
       background-color: var(--color-danger-50);
     }
     #discuss-comments .discuss-dropdown-divider {
@@ -1567,13 +1567,13 @@
       font-size: 0.75rem;
       font-weight: 500;
     }
-    #discuss-comments .discuss-stat-delta.up {
+    #discuss-comments .discuss-stat-delta.discuss-up {
       color: var(--color-success-600);
     }
-    #discuss-comments .discuss-stat-delta.down {
+    #discuss-comments .discuss-stat-delta.discuss-down {
       color: var(--color-danger-600);
     }
-    #discuss-comments .discuss-stat-delta.flat {
+    #discuss-comments .discuss-stat-delta.discuss-flat {
       color: var(--text-muted);
     }
     #discuss-comments .discuss-page-header {
@@ -1611,7 +1611,7 @@
       transition: opacity 200ms, visibility 0ms 200ms;
       z-index: 200;
     }
-    #discuss-comments .discuss-modal-overlay.open {
+    #discuss-comments .discuss-modal-overlay.discuss-open {
       opacity: 1;
       visibility: visible;
       transition: opacity 200ms, visibility 0ms;
@@ -1628,7 +1628,7 @@
       position: relative;
       z-index: 201;
     }
-    #discuss-comments .discuss-modal-overlay.open .modal {
+    #discuss-comments .discuss-modal-overlay.discuss-open .discuss-modal {
       transform: scale(1) translateY(0);
       opacity: 1;
     }
@@ -1685,11 +1685,11 @@
       opacity: 0;
       transition: transform 300ms cubic-bezier(0.16,1,0.3,1), opacity 200ms ease-out;
     }
-    #discuss-comments .discuss-toast.show {
+    #discuss-comments .discuss-toast.discuss-show {
       transform: translateX(0);
       opacity: 1;
     }
-    #discuss-comments .discuss-toast.hide {
+    #discuss-comments .discuss-toast.discuss-hide {
       transform: translateX(calc(100% + 1.5rem));
       opacity: 0;
       transition: transform 200ms cubic-bezier(0.7,0,1,1), opacity 150ms ease-in;
@@ -1821,7 +1821,7 @@
       }
       outline: none;
     }
-    #discuss-comments .discuss-sidebar-item.active {
+    #discuss-comments .discuss-sidebar-item.discuss-active {
       background-color: var(--accent-surface);
       color: var(--accent-fg);
       font-weight: 600;
@@ -1836,7 +1836,7 @@
       transition: opacity 200ms, visibility 0ms 200ms;
       z-index: 10;
     }
-    #discuss-comments .discuss-sidebar-backdrop.open {
+    #discuss-comments .discuss-sidebar-backdrop.discuss-open {
       opacity: 1;
       visibility: visible;
       transition: opacity 200ms, visibility 0ms;
@@ -1855,87 +1855,87 @@
         padding: 2rem;
       }
     }
-    #discuss-comments .discuss-theme-light .badge-info {
+    #discuss-comments .discuss-theme-light .discuss-badge-info {
       background: var(--color-primary-100);
       color: var(--color-primary-800);
     }
-    #discuss-comments .discuss-theme-light .badge-neutral {
+    #discuss-comments .discuss-theme-light .discuss-badge-neutral {
       background: var(--color-neutral-100);
       color: var(--color-neutral-700);
     }
-    #discuss-comments .discuss-theme-light .badge-success {
+    #discuss-comments .discuss-theme-light .discuss-badge-success {
       background: var(--color-success-100);
       color: var(--color-success-700);
     }
-    #discuss-comments .discuss-theme-light .badge-warning {
+    #discuss-comments .discuss-theme-light .discuss-badge-warning {
       background: var(--color-warning-100);
       color: var(--color-warning-700);
     }
-    #discuss-comments .discuss-theme-light .badge-danger {
+    #discuss-comments .discuss-theme-light .discuss-badge-danger {
       background: var(--color-danger-100);
       color: var(--color-danger-700);
     }
-    #discuss-comments .discuss-theme-light .alert-info {
+    #discuss-comments .discuss-theme-light .discuss-alert-info {
       background: var(--color-primary-50);
       border-color: var(--color-primary-200);
       color: var(--color-primary-800);
     }
-    #discuss-comments .discuss-theme-light .alert-success {
+    #discuss-comments .discuss-theme-light .discuss-alert-success {
       background: var(--color-success-50);
       border-color: var(--color-success-200);
       color: var(--color-success-700);
     }
-    #discuss-comments .discuss-theme-light .alert-warning {
+    #discuss-comments .discuss-theme-light .discuss-alert-warning {
       background: var(--color-warning-50);
       border-color: var(--color-warning-200);
       color: var(--color-warning-700);
     }
-    #discuss-comments .discuss-theme-light .alert-danger {
+    #discuss-comments .discuss-theme-light .discuss-alert-danger {
       background: var(--color-danger-50);
       border-color: var(--color-danger-200);
       color: var(--color-danger-700);
     }
-    #discuss-comments .discuss-theme-dark .badge-info {
+    #discuss-comments .discuss-theme-dark .discuss-badge-info {
       background: #1e1b4b;
       color: #93c5fd;
     }
-    #discuss-comments .discuss-theme-dark .badge-neutral {
+    #discuss-comments .discuss-theme-dark .discuss-badge-neutral {
       background: var(--color-neutral-800);
       color: var(--color-neutral-400);
     }
-    #discuss-comments .discuss-theme-dark .badge-success {
+    #discuss-comments .discuss-theme-dark .discuss-badge-success {
       background: #14532d;
       color: #4ade80;
     }
-    #discuss-comments .discuss-theme-dark .badge-warning {
+    #discuss-comments .discuss-theme-dark .discuss-badge-warning {
       background: #451a03;
       color: #fbbf24;
     }
-    #discuss-comments .discuss-theme-dark .badge-danger {
+    #discuss-comments .discuss-theme-dark .discuss-badge-danger {
       background: #450a0a;
       color: #f87171;
     }
-    #discuss-comments .discuss-theme-dark .alert-info {
+    #discuss-comments .discuss-theme-dark .discuss-alert-info {
       background: #1e1b4b;
       border-color: #312e81;
       color: #93c5fd;
     }
-    #discuss-comments .discuss-theme-dark .alert-success {
+    #discuss-comments .discuss-theme-dark .discuss-alert-success {
       background: #14532d;
       border-color: #166534;
       color: #4ade80;
     }
-    #discuss-comments .discuss-theme-dark .alert-warning {
+    #discuss-comments .discuss-theme-dark .discuss-alert-warning {
       background: #451a03;
       border-color: #78350f;
       color: #fbbf24;
     }
-    #discuss-comments .discuss-theme-dark .alert-danger {
+    #discuss-comments .discuss-theme-dark .discuss-alert-danger {
       background: #450a0a;
       border-color: #7f1d1d;
       color: #f87171;
     }
-    #discuss-comments .discuss-theme-dark .dropdown-item.danger:hover {
+    #discuss-comments .discuss-theme-dark .discuss-dropdown-item.discuss-danger:hover {
       background: #450a0a;
     }
   }
@@ -1958,7 +1958,7 @@
       background-position: -200% 0;
     }
   }
-  #discuss-comments .discuss-dark .skeleton {
+  #discuss-comments .discuss-dark .discuss-skeleton {
     background-image: linear-gradient( 90deg, transparent 0%, rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.06) 55%, transparent 100% );
   }
   @keyframes field-shake {
@@ -1995,47 +1995,47 @@
   #discuss-comments .discuss-success-pop {
     animation: success-pop 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  #discuss-comments .discuss-dark .badge-info {
+  #discuss-comments .discuss-dark .discuss-badge-info {
     background: #1e1b4b;
     color: #93c5fd;
   }
-  #discuss-comments .discuss-dark .badge-neutral {
+  #discuss-comments .discuss-dark .discuss-badge-neutral {
     background: var(--color-neutral-800);
     color: var(--color-neutral-400);
   }
-  #discuss-comments .discuss-dark .badge-success {
+  #discuss-comments .discuss-dark .discuss-badge-success {
     background: #14532d;
     color: #4ade80;
   }
-  #discuss-comments .discuss-dark .badge-warning {
+  #discuss-comments .discuss-dark .discuss-badge-warning {
     background: #451a03;
     color: #fbbf24;
   }
-  #discuss-comments .discuss-dark .badge-danger {
+  #discuss-comments .discuss-dark .discuss-badge-danger {
     background: #450a0a;
     color: #f87171;
   }
-  #discuss-comments .discuss-dark .alert-info {
+  #discuss-comments .discuss-dark .discuss-alert-info {
     background: #1e1b4b;
     border-color: #312e81;
     color: #93c5fd;
   }
-  #discuss-comments .discuss-dark .alert-success {
+  #discuss-comments .discuss-dark .discuss-alert-success {
     background: #14532d;
     border-color: #166534;
     color: #4ade80;
   }
-  #discuss-comments .discuss-dark .alert-warning {
+  #discuss-comments .discuss-dark .discuss-alert-warning {
     background: #451a03;
     border-color: #78350f;
     color: #fbbf24;
   }
-  #discuss-comments .discuss-dark .alert-danger {
+  #discuss-comments .discuss-dark .discuss-alert-danger {
     background: #450a0a;
     border-color: #7f1d1d;
     color: #f87171;
   }
-  #discuss-comments .discuss-dark .dropdown-item.danger:hover {
+  #discuss-comments .discuss-dark .discuss-dropdown-item.discuss-danger:hover {
     background: #450a0a;
   }
   @media (prefers-reduced-motion: reduce) {

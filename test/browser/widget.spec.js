@@ -553,3 +553,40 @@ test.describe('editing', () => {
         await expect(page.locator('.discuss-comment-body').first()).toContainText('Original content.');
     });
 });
+
+// ------------------------------------------------------------------
+// Avatars
+// ------------------------------------------------------------------
+
+test.describe('avatars', () => {
+    test('the Post button keeps its label after posting', async ({ page }) => {
+        await page.route('**/api/comments*', route =>
+            route.fulfill({ json: route.request().method() === 'GET' ? [] : { id: 1 } })
+        );
+        await page.route('**/api/comments/config*', route =>
+            route.fulfill({ json: { primary_color: null, honeypot_question: null } })
+        );
+        await page.goto(BASE);
+        await initWidget(page);
+        const form = page.locator('form[data-parent="0"]');
+        await form.getByPlaceholder('Name').fill('Reader');
+        await form.getByRole('textbox', { name: /thoughts/i }).fill('Hello');
+        await form.getByRole('button', { name: 'Post' }).click();
+        await expect(form.getByRole('button', { name: 'Post', exact: true })).toBeEnabled();
+        await expect(form.locator('[type="submit"] svg')).toHaveCount(1);
+    });
+
+    test('a comment without a Gravatar loads no avatar image', async ({ page }) => {
+        await mockApi(page, {
+            comments: [
+                sampleComment({ id: 1, name: 'Private', avatar: null }),
+                sampleComment({ id: 2, name: 'Public', avatar: 'https://www.gravatar.com/avatar/0?d=404' }),
+            ],
+        });
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#discuss-comments .discuss-comment-body');
+        await expect(page.locator('#comment-1 .discuss-avatar img')).toHaveCount(0);
+        await expect(page.locator('#comment-2 .discuss-avatar img')).toHaveCount(1);
+    });
+});

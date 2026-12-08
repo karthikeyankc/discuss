@@ -69,9 +69,13 @@ postcss([
             if (selector.includes('#discuss-comments')) return selector;
             if (['html', 'body', ':root'].includes(selector)) return '#discuss-comments';
             if (selector.startsWith('.')) {
-                const cls = selector.slice(1);
-                const finalCls = cls.startsWith('discuss-') ? cls : 'discuss-' + cls;
-                return `${prefix} .${finalCls}`;
+                // Every class in the selector gets the prefix, so a rule such as
+                // `.checkbox-input:checked + .checkbox-box` matches the widget's markup.
+                // Attribute selectors, like [href$=".pdf"], are left as they are.
+                const prefixed = selector.split(/(\[[^\]]*\])/)
+                    .map((part, i) => (i % 2 ? part : part.replace(/\.(?!discuss-)(-?[_a-zA-Z])/g, '.discuss-$1')))
+                    .join('');
+                return `${prefix} ${prefixed}`;
             }
             return `${prefix} ${selector}`;
         },
