@@ -61,8 +61,10 @@
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
 | **Spam protection** | Honeypot field catches bots silently. Blocked words hold matching comments for review, and a site can hold every comment. The official Akismet plugin files spam in its own view and tells Akismet when you disagree with it. All of it is set per domain. |
-| **Email notifications** | Get notified when a new comment arrives or when someone replies. Visitors get notified when someone replies to them too. SMTP credentials are stored encrypted (AES-256-GCM). |
-| **Admin dashboard** | Approve, reject, pin, edit, and delete comments. Search across all threads. Everything is at `/admin`. |
+| **Email notifications** | Get notified when a new comment arrives or when someone replies. Visitors who left an email get a short notice when someone replies to them, with a link to the thread. SMTP passwords are stored encrypted (AES-256-GCM). |
+| **Admin dashboard** | Approve, hold, pin, edit, and delete comments, with Pending and Spam views. Search across all threads, and run several sites from one install. Everything is at `/admin`. |
+| **Plugins** | Each site installs the plugins it wants from the dashboard, and each gets a settings page of its own. Plugins run when a comment is saved, so they add nothing to the widget. Akismet is the first official plugin. See [Plugins](#plugins). |
+| **Rate limits** | Each visitor can post 5 comments a minute and 30 an hour, and names, thread keys, and comment sizes have limits. |
 | **Full customisation** | Every colour, border, and surface is a CSS variable. Swap the widget's icons with your own SVGs, or hide them. Override the form title. Skip `client.css` entirely and write your own styles from scratch. |
 | **Gravatar with initials fallback** | Shows a commenter's Gravatar if they have one. Falls back to a clean initial avatar if they don't. |
 | **Import from Disqus and WordPress** | Upload a Disqus or WordPress export in the dashboard, and your old comments come across with their replies, dates, and pages. See [Importing comments](#importing-comments). |
@@ -76,9 +78,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 21.49 KB | 6.72 KB |
-| `client.css` | 26.46 KB | 5.27 KB |
-| **Total** | **47.96 KB** | **11.99 KB** |
+| `client.js` | 21.77 KB | 6.84 KB |
+| `client.css` | 26.63 KB | 5.30 KB |
+| **Total** | **48.41 KB** | **12.14 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -928,6 +930,19 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.7.0
+
+**New:** plugins, installed per site from Site Settings, then Plugins. The official Akismet plugin checks new and edited comments and files spam in a new Spam view. A site can hold every comment for review, and the widget tells a commenter when their comment is waiting. See [Plugins](#plugins).
+
+**Security:** this release closes several ways a stranger could misuse a Discuss server, most of them in mail. Before you restart, check these.
+
+- `JWT_SECRET` must be at least 32 characters and not the example value, or Discuss won't start. It prints why.
+- `ENCRYPTION_KEY`, if set, must be 64 hexadecimal characters. Without it, Discuss won't save a new SMTP password.
+- SMTP without SSL/TLS must upgrade with STARTTLS. For a relay that can't, tick "Allow an unencrypted connection" in the site's Notifications settings.
+- Posting is rate limited for each visitor's IP address. Behind Cloudflare or another CDN, read the rate limit note under [Configuration](#configuration).
+
+Reply emails to commenters no longer quote anyone, Delete wipes what the commenter wrote, and signing out ends every session. The full list is in the [upgrading guide](docs/upgrading.md#upgrading-to-v070).
+
 ### v0.6.6
 
 **Changed:** the widget is now about 12 KB gzipped, down from 19 KB, and looks the same. Discuss serves `client.js` and `client.css` compressed itself, and browsers cache them for an hour, then use the cached copy while checking for a new one for up to a week. Nothing to do on upgrade.
@@ -1059,16 +1074,18 @@ The plugin work follows the [plugin design](docs/design/plugins.md).
 
 | Version | Feature | Status |
 |---|---|---|
-| v0.7.0 | The plugin system, with hooks for rendering math and code | Released |
-| v0.7.0 | Math and code highlighting plugins | In progress |
-| v0.7.0 | Moderation hooks and an Akismet plugin | Released |
-| v0.7.0 | Hold-for-review mode and a spam view in the dashboard | Released |
+| v0.7.0 | The plugin system, with a plugin directory and a settings page for each plugin | Released |
+| v0.7.0 | The Akismet plugin, a Spam view, and holding every comment for review | Released |
+| v0.7.0 | Rate limiting for each visitor's IP address | Released |
+| Next | Math and code highlighting plugins, by [Libbum](https://github.com/Libbum) | In progress |
+| Next | A documented JSON API for building your own front end (headless mode) | Planned |
+| Next | Brand colours generated in CSS, with contrast that holds for every colour | Planned |
 | Later | Likes and reactions, as an engagement plugin | Planned |
-| Later | A signed plugin index and installing plugins from the dashboard | Planned |
+| Later | A signed plugin index, for installing community plugins from the dashboard | Planned |
+| Later | A ceiling on new comments for each site | Planned |
 | Later | Webhooks | Planned |
 | Later | Comment reporting | Planned |
 | Later | Comment sorting by newest and oldest | Planned |
-| Later | Rate limiting per site and IP address | Planned |
 | Later | Comment mentions | Planned |
 | Later | A server-rendered dashboard | Planned |
 
