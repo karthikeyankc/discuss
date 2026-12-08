@@ -36,6 +36,9 @@ try { db.exec('ALTER TABLE domains ADD COLUMN notify_on_reply INTEGER DEFAULT 0'
 try { db.exec('ALTER TABLE domains ADD COLUMN allowed_origins TEXT'); } catch {}
 try { db.exec('ALTER TABLE comments ADD COLUMN content_raw TEXT'); } catch {}
 try { db.exec('ALTER TABLE comments ADD COLUMN edited_at INTEGER'); } catch {}
+try { db.exec('ALTER TABLE comments ADD COLUMN import_ref TEXT'); } catch {}
+// An imported comment is stored once per site, however many times its export is imported.
+try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_comments_import_ref ON comments (domain_id, import_ref) WHERE import_ref IS NOT NULL'); } catch {}
 // Backfill: existing rows get content (rendered HTML) as their raw value — not ideal
 // but recoverable; any admin edit will replace it with true markdown going forward.
 try { db.exec("UPDATE comments SET content_raw = content WHERE content_raw IS NULL"); } catch {}
@@ -63,6 +66,8 @@ try { db.exec('ALTER TABLE comments DROP COLUMN fav_count'); } catch {}
 // Thread reads filter on the site and the post. Without this index every read
 // scans the whole comments table.
 try { db.exec('CREATE INDEX IF NOT EXISTS idx_comments_domain_post ON comments (domain_id, post_url)'); } catch {}
+// Counting a comment's replies looks them up by parent.
+try { db.exec('CREATE INDEX IF NOT EXISTS idx_comments_parent ON comments (parent_id)'); } catch {}
 
 // Fold the -wal file into the database file. That covers the migrations above,
 // and any writes a previous run left there by exiting without closing the

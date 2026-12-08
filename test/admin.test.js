@@ -4,6 +4,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import argon2 from 'argon2';
 import crypto from 'crypto';
+import fs from 'fs';
 import { createTestDb, seedTestDb } from './helpers/db.js';
 import { buildAdminRouter } from '../src/routes/api/admin.js';
 import { generateToken } from '../src/middleware/auth.js';
@@ -825,4 +826,47 @@ test('an admin edit with a blocked word stays approved', async () => {
 test('an admin edit with only whitespace is refused', async () => {
     const res = await req('PATCH', '/api/admin/comments/1', { ...auth, body: { name: 'Sara', content: '   ' } });
     assert.equal(res.statusCode, 400);
+});
+
+// --- Import ---
+
+const disqusExport = fs.readFileSync(new URL('./fixtures/import/disqus.xml', import.meta.url));
+const xml = { 'content-type': 'application/xml' };
+
+test('POST /domains/:id/import does a dry run unless write=1', async () => {
+    const res = await req('POST', `/api/admin/domains/${domainId}/import`, { ...auth, headers: xml, body: disqusExport });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res._body.format, 'disqus');
+    assert.equal(res._body.imported, 3);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM comments WHERE import_ref IS NOT NULL").get().n, 0);
+});
+
+test('POST /domains/:id/import?write=1 imports the comments once', async () => {
+    const first = await req('POST', `/api/admin/domains/${domainId}/import?write=1&author_email=sam@example.org`, { ...auth, headers: xml, body: disqusExport });
+    assert.equal(first._body.imported, 3);
+    const again = await req('POST', `/api/admin/domains/${domainId}/import?write=1`, { ...auth, headers: xml, body: disqusExport });
+    assert.equal(again._body.imported, 0);
+    assert.equal(again._body.alreadyImported, 3);
+    const owner = db.prepare("SELECT is_author FROM comments WHERE import_ref = 'disqus:2'").get();
+    assert.equal(owner.is_author, 1);
+});
+
+test('POST /domains/:id/import refuses a file that is not an export', async () => {
+    const res = await req('POST', `/api/admin/domains/${domainId}/import`, { ...auth, headers: xml, body: Buffer.from('<rss><channel></channel></rss>') });
+    assert.equal(res.statusCode, 400);
+    assert.match(res._body.error, /Disqus or WordPress/);
+});
+
+test('POST /domains/:id/import refuses broken XML', async () => {
+    const broken = Buffer.from('<disqus xmlns="http://disqus.com"><post>');
+    const res = await req('POST', `/api/admin/domains/${domainId}/import`, { ...auth, headers: xml, body: broken });
+    assert.equal(res.statusCode, 400);
+});
+
+test("POST /domains/:id/import can't import into another admin's site", async () => {
+    const now = Date.now();
+    const other = db.prepare('INSERT INTO admins (username, email, password, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run('importer-other', 'o@x.com', 'x', now, now);
+    const site = db.prepare('INSERT INTO domains (domain, site_name, admin_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run('other-import.example', 'Other', other.lastInsertRowid, now, now);
+    const res = await req('POST', `/api/admin/domains/${site.lastInsertRowid}/import?write=1`, { ...auth, headers: xml, body: disqusExport });
+    assert.equal(res.statusCode, 404);
 });

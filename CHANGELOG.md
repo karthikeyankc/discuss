@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Import from Disqus and WordPress**: a new Import tab in each site's settings takes a Disqus or WordPress export, shows what it would import, and imports it, keeping each comment's date, replies, and page. Spam, deleted comments, pingbacks, and WordPress comment types that aren't public comments (such as block notes) are left out. WordPress text keeps its wording, even where it looks like Markdown. Importing the same file twice adds nothing, so an import that stops partway can be finished by importing the file again. Comments are written in batches, so the server keeps answering readers during a large import. Imported comments send no notifications, and commenters' emails are only kept when you tick the option. Exports up to 50 MB are accepted, so behind Nginx you need the import `location` from the README's Nginx config. Adds `sax` as a dependency for reading the export.
+
+### Changed
+- **Faster reply counts**: a new index on `parent_id` speeds up counting a comment's replies.
+
+### Fixed
+- **Design-system styles in the widget**: the widget's CSS build added the `discuss-` prefix to the first class in each selector only, so rules such as a checked checkbox's tick never matched the widget's markup. Every class is prefixed now, and attribute selectors are left alone.
+- **Post button label**: after posting, the button came back as "Post Comment" without its icon. It goes back to "Post".
+- **"database is locked" in the unit tests**: the comments, dashboard, and CORS modules open the default database when they load, so test files running in parallel all opened `discuss.db` in the project folder at once, and one of them now and then failed with "database is locked". It failed CI on the v0.6.4 release. Each test process now gets its own in-memory database, and a test run no longer creates `discuss.db`.
+
 ## [0.6.4] - 2026-12-08
 
 ### Added

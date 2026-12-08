@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<disqus xmlns="http://disqus.com" xmlns:dsq="http://disqus.com/disqus-internals" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://disqus.com/api/schemas/1.0/disqus.xsd http://disqus.com/api/schemas/1.0/disqus-internals.xsd">
+  <category dsq:id="1"><forum>oldblog</forum><title>General</title><isDefault>true</isDefault></category>
+  <thread dsq:id="100">
+    <id>post-1</id>
+    <forum>oldblog</forum>
+    <category dsq:id="1"/>
+    <link>https://old.example.org/posts/riding-in-wind/</link>
+    <title>Riding in wind</title>
+    <createdAt>2019-04-01T10:00:00Z</createdAt>
+    <author><name>Sam</name><isAnonymous>false</isAnonymous><username>sam</username></author>
+    <isClosed>false</isClosed>
+    <isDeleted>false</isDeleted>
+  </thread>
+  <thread dsq:id="200">
+    <id/>
+    <link>https://old.example.org/posts/gone/</link>
+    <title>Gone</title>
+    <isDeleted>true</isDeleted>
+  </thread>
+  <post dsq:id="1">
+    <id/>
+    <message><![CDATA[<p>Great post. The <b>crosswind</b> bit helped.</p><p>See <a href="https://example.net/tips">my tips</a>.</p>]]></message>
+    <createdAt>2019-04-02T08:00:00Z</createdAt>
+    <isDeleted>false</isDeleted>
+    <isSpam>false</isSpam>
+    <author><email>lina@example.net</email><name>Lina</name><isAnonymous>false</isAnonymous><username>lina</username></author>
+    <ipAddress>203.0.113.5</ipAddress>
+    <thread dsq:id="100"/>
+  </post>
+  <post dsq:id="2">
+    <id/>
+    <message><![CDATA[<p>Thanks, Lina!</p>]]></message>
+    <createdAt>2019-04-02T09:00:00Z</createdAt>
+    <isDeleted>false</isDeleted>
+    <isSpam>false</isSpam>
+    <author><email>Sam@Example.org</email><name>Sam</name><isAnonymous>false</isAnonymous><username>sam</username></author>
+    <thread dsq:id="100"/>
+    <parent dsq:id="1"/>
+  </post>
+  <post dsq:id="3">
+    <id/>
+    <message><![CDATA[<p>This was removed.</p>]]></message>
+    <createdAt>2019-04-03T09:00:00Z</createdAt>
+    <isDeleted>true</isDeleted>
+    <isSpam>false</isSpam>
+    <author><name>Ben</name><isAnonymous>true</isAnonymous></author>
+    <thread dsq:id="100"/>
+    <parent dsq:id="2"/>
+  </post>
+  <post dsq:id="4">
+    <id/>
+    <message><![CDATA[<p>Replying to a removed comment.<script>alert(1)</script></p>]]></message>
+    <createdAt>2019-04-04T09:00:00Z</createdAt>
+    <isDeleted>false</isDeleted>
+    <isSpam>false</isSpam>
+    <author><name>Omar</name><isAnonymous>true</isAnonymous></author>
+    <thread dsq:id="100"/>
+    <parent dsq:id="3"/>
+  </post>
+  <post dsq:id="5">
+    <id/>
+    <message><![CDATA[<p>Cheap watches!!!</p>]]></message>
+    <createdAt>2019-04-05T09:00:00Z</createdAt>
+    <isDeleted>false</isDeleted>
+    <isSpam>true</isSpam>
+    <author><name>Spammer</name><isAnonymous>true</isAnonymous></author>
+    <thread dsq:id="100"/>
+  </post>
+  <post dsq:id="6">
+    <id/>
+    <message><![CDATA[<p>On a deleted page.</p>]]></message>
+    <createdAt>2019-04-06T09:00:00Z</createdAt>
+    <isDeleted>false</isDeleted>
+    <isSpam>false</isSpam>
+    <author><name>Maya</name><isAnonymous>true</isAnonymous></author>
+    <thread dsq:id="200"/>
+  </post>
+</disqus>

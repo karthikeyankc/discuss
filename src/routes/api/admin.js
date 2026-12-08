@@ -1,6 +1,5 @@
 import express from 'express';
 import argon2 from 'argon2';
-import crypto from 'crypto';
 import { rateLimit } from 'express-rate-limit';
 import { prepareComment } from '../../lib/comment-pipeline.js';
 import { encrypt, decrypt } from '../../lib/encrypt.js';
@@ -8,11 +7,9 @@ import { sendTestEmail, previewEmailHtml } from '../../lib/mailer.js';
 import defaultDb from '../../db/index.js';
 import { authenticateAdmin, generateToken } from '../../middleware/auth.js';
 import { requireSameOriginWrites } from '../../middleware/same-origin.js';
+import { getGravatarUrl } from '../../lib/gravatar.js';
+import { detectFormat, parseExport, importComments } from '../../lib/import/index.js';
 
-function getGravatarUrl(email) {
-    const hash = crypto.createHash('md5').update((email || '').trim().toLowerCase()).digest('hex');
-    return `https://www.gravatar.com/avatar/${hash}?d=404`;
-}
 
 const SMTP_ENCRYPTED_FIELDS = ['smtp_host', 'smtp_user', 'smtp_pass', 'smtp_from', 'notify_email'];
 
@@ -283,6 +280,39 @@ router.post('/domains/:id/test-email', async (req, res) => {
         res.json({ message: 'Test email sent' });
     } catch (err) {
         res.status(500).json({ error: err.message || 'Failed to send test email' });
+    }
+});
+
+// Imports a Disqus or WordPress export into one site. The body is the export
+// itself. Without ?write=1 it's a dry run that only reports what would happen.
+// 50 MB is tens of thousands of comments, and parsing it stays within a small server's memory.
+const IMPORT_LIMIT = '50mb';
+router.post('/domains/:id/import', express.raw({ type: ['application/xml', 'text/xml'], limit: IMPORT_LIMIT }), async (req, res) => {
+    const site = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
+    if (!site) return res.status(404).json({ error: 'Domain not found' });
+    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send the export file as XML.' });
+    const format = detectFormat(req.body.subarray(0, 4096).toString('utf8'));
+    if (!format) return res.status(400).json({ error: "This doesn't look like a Disqus or WordPress export." });
+
+    let records;
+    try {
+        records = await parseExport(req.body, format);
+    } catch {
+        return res.status(400).json({ error: "This file isn't valid XML, so it can't be imported." });
+    }
+
+    try {
+        const summary = await importComments(db, {
+            site,
+            records,
+            write: req.query.write === '1',
+            authorEmail: String(req.query.author_email || ''),
+            keepEmails: req.query.keep_emails === '1',
+        });
+        res.json({ format, ...summary });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'The import stopped partway. Import the same file again to finish it, and the comments already imported will be skipped.' });
     }
 });
 

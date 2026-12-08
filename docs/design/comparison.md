@@ -26,14 +26,14 @@ These are the points that hold up against every system in the table.
 
 These belong lower on the page, stated plainly.
 
-- **No import yet.** Isso, Remark42, and Comentario import from Disqus and WordPress. Discuss's Disqus and WordPress import is coming soon.
+- **Import arrived late.** Isso, Remark42, and Comentario have imported from Disqus and WordPress for years. Discuss gained it in v0.6.5, from the dashboard.
 - **No spam-filtering service.** Discuss has a honeypot and a blocked-word list. Comentario supports Akismet and Perspective and has its own proof-of-work CAPTCHA. Akismet is coming to Discuss as a v0.7 plugin.
 - **No social sign-in** (Remark42 and Comentario have it), **no reactions or votes yet** (planned as an engagement plugin), and **no Docker image**.
 - **A young project.** Discuss has 21 GitHub stars against Isso's 5,300, Remark42's 5,700, and giscus's 12,000.
 
 ## Reply nesting
 
-Checked on 7 December 2026. Discuss nests replies three levels deep, and deeper replies stay at the third level with a tag naming the person they answer (`renderComment` in `src/client/core.js`). Isso stops at one level by design, set in Isso #79, and a request to make it configurable (#210) was closed ([discussion 961](https://github.com/isso-comments/isso/discussions/961)). giscus fetches comments and one level of replies and nothing deeper ([`getDiscussion.ts`](https://github.com/giscus/giscus/blob/main/services/github/getDiscussion.ts)). Disqus, Remark42, Comentario, and Artalk are **unverified**, so the table has no nesting row yet.
+Checked on 7 December 2026. Discuss nests replies three levels deep, and deeper replies stay at the third level with a tag naming the person they answer (`renderComment` in `src/client/core.js`). Isso stops at one level by design, set in Isso #79, and a request to make it configurable (#210) was closed ([discussion 961](https://github.com/isso-comments/isso/discussions/961)). giscus fetches comments and one level of replies and nothing deeper ([`getDiscussion.ts`](https://github.com/giscus/giscus/blob/main/services/github/getDiscussion.ts)). Artalk's `nestMax` option defaults to 2, and its `makeNestCommentNodeList` attaches anything deeper to the level-2 parent, so it shows one level of replies unless a site raises it ([`defaults.ts`](https://github.com/ArtalkJS/Artalk/blob/master/ui/artalk/src/defaults.ts), [`nest.ts`](https://github.com/ArtalkJS/Artalk/blob/master/ui/artalk/src/list/nest.ts)). Remark42 refuses a reply only past 500 levels (`maxReplyDepth` in [`rest_private.go`](https://github.com/umputun/remark42/blob/master/backend/app/rest/api/rest_private.go)). Comentario's embed reads a `max-level` attribute that defaults to 10 (`comentario-base.ts`). Disqus nests replies, but no source we found states how deep, so the table says "Nested" without a number.
 
 ## Correction to the brief
 
@@ -53,7 +53,7 @@ Isso is maintained. It released 0.14.0 on 26 March 2026, and its last commit was
 | Moderation | Dashboard with inbox, approve, pin, edit, search, blocked words | Dashboard | Through GitHub | Queue and a basic admin page | In the widget | Full admin UI, roles, rules | Admin dashboard | Dashboard |
 | Several sites on one install | Yes | Yes | One repository each | A config file and database per site, through `isso.dispatch` | Yes | Yes | Yes | Yes (**unverified**) |
 | Email notifications | Yes | Yes | Through GitHub | Yes | Yes, plus Telegram, Slack, webhooks | Yes, plus webhooks and RSS | Yes | Yes (**unverified**) |
-| Import from Disqus and WordPress | Coming soon | Yes | No | Yes | Yes, plus Commento | Yes, plus Commento | Yes, plus Typecho, Valine, Waline, Twikoo, and Commento | **Unverified** |
+| Import from Disqus and WordPress | Yes, from the dashboard | Yes | No | Yes | Yes, plus Commento | Yes, plus Commento | Yes, plus Typecho, Valine, Waline, Twikoo, and Commento | **Unverified** |
 | Spam protection | Honeypot, blocked words, Akismet coming | Built in | GitHub | Moderation queue | Login-based | Akismet, Perspective, CAPTCHA | Akismet, CAPTCHA, keyword lists | Built in (**unverified**) |
 | Licence | AGPL-3.0 server, MIT widget | Proprietary | MIT | MIT | MIT | MIT | MIT | Proprietary |
 | Price | Free, self-hosted | Free with ads, paid from about $11 a month (**unverified**) | Free | Free, self-hosted | Free, self-hosted | Free, self-hosted | Free, self-hosted | Paid, 14-day trial (**unverified** prices) |

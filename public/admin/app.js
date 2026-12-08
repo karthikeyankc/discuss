@@ -834,6 +834,106 @@ const app = {
         finally { btn.disabled = false; }
     },
 
+    // ── Import ──────────────────────────────────────────────────────────────
+
+    resetImport() {
+        document.getElementById('import-result').classList.add('hidden');
+        document.getElementById('import-run-btn').classList.add('hidden');
+    },
+
+    async sendImport(write) {
+        const file = document.getElementById('import-file').files[0];
+        if (!file) {
+            this.showToast('Choose an export file first.', 'error');
+            return null;
+        }
+        const id = document.getElementById('settings-domain-id').value;
+        const params = new URLSearchParams({
+            author_email: document.getElementById('import-author-email').value.trim(),
+            keep_emails: document.getElementById('import-keep-emails').checked ? '1' : '0',
+            write: write ? '1' : '0',
+        });
+        const res = await fetch(`/api/admin/domains/${id}/import?${params}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/xml' },
+            body: file,
+        });
+        if (res.status === 413) {
+            throw new Error("The file is too big for your server to accept. Discuss takes exports up to 50 MB. If you're behind Nginx, raise client_max_body_size for the import address (see Importing comments in the README).");
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'The import stopped. Import the same file again to finish it, and the comments already imported will be skipped.');
+        return data;
+    },
+
+    importSummary(s, write) {
+        const count = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+        const skipped = { spam: ['spam comment'], deleted: ['deleted comment'], pingbacks: ['pingback or trackback', 'pingbacks and trackbacks'],
+            'without a thread': ['comment without a page', 'comments without a page'], 'without a page address': ['comment without a page address', 'comments without a page address'],
+            empty: ['empty comment'], 'without a date': ['comment without a date', 'comments without a date'] };
+        const lines = [`This ${s.format === 'disqus' ? 'Disqus' : 'WordPress'} export has ${count(s.found, 'comment')}.`];
+        if (s.imported) {
+            lines.push(`${write ? 'Imported' : 'Ready to import'} ${count(s.imported, 'comment')} on ${count(s.threads, 'page')}, ${s.replies.toLocaleString()} of them ${s.replies === 1 ? 'a reply' : 'replies'}.`);
+            if (s.pending) lines.push(`${s.pending.toLocaleString()} of them ${s.pending === 1 ? 'waits' : 'wait'} for your approval in Comments, as before.`);
+        } else {
+            lines.push('There is nothing new to import.');
+        }
+        if (s.alreadyImported) lines.push(`${count(s.alreadyImported, 'comment was', 'comments were')} imported before and stay as they are.`);
+        for (const [why, n] of Object.entries(s.skipped)) {
+            const [one, many] = skipped[why] || [why];
+            lines.push(`${write ? 'Left out' : 'Leaving out'} ${count(n, one, many)}.`);
+        }
+        if (s.movedUp) lines.push(`${count(s.movedUp, 'reply', 'replies')} to a comment that's left out ${write ? 'moved' : (s.movedUp === 1 ? 'moves' : 'move')} up to the nearest comment above.`);
+        return lines;
+    },
+
+    showImportResult(lines) {
+        const box = document.getElementById('import-result');
+        box.replaceChildren(...lines.map(line => {
+            const p = document.createElement('p');
+            p.style.margin = '0';
+            p.textContent = line;
+            return p;
+        }));
+        box.classList.remove('hidden');
+    },
+
+    async checkImport() {
+        const btn = document.getElementById('import-check-btn');
+        btn.disabled = true;
+        this.resetImport();
+        try {
+            const summary = await this.sendImport(false);
+            if (!summary) return;
+            this.showImportResult(this.importSummary(summary, false));
+            if (summary.imported) {
+                const run = document.getElementById('import-run-btn');
+                run.textContent = `Import ${summary.imported.toLocaleString()} comment${summary.imported === 1 ? '' : 's'}`;
+                run.classList.remove('hidden');
+            }
+        } catch (err) {
+            this.showImportResult([err.message]);
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
+    async runImport() {
+        const btn = document.getElementById('import-run-btn');
+        btn.disabled = true;
+        try {
+            const summary = await this.sendImport(true);
+            if (!summary) return;
+            btn.classList.add('hidden');
+            this.showImportResult(this.importSummary(summary, true));
+            this.showToast(`Imported ${summary.imported.toLocaleString()} comment${summary.imported === 1 ? '' : 's'}.`);
+        } catch (err) {
+            this.showImportResult([err.message]);
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
     async exportDomain() {
         const id = this.currentDomainId;
         const d = this.domains.find(d => d.id == id);
@@ -951,6 +1051,8 @@ const app = {
             const d = await res.json();
 
             document.getElementById('settings-domain-id').value       = d.id;
+            document.getElementById('import-file').value = '';
+            this.resetImport();
             document.getElementById('settings-domain').value           = d.domain;
             document.getElementById('settings-site-name').value        = d.site_name;
             document.getElementById('settings-allowed-origins').value  = d.allowed_origins || '';
@@ -1204,6 +1306,8 @@ const app = {
         document.querySelectorAll('#settings-tabs .tab').forEach(t => {
             t.classList.toggle('active', t.dataset.stab === tab);
         });
+        // Importing has its own buttons, so Save Changes would only confuse there.
+        document.getElementById('settings-footer').style.display = tab === 'import' ? 'none' : 'flex';
         document.querySelectorAll('.settings-tab-panel').forEach(p => {
             p.classList.toggle('hidden', p.id !== `stab-${tab}`);
         });

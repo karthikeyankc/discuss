@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wp="http://wordpress.org/export/1.2/">
+<channel>
+  <title>Field Notes</title>
+  <link>https://fieldnotes.example</link>
+  <wp:wxr_version>1.2</wp:wxr_version>
+  <item>
+    <title>First overnighter</title>
+    <link>https://fieldnotes.example/2020/05/first-overnighter/</link>
+    <wp:post_id>7</wp:post_id>
+    <wp:post_type><![CDATA[post]]></wp:post_type>
+    <wp:comment>
+      <wp:comment_id>11</wp:comment_id>
+      <wp:comment_author><![CDATA[Ravi]]></wp:comment_author>
+      <wp:comment_author_email><![CDATA[ravi@example.net]]></wp:comment_author_email>
+      <wp:comment_author_IP><![CDATA[198.51.100.7]]></wp:comment_author_IP>
+      <wp:comment_date><![CDATA[2020-05-03 15:30:00]]></wp:comment_date>
+      <wp:comment_date_gmt><![CDATA[2020-05-03 10:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[Loved this.
+Did you carry a stove?
+
+Asking for <a href="https://example.net">a friend</a>.]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+      <wp:comment_type><![CDATA[comment]]></wp:comment_type>
+      <wp:comment_parent>0</wp:comment_parent>
+      <wp:comment_user_id>0</wp:comment_user_id>
+      <wp:commentmeta><wp:meta_key><![CDATA[akismet_result]]></wp:meta_key><wp:meta_value><![CDATA[false]]></wp:meta_value></wp:commentmeta>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>12</wp:comment_id>
+      <wp:comment_author><![CDATA[Jo]]></wp:comment_author>
+      <wp:comment_author_email><![CDATA[]]></wp:comment_author_email>
+      <wp:comment_date_gmt><![CDATA[2020-05-04 10:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[Waiting for approval.]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[0]]></wp:comment_approved>
+      <wp:comment_type><![CDATA[]]></wp:comment_type>
+      <wp:comment_parent>11</wp:comment_parent>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>13</wp:comment_id>
+      <wp:comment_author><![CDATA[Some Blog]]></wp:comment_author>
+      <wp:comment_date_gmt><![CDATA[2020-05-05 10:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[[&#8230;] linked here [&#8230;]]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+      <wp:comment_type><![CDATA[pingback]]></wp:comment_type>
+      <wp:comment_parent>0</wp:comment_parent>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>14</wp:comment_id>
+      <wp:comment_author><![CDATA[Bot]]></wp:comment_author>
+      <wp:comment_date_gmt><![CDATA[2020-05-06 10:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[spam]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[spam]]></wp:comment_approved>
+      <wp:comment_parent>0</wp:comment_parent>
+    </wp:comment>
+    <wp:comment>
+      <wp:comment_id>15</wp:comment_id>
+      <wp:comment_author><![CDATA[Gone]]></wp:comment_author>
+      <wp:comment_date_gmt><![CDATA[2020-05-07 10:00:00]]></wp:comment_date_gmt>
+      <wp:comment_content><![CDATA[trashed]]></wp:comment_content>
+      <wp:comment_approved><![CDATA[trash]]></wp:comment_approved>
+      <wp:comment_parent>0</wp:comment_parent>
+    </wp:comment>
+  </item>
+  <item>
+    <title>About</title>
+    <link>https://fieldnotes.example/about/</link>
+    <wp:post_type><![CDATA[page]]></wp:post_type>
+  </item>
+</channel>
+</rss>

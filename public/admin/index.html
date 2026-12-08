@@ -41,6 +41,12 @@
             border-color: var(--focus-ring);
             box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
         }
+        #import-file { padding: 0.375rem; cursor: pointer; }
+        #import-file::file-selector-button {
+            margin-right: 0.75rem; padding: 0.375rem 0.875rem; cursor: pointer;
+            font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-primary);
+            background: var(--surface-overlay); border: 1px solid var(--border-control); border-radius: var(--radius-sm);
+        }
         .bw-tag {
             display: inline-flex; align-items: center; gap: 0.25rem;
             padding: 0.2rem 0.5rem 0.2rem 0.625rem;
@@ -549,6 +555,7 @@
                             <button type="button" class="tab"        role="tab" data-stab="spam"          onclick="app.switchSettingsTab('spam')">Anti-spam</button>
                             <button type="button" class="tab"        role="tab" data-stab="notifications" onclick="app.switchSettingsTab('notifications')">Notifications</button>
                             <button type="button" class="tab"        role="tab" data-stab="embed"         onclick="app.switchSettingsTab('embed')">Embed</button>
+                            <button type="button" class="tab"        role="tab" data-stab="import"        onclick="app.switchSettingsTab('import')">Import</button>
                             <button type="button" class="tab"        role="tab" data-stab="advanced"      onclick="app.switchSettingsTab('advanced')">Advanced</button>
                             <span class="tab-indicator" id="settings-tab-indicator"></span>
                         </div>
@@ -736,6 +743,34 @@
                             </div>
                         </div>
 
+                        <!-- Import -->
+                        <div class="settings-tab-panel hidden" id="stab-import">
+                            <p class="section-desc">Bring this site's comments over from Disqus or WordPress. Replies, dates, and pages come across, and spam, deleted comments, and pingbacks are left out.</p>
+                            <div class="field-group">
+                                <label class="label" for="import-file">Export file</label>
+                                <input type="file" id="import-file" class="input" accept=".xml,application/xml,text/xml" onchange="app.resetImport()">
+                                <p class="field-help-text" style="display:block">For Disqus, <a href="https://help.disqus.com/en/articles/1717164-comments-export" target="_blank" rel="noopener">request an export</a> and unzip the file it emails you. For WordPress, go to Tools → Export and choose All content.</p>
+                            </div>
+                            <div class="field-group">
+                                <label class="label" for="import-author-email">Your email in the old system <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
+                                <input type="email" id="import-author-email" class="input" placeholder="you@example.com" onchange="app.resetImport()">
+                                <p class="field-help-text">Your comments get the Author badge.</p>
+                            </div>
+                            <div class="field-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="import-keep-emails" class="checkbox-input" aria-describedby="import-keep-emails-help" onchange="app.resetImport()">
+                                    <span class="checkbox-box" aria-hidden="true"><svg class="checkbox-icon" viewBox="0 0 12 12"><path d="M2.5 6.5 5 9l4.5-6"/></svg></span>
+                                    Keep commenters' email addresses
+                                </label>
+                                <p class="field-help-text" id="import-keep-emails-help">They'd get an email when someone replies to their old comment, from a server they've never used. Only keep them if your privacy policy covers it.</p>
+                            </div>
+                            <div id="import-result" role="status" aria-live="polite" class="hidden" style="margin:1.25rem 0;padding:1rem 1.25rem;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--surface-inset);font-size:0.875rem;line-height:1.6"></div>
+                            <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+                                <button type="button" id="import-check-btn" class="btn btn-secondary" onclick="app.checkImport()">Check file</button>
+                                <button type="button" id="import-run-btn" class="btn btn-primary hidden" onclick="app.runImport()">Import</button>
+                            </div>
+                        </div>
+
                         <!-- Advanced -->
                         <div class="settings-tab-panel hidden" id="stab-advanced">
                             <div class="settings-section">
@@ -761,7 +796,7 @@
                             </div>
                         </div>
 
-                        <div style="display:flex;gap:0.75rem;padding-top:2rem;padding-bottom:2rem;border-top:1px solid var(--border-subtle);margin-top:2rem">
+                        <div id="settings-footer" style="display:flex;gap:0.75rem;padding-top:2rem;padding-bottom:2rem;border-top:1px solid var(--border-subtle);margin-top:2rem">
                             <button type="submit" class="btn btn-primary">Save Changes</button>
                             <button type="button" class="btn btn-ghost" onclick="app.showSection('domains')">Cancel</button>
                         </div>

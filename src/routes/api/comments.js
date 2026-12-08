@@ -5,6 +5,7 @@ import { sendCommentNotification, sendReplyNotification } from '../../lib/mailer
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { JWT_SECRET } from '../../config.js';
+import { getGravatarUrl } from '../../lib/gravatar.js';
 
 export function buildCommentsRouter(db) {
 const router = express.Router();
@@ -56,11 +57,6 @@ function getAdminDomain(req, domainId) {
     }
 }
 
-// Generate Gravatar URL (returns 404 if no image exists to allow client-side fallback)
-function getGravatarUrl(email) {
-    const hash = crypto.createHash('md5').update(email.trim().toLowerCase()).digest('hex');
-    return `https://www.gravatar.com/avatar/${hash}?d=404`;
-}
 
 router.get('/', (req, res) => {
     const post_url = (req.query.post_url || '').replace(/\/+$/, '') || null;

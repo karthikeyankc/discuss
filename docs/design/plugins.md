@@ -55,7 +55,7 @@ Hooks are added when a real plugin needs them, never in advance. These are the o
 - Declarative form fields that core draws in the widget, for things like a captcha answer or a consent checkbox, with their values passed to `beforeSave`.
 - Public routes under `/api/plugins/<name>/` and dashboard routes under `/api/admin/plugins/<name>/`.
 
-Reply notifications stay in core, where they already are. Importing comments from Disqus or WordPress belongs in core or a command-line script, since it's a one-off job that mustn't trigger spam checks or notifications. Webhooks will be a core feature rather than a plugin hook.
+Reply notifications stay in core, where they already are. Importing comments from Disqus or WordPress is in core, in the dashboard's Import tab, since it's a one-off job that mustn't trigger spam checks or notifications. Webhooks will be a core feature rather than a plugin hook.
 
 ## Rendering
 

@@ -519,3 +519,43 @@ test.describe('search', () => {
         await expect(page.locator('#inbox-list')).toContainText('Search failed', { timeout: 2000 });
     });
 });
+
+test.describe('import settings', () => {
+    const SUMMARY = { format: 'disqus', found: 6, imported: 3, pending: 0, alreadyImported: 0, threads: 1, replies: 2, movedUp: 1, skipped: { deleted: 2, spam: 1 } };
+
+    test('checks a file first, then imports it', async ({ page }) => {
+        const requests = [];
+        await gotoSettings(page);
+        await page.route(/\/api\/admin\/domains\/\d+\/import/, route => {
+            const url = new URL(route.request().url());
+            requests.push({ write: url.searchParams.get('write'), author: url.searchParams.get('author_email'), type: route.request().headers()['content-type'] });
+            route.fulfill({ json: SUMMARY });
+        });
+        await page.getByRole('tab', { name: 'Import' }).click();
+        await expect(page.getByRole('button', { name: 'Save Changes' })).toBeHidden();
+
+        await page.locator('#import-file').setInputFiles({ name: 'disqus.xml', mimeType: 'application/xml', buffer: Buffer.from('<disqus xmlns="http://disqus.com"/>') });
+        await page.getByLabel(/Your email in the old system/).fill('me@example.com');
+        await page.getByRole('button', { name: 'Check file' }).click();
+
+        await expect(page.getByRole('status')).toContainText('Ready to import 3 comments on 1 page, 2 of them replies.');
+        await expect(page.getByRole('status')).toContainText('Leaving out 1 spam comment.');
+        expect(requests[0]).toEqual({ write: '0', author: 'me@example.com', type: 'application/xml' });
+
+        await page.getByRole('button', { name: 'Import 3 comments' }).click();
+        await expect(page.getByRole('status')).toContainText('Imported 3 comments');
+        await expect(page.getByRole('status')).toContainText('Left out 2 deleted comments.');
+        expect(requests[1].write).toBe('1');
+        await expect(page.getByRole('button', { name: 'Import 3 comments' })).toBeHidden();
+    });
+
+    test('says plainly when the server refuses a file for its size', async ({ page }) => {
+        await gotoSettings(page);
+        await page.route(/\/api\/admin\/domains\/\d+\/import/, route => route.fulfill({ status: 413, body: 'Too large' }));
+        await page.getByRole('tab', { name: 'Import' }).click();
+        await page.locator('#import-file').setInputFiles({ name: 'big.xml', mimeType: 'application/xml', buffer: Buffer.from('<x/>') });
+        await page.getByRole('button', { name: 'Check file' }).click();
+        await expect(page.getByRole('status')).toContainText('too big for your server');
+        await expect(page.getByRole('button', { name: /^Import \d/ })).toBeHidden();
+    });
+});

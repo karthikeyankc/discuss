@@ -1,5 +1,13 @@
 # Upgrading
 
+## Upgrading to v0.6.5
+
+The dashboard can now import comments from Disqus and WordPress. If Discuss runs behind Nginx, add the import `location` from the README's Nginx config and reload Nginx, or exports over 1 MB are refused. It raises the upload limit to 50 MB for the import address only.
+
+No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.6.4
 
 Badges, tags, buttons, and avatars in the widget and the dashboard are rounded squares now. In Chrome and Edge 139 and later they're drawn as squircles. If you'd like round avatars back, add `border-radius: 50%` and `corner-shape: round` to `#discuss-comments .discuss-avatar` in your own stylesheet.

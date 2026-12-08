@@ -46,6 +46,7 @@
       "One dashboard to moderate several sites",
       "Email notifications for new comments and replies",
       "Honeypot and blocked-word spam filtering",
+    "Import from Disqus and WordPress",
       "Markdown, rendered to sanitised HTML",
       "A brand colour, your own font, and dark mode",
       "A public JSON API for your own front end"
@@ -70,7 +71,7 @@
       { "@type": "Question", "name": "Is Discuss really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It's open source, and there's no paid tier. You only pay for the server it runs on, and a small one is plenty." } },
       { "@type": "Question", "name": "Will Discuss work with my site?", "acceptedAnswer": { "@type": "Answer", "text": "If your pages can load a script, yes. Hugo, Jekyll, Astro, Eleventy, Next.js, WordPress, and hand-written HTML all work the same way, and it doesn't depend on GitHub or any other platform." } },
       { "@type": "Question", "name": "What do I need to run Discuss?", "acceptedAnswer": { "@type": "Answer", "text": "Node.js 22 or later on a server that keeps its files between restarts, like a small VPS. Your site can stay wherever it's hosted now." } },
-      { "@type": "Question", "name": "Can I import comments from Disqus or WordPress?", "acceptedAnswer": { "@type": "Answer", "text": "Not yet. It's the next feature I'm building." } },
+      { "@type": "Question", "name": "Can I import comments from Disqus or WordPress?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Export your comments from Disqus or WordPress, then upload the file in the dashboard's Import tab. Replies, dates, and pages come across, and spam stays behind. The README has the steps." } },
       { "@type": "Question", "name": "Can I build my own front end for Discuss?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The widget is one client of a JSON API, and your front end can use the same API." } },
       { "@type": "Question", "name": "Is Discuss related to Disqus?", "acceptedAnswer": { "@type": "Answer", "text": "No. Discuss is an independent open-source project by Karthikeyan KC, and the two names only sound alike. If you're moving away from Disqus, the comparison on this page shows how they differ." } },
       { "@type": "Question", "name": "How is Discuss licensed?", "acceptedAnswer": { "@type": "Answer", "text": "The server is under the AGPL-3.0 and the widget under the MIT License. Embedding the widget puts no conditions on your site." } }
@@ -273,6 +274,16 @@
             </figure>
           </div>
           <div class="feature">
+            <h3><button type="button" aria-expanded="false" aria-controls="shot-import">Bring your old comments</button></h3>
+            <p>Upload a Disqus or WordPress export in the dashboard. Replies, dates, and pages come across, spam and pingbacks stay behind, and Discuss shows you what it will import before it writes anything.</p>
+            <figure class="feature-shot" id="shot-import">
+              <div>
+                <div class="frame"><img src="features/import.jpg" width="1290" height="1110" loading="lazy" alt="The Import tab in a site's settings, with a Disqus export chosen. A summary says the export has 6 comments and 3 are ready to import on 1 page, leaving out 2 deleted comments and 1 spam comment, with an Import 3 comments button."></div>
+                <figcaption>Checking a Disqus export before importing it.</figcaption>
+              </div>
+            </figure>
+          </div>
+          <div class="feature">
             <h3><button type="button" aria-expanded="false" aria-controls="shot-api">A JSON API for your own front end</button></h3>
             <p>The widget is one client of a public API. Fetch a page's comments with a single request and build whatever interface you like.</p>
             <figure class="feature-shot" id="shot-api">
@@ -312,7 +323,6 @@
       <div class="wrap wrap-wide">
         <div class="section-head">
           <h2 id="compare-title">How does it compare?</h2>
-          <p class="lede">Each row is a question people ask when they choose a comment system.</p>
         </div>
 
         <ul class="legend" aria-label="Key">
@@ -398,6 +408,16 @@
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Go and SQLite</span></td>
               </tr>
               <tr>
+                <th scope="row">How deep can replies go?</th>
+                <td class="ours"><span class="answer"><span class="dot good" aria-hidden="true"></span>Three levels</span></td>
+                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Nested</span></td>
+                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One level</span></td>
+                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One level</span></td>
+                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>No practical limit</span></td>
+                <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Ten levels by default</span></td>
+                <td><span class="answer"><span class="dot part" aria-hidden="true"></span>One level by default</span></td>
+              </tr>
+              <tr>
                 <th scope="row">Can one install serve several sites?</th>
                 <td class="ours"><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
@@ -429,7 +449,7 @@
               </tr>
               <tr>
                 <th scope="row">Can you bring your old comments?</th>
-                <td class="ours"><span class="soon">Soon</span></td>
+                <td class="ours"><span class="answer"><span class="dot good" aria-hidden="true"></span>From Disqus and WordPress</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
                 <td><span class="answer"><span class="dot none" aria-hidden="true"></span>No</span></td>
                 <td><span class="answer"><span class="dot good" aria-hidden="true"></span>Yes</span></td>
@@ -479,7 +499,7 @@
         <div class="from">
           <div>
             <h3>Coming from Disqus</h3>
-            <p>Each page drops about 300 KB, the ads go away, and your comments move to a server you control. Disqus import is next on my list, so if your archive matters, it's worth waiting for it.</p>
+            <p>Each page drops about 300 KB, the ads go away, and your comments move to a server you control. The Import tab brings your old comments over with their replies and dates.</p>
           </div>
           <div>
             <h3>Coming from giscus</h3>
@@ -499,7 +519,6 @@
           <h2 id="gaps-title">What's missing?</h2>
         </div>
         <dl class="gaps">
-          <div><dt>Import from Disqus and WordPress <span class="soon">Soon</span></dt><dd>Next on my list.</dd></div>
           <div><dt>Akismet spam filtering <span class="soon">Soon</span></dt><dd>Coming as the first plugin.</dd></div>
           <div><dt>Reactions and votes</dt><dd>Planned as a plugin.</dd></div>
           <div><dt>Sign-in with Google or GitHub</dt><dd>Not planned yet.</dd></div>
@@ -528,7 +547,7 @@
           </details>
           <details>
             <summary>Can I import comments from Disqus or WordPress?</summary>
-            <p>Not yet. It's the next feature I'm building.</p>
+            <p>Yes. Export your comments from Disqus or WordPress, then upload the file in the dashboard's Import tab. Replies, dates, and pages come across, and spam stays behind. The <a href="https://github.com/karthikeyankc/discuss#importing-comments">README</a> has the steps.</p>
           </details>
           <details>
             <summary>Can I build my own front end?</summary>

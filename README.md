@@ -3,8 +3,8 @@
   <p>The Discuss comment system is lightweight, fast, and self-hosted. Add one script tag to any website, and every comment stays in a single SQLite file on your server.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-214%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-104%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/unit_tests-239%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-108%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-90%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -43,6 +43,7 @@
   - [systemd](#systemd)
   - [Nginx](#nginx)
   - [Apache](#apache)
+- [Importing comments](#importing-comments)
 - [Upgrading](#upgrading)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
@@ -63,6 +64,7 @@
 | **Admin dashboard** | Approve, reject, pin, edit, and delete comments. Search across all threads. Everything is at `/admin`. |
 | **Full customisation** | Every colour, border, and surface is a CSS variable. Swap the widget's icons with your own SVGs, or hide them. Override the form title. Skip `client.css` entirely and write your own styles from scratch. |
 | **Gravatar with initials fallback** | Shows a commenter's Gravatar if they have one. Falls back to a clean initial avatar if they don't. |
+| **Import from Disqus and WordPress** | Upload a Disqus or WordPress export in the dashboard, and your old comments come across with their replies, dates, and pages. See [Importing comments](#importing-comments). |
 | **Stable thread keys** | Threads are keyed by the page's path, separately for each site. Set `data-url` to a key that never changes, and a thread survives URL changes. |
 | **Comment editing** | Authors can edit their own comments within 15 minutes of posting. Edits are inline with no page reload required. The edit token is stateless: the server derives it from an HMAC-SHA256 of the comment ID and timestamp, so nothing extra is stored in the database. The token lives in memory only, so reloading the page clears it. |
 | **Open source** | The server is AGPL-3.0, and the widget you embed is MIT. Free to use, self-host, and modify. |
@@ -787,6 +789,15 @@ server {
     listen 443 ssl;
     server_name discuss.example.com;
 
+    # Room for a Disqus or WordPress export in the dashboard's Import tab.
+    location ~ ^/api/admin/domains/\d+/import$ {
+        client_max_body_size 50m;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     location / {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
@@ -834,6 +845,28 @@ Then add a VirtualHost. Replace `discuss.example.com` with your domain and fill 
 
 ---
 
+## Importing comments
+
+Discuss imports the comments from a Disqus or WordPress export, from the dashboard.
+
+1. Export your comments. For Disqus, [request an export](https://help.disqus.com/en/articles/1717164-comments-export), and Disqus emails you a link to a compressed file. Unzip it to get the XML. For WordPress, go to Tools → Export and choose All content.
+2. In the dashboard, open the site's settings and go to the Import tab.
+3. Choose the file, and add your email in the old system if you'd like your comments to get the Author badge.
+4. Press Check file. Discuss reads the export and tells you what it would import, without writing anything.
+5. Press Import.
+
+Each comment keeps its date, its replies, and its page. A comment lands on its page's path, so comments from an old domain land on the same path on the new one. If your pages set `data-url`, rename the imported threads with the SQL in [Renaming a post URL](#renaming-a-post-url).
+
+Spam, deleted comments, and pingbacks are left out. A reply to a comment that's left out moves up to the nearest comment above it. WordPress comments that were waiting for approval wait in the dashboard. Imported comments skip the blocked-word check and send no notifications.
+
+Each imported comment shows the commenter's Gravatar when they have one, as new comments do. Their email addresses themselves are left out unless you tick "Keep commenters' email addresses". With them kept, a commenter gets an email when someone replies to their old comment, from a server they've never used, so only keep them if your privacy policy covers it.
+
+Importing the same file twice is safe. Comments that were already imported are skipped, so if an import stops partway, importing the file again finishes it.
+
+Discuss accepts exports up to 50 MB, which is tens of thousands of comments. Nginx refuses uploads over 1 MB unless you raise `client_max_body_size` for the import address, as the [Nginx](#nginx) config below does.
+
+---
+
 ## Upgrading
 
 Always back up your database before upgrading. discuss runs SQLite in WAL mode, which keeps recent writes in `discuss.db-wal` until it folds them into `discuss.db`, so copy the database while discuss is stopped.
@@ -856,6 +889,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.6.5
+
+**New:** import comments from Disqus and WordPress in the dashboard. See [Importing comments](#importing-comments). If Discuss runs behind Nginx, add the import `location` from the [Nginx](#nginx) config so exports bigger than 1 MB get through.
+
+**Fix:** the Post button goes back to "Post", with its icon, after a comment is posted.
 
 ### v0.6.4
 
@@ -983,7 +1022,6 @@ The plugin work follows the [plugin design](docs/design/plugins.md).
 | Later | Likes and reactions, as an engagement plugin | Planned |
 | Later | A signed plugin index and installing plugins from the dashboard | Planned |
 | Later | Webhooks | Planned |
-| Later | Import comments from Disqus and WordPress | Planned |
 | Later | Comment reporting | Planned |
 | Later | Comment sorting by newest and oldest | Planned |
 | Later | Rate limiting per site and IP address | Planned |

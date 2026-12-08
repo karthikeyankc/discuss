@@ -17,6 +17,8 @@ These notes match Discuss v0.6. The pre-commit hook blocks commits once the mino
 | `src/lib/render.js` | Markdown to sanitised HTML for comment bodies. |
 | `src/lib/comment-pipeline.js` | The one path every comment's text is saved through (posting, edits, admin edits, and re-rendering). Plugin hooks attach here. |
 | `src/lib/mailer.js` | Notification email templates and sending. |
+| `src/lib/import/` | Reading Disqus and WordPress exports, and importing their comments into a site. The dashboard's Import tab calls it. |
+| `src/lib/gravatar.js` | The Gravatar address for an email, used by new, edited, and imported comments. |
 | `src/lib/encrypt.js` | AES-256-GCM helpers for stored SMTP credentials. |
 | `src/middleware/` | Auth and per-site CORS. |
 | `src/client/core.js` | Widget source. Builds to `public/client.js`. |
