@@ -1,6 +1,6 @@
 {
   "name": "discuss",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "The Discuss comment system. Lightweight, fast, and self-hosted, with a 19 KB widget and one SQLite file.",
   "main": "src/server.js",
   "type": "module",

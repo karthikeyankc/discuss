@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.6] - 2026-12-08
 
 ### Changed
 - **A smaller widget**: the widget's JavaScript and CSS together drop from 19.05 KB to 11.99 KB gzipped. `client.css` used to carry the whole design system, including dropdowns, modals, tables, and dashboard colours the widget never shows. The build now keeps only the rules whose classes appear in the widget's source, drops custom properties and animations nothing uses, and minifies the result. The widget looks exactly as before.
