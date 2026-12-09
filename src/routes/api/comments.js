@@ -1,6 +1,7 @@
 import express from 'express';
 import defaultDb from '../../db/index.js';
 import { prepareComment, pluginsFor } from '../../lib/comment-pipeline.js';
+import { getPluginHost } from '../../lib/plugins/host.js';
 import { requestColumns } from '../../lib/moderation.js';
 import { sendCommentNotification, sendReplyNotification } from '../../lib/mailer.js';
 import crypto from 'crypto';
@@ -338,6 +339,7 @@ router.get('/config', (req, res) => {
     res.json({
         honeypot_question: domain.honeypot_question || null,
         primary_color: domain.primary_color || null,
+        plugin_css: getPluginHost()?.stylesFor(domain) ?? null,
     });
 });
 

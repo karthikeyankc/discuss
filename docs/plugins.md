@@ -205,6 +205,7 @@ my-plugin/
 - `icon` is an image file in the plugin's folder, such as `icon.svg`, shown in the plugin's square tile in the dashboard. Design it yourself. Use `.svg`, `.png`, or `.webp`, up to 64 KB, at least 96 by 96 pixels, with your own background, since the dashboard rounds the corners. Without one, the tile shows the first letter of the plugin's title.
 - `banner` is an optional header image in the same formats, up to 512 KB, shown across the top of the plugin's page. It's shown at a 3 to 1 ratio, so 1200 by 400 pixels works well.
 - `stage` is `alpha`, `beta`, or `experimental` for a plugin that isn't ready for everyone, and the dashboard shows it as a badge.
+- `style` is the name of the plugin's stylesheet, such as `style.css`, if it has one. See [Stylesheets and fonts](#stylesheets-and-fonts).
 - `settings` lists what a site owner can set in the dashboard. See below.
 
 `index.js` is an ES module that exports one function for each hook. A hook can be async, and it always gets the hook's input and a `ctx`.
@@ -245,6 +246,34 @@ What a manifest can ask for is limited to a fixed set.
 
 Nothing else gets through, whatever the manifest says. That rules out `style` (as a tag or an attribute), `id`, `name`, `href`, `src`, event handlers, `data-` attributes, `svg`, `foreignObject`, `annotation-xml`, `iframe`, `form`, and `input`. The text inside a forbidden element is removed with it. Silently stripped output is the most common first bug, so check what comes back.
 
+## Stylesheets and fonts
+
+A plugin's HTML can't carry `style` attributes, so its look comes from a stylesheet of its own. Name it in the manifest's `style` field. Discuss checks it when it loads the plugin, and a stylesheet that breaks a rule stops the plugin loading, with the reason in the dashboard.
+
+- Every selector starts with one of the plugin's own classes, `.discuss-<your plugin>-`, and uses only those classes, element names, the combinators ` `, `>`, `+`, and `~`, and the pseudo-classes `:hover`, `:focus`, `:focus-visible`, `:active`, `:first-child`, `:last-child`, `::before`, `::after`, and `::selection`.
+- The only at-rules are `@media` and `@font-face`, and a font's `font-family` starts with `discuss-<your plugin>-`.
+- `url()` can only point at a `.woff2` or `.woff` font in the plugin's folder, up to 256 KB each. Discuss serves the font and rewrites the address.
+- No `!important`, no `position: fixed` or `sticky`, and no backslash escapes. The stylesheet can be up to 32 KB.
+
+Keep it to the rules your plugin's HTML actually uses. Discuss joins the stylesheets of every plugin a site has on into one minified file, compressed and cached for a year under a name that changes with its content. The widget asks for that file only when a comment in the thread uses one of the plugins' classes, so a thread without math or code never downloads it, and the page never waits for it.
+
+The widget sets `color-scheme` to `dark` when the site's dark mode is on, and to `light` otherwise, so a stylesheet can give both colours at once with `light-dark()`.
+
+```css
+.discuss-code-keyword { color: light-dark(#d73a49, #ff7b72); }
+```
+
+A math plugin can bring a math font for devices that don't have one.
+
+```css
+@font-face {
+  font-family: "discuss-math-latin-modern";
+  src: url("latinmodern-math.woff2") format("woff2");
+  font-display: swap;
+}
+.discuss-math-block { font-family: "discuss-math-latin-modern", math; }
+```
+
 ## Settings
 
 Each setting has a `key`, a `label`, a `type`, and optionally a `default`, a `help` line, `required`, and a `section`.
@@ -266,7 +295,7 @@ Each hook call gets 2 seconds. A render hook that runs over, throws, or returns 
 
 `beforeSave` and `afterModerate` usually call a service over the network, so each plugin runs at most two of them at once. After three failures in a row a plugin is skipped for a minute, and comments are held for review meanwhile instead of each one waiting for it to time out.
 
-Discuss caps what reaches a plugin. Visitor comments are limited to 20,000 characters, and only the first 10 KB of a code block goes to `renderCode`, with the rest shown as plain code. Nothing can stop a hook that's stuck in a loop, so a plugin that parses untrusted input should set its own limits (Temml's `maxExpand`, for example).
+Discuss caps what reaches a plugin. Visitor comments are limited to 20,000 characters. One comment sends at most 50 pieces of math and 20 code blocks to render plugins, math pieces up to 2,000 characters, and only the first 10 KB of each code block. Pieces past those limits are shown as the commenter wrote them. A comment also has 3 seconds in all for its render hooks, and pieces left when time runs out are shown as written and tried again on a later re-render. Pieces are rendered one after another, with a pause every few so other requests aren't held up. Nothing can stop a hook that's stuck in a loop, so a plugin that parses untrusted input should set its own limits (Temml's `maxExpand`, for example).
 
 ## Installing and turning plugins on and off
 

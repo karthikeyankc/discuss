@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { loadPluginStyle } from './styles.js';
 
 // Finds, checks, and loads plugins. See docs/design/plugins.md.
 //
@@ -82,6 +83,7 @@ export function checkManifest(manifest, folderName) {
         if (manifest[key] !== undefined && !IMAGE_FILE.test(String(manifest[key]))) problems.push(`${key} must be the name of an .svg, .png, or .webp file in the plugin's folder`);
     }
     if (manifest.stage !== undefined && !STAGES.includes(manifest.stage)) problems.push(`stage must be one of ${STAGES.join(', ')}`);
+    if (manifest.style !== undefined && !/^[a-z0-9][a-z0-9._-]{0,60}\.css$/i.test(String(manifest.style))) problems.push("style must be the name of a .css file in the plugin's folder");
     if (!LICENSES.includes(manifest.license)) problems.push(`license must be ${LICENSES.join(' or ')}`);
 
     const declares = manifest.declares || {};
@@ -130,7 +132,7 @@ export async function loadPlugins(dirs = pluginDirs()) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
             const folder = path.join(dir, entry.name);
-            const record = { name: entry.name, manifest: null, module: null, official, dir: folder, error: null, images: {} };
+            const record = { name: entry.name, manifest: null, module: null, official, dir: folder, error: null, images: {}, style: null };
             if (plugins.has(entry.name)) {
                 if (!official) console.warn(`[plugins] ${folder} skipped: an official plugin is called "${entry.name}"`);
                 continue;
@@ -149,6 +151,13 @@ export async function loadPlugins(dirs = pluginDirs()) {
                         record.images[kind] = readImage(folder, record.manifest[kind], kind);
                     } catch (err) {
                         problems.push(err.code === 'ENOENT' ? `${kind} file "${record.manifest[kind]}" is missing` : err.message);
+                    }
+                }
+                if (!problems.length && record.manifest.style) {
+                    try {
+                        record.style = loadPluginStyle({ folder, file: record.manifest.style, name: entry.name, version: record.manifest.version });
+                    } catch (err) {
+                        problems.push(err.code === 'ENOENT' ? `style file "${record.manifest.style}" is missing` : `style: ${err.message}`);
                     }
                 }
                 if (!problems.length) {

@@ -272,6 +272,34 @@ test.describe('interactions', () => {
 // Form submission
 // ------------------------------------------------------------------
 
+test.describe('plugin stylesheets', () => {
+    const STYLES = { href: '/api/plugin-styles/0123456789abcdef.css', prefixes: ['discuss-hl-'] };
+
+    async function open(page, comments) {
+        const styleRequests = [];
+        await page.route('**/api/plugin-styles/**', route => {
+            styleRequests.push(route.request().url());
+            route.fulfill({ contentType: 'text/css', body: '.discuss-hl-kw{color:rgb(215,58,73)}' });
+        });
+        await mockApi(page, { config: { plugin_css: STYLES }, comments });
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#discuss-comments .discuss-font-sans');
+        return styleRequests;
+    }
+
+    test("a thread with a plugin's classes loads its stylesheet before showing them", async ({ page }) => {
+        const requests = await open(page, [sampleComment({ content: '<pre><code><span class="discuss-hl-kw">const</span></code></pre>' })]);
+        expect(requests).toHaveLength(1);
+        await expect(page.locator('.discuss-hl-kw')).toHaveCSS('color', 'rgb(215, 58, 73)');
+    });
+
+    test("a thread without them never requests the stylesheet", async ({ page }) => {
+        const requests = await open(page, [sampleComment({ content: '<p>No code here.</p>' })]);
+        expect(requests).toHaveLength(0);
+    });
+});
+
 test.describe('form submission', () => {
     test('successful submit resets the form and re-renders comments', async ({ page }) => {
         // Use stateful mock: initial GET returns [], POST succeeds, next GET returns the comment.

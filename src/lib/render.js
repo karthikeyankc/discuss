@@ -115,10 +115,19 @@ function addMath(md) {
         const first = src[start + open];
         if (first === undefined || /\s/.test(first)) return false;
 
+        // Once a search finds no closer from some point on, no later $ can have
+        // one either, so a comment full of lone $ signs stays a single pass.
+        const noCloser = (state.__mathNoCloser ??= { inline: Infinity, display: Infinity });
+        const kind = display ? 'display' : 'inline';
+        if (start + open >= noCloser[kind]) return false;
+
         let end = start + open;
         for (;;) {
             end = src.indexOf(display ? '$$' : '$', end);
-            if (end === -1) return false;
+            if (end === -1) {
+                noCloser[kind] = Math.min(noCloser[kind], start + open);
+                return false;
+            }
             if (src[end - 1] === '\\') { end += 1; continue; }
             if (!display && (/\s/.test(src[end - 1]) || /\d/.test(src[end + 1] || ''))) { end += 1; continue; }
             break;

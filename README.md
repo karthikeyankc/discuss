@@ -3,8 +3,8 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 12 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-319%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-122%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/unit_tests-324%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-124%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -56,7 +56,7 @@
 
 | Feature | Description |
 |---|---|
-| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.8 KB gzip and `client.css` is 5.3 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
+| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 7.0 KB gzip and `client.css` is 5.3 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -78,9 +78,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 21.77 KB | 6.84 KB |
-| `client.css` | 26.63 KB | 5.30 KB |
-| **Total** | **48.41 KB** | **12.14 KB** |
+| `client.js` | 22.22 KB | 7.00 KB |
+| `client.css` | 26.70 KB | 5.33 KB |
+| **Total** | **48.92 KB** | **12.33 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 

@@ -24,6 +24,12 @@ export function pluginsFor(site) {
 // plugin on or off can re-render exactly the comments that need it. It's null
 // when a plugin the site turned on didn't load, and it ends in "!" when a
 // plugin failed on this comment, so a later re-render tries again.
+// Limits on what one comment can ask of render plugins.
+export const MAX_PIECES = { math: 50, code: 20 };
+export const MAX_MATH_LENGTH = 2000;
+export const COMMENT_RENDER_BUDGET_MS = 3000;
+const YIELD_EVERY = 5;
+
 export async function renderForSite(site, raw, plugins = pluginsFor(site)) {
     const math = plugins?.renderMath;
     const code = plugins?.renderCode;
@@ -34,25 +40,49 @@ export async function renderForSite(site, raw, plugins = pluginsFor(site)) {
     const { html, pieces } = renderWithSlots(raw, { math: Boolean(math), code: Boolean(code) });
     let failed = false;
 
-    const outputs = await Promise.all(pieces.map(async piece => {
+    // One comment can't turn into thousands of plugin calls or hold the server
+    // up. Pieces past the caps, or past the comment's time budget, are shown as
+    // the commenter wrote them. Pieces run one after another, with a pause every
+    // few, so a slow renderer can't block other requests for long.
+    const deadline = Date.now() + COMMENT_RENDER_BUDGET_MS;
+    const used = { math: 0, code: 0 };
+    const outputs = [];
+    for (const [i, piece] of pieces.entries()) {
+        if (i && i % YIELD_EVERY === 0) await new Promise(resolve => setImmediate(resolve));
         const entry = piece.kind === 'math' ? math : code;
+        const overCap = ++used[piece.kind] > MAX_PIECES[piece.kind] || (piece.kind === 'math' && piece.tex.length > MAX_MATH_LENGTH);
+        if (overCap) {
+            outputs.push(plainPiece(piece));
+            continue;
+        }
+        if (Date.now() > deadline) {
+            // Out of time this once, so a later re-render tries again.
+            failed = true;
+            outputs.push(plainPiece(piece));
+            continue;
+        }
         try {
             if (piece.kind === 'math') {
                 const out = await host.call(entry, 'renderMath', { tex: piece.tex, display: piece.display }, site);
-                return sanitize(host, entry, out);
+                outputs.push(sanitize(host, entry, out));
+            } else {
+                const head = piece.code.slice(0, MAX_CODE_FOR_PLUGIN);
+                const out = await host.call(entry, 'renderCode', { code: head, lang: piece.lang, info: piece.info }, site);
+                outputs.push(sanitize(host, entry, out) + plainPiece({ kind: 'code', code: piece.code.slice(MAX_CODE_FOR_PLUGIN) }));
             }
-            const head = piece.code.slice(0, MAX_CODE_FOR_PLUGIN);
-            const out = await host.call(entry, 'renderCode', { code: head, lang: piece.lang, info: piece.info }, site);
-            return sanitize(host, entry, out) + plainPiece({ kind: 'code', code: piece.code.slice(MAX_CODE_FOR_PLUGIN) });
         } catch (err) {
             failed = true;
             console.error(`[plugin ${entry.plugin.name}]`, err.message || err);
-            return plainPiece(piece);
+            outputs.push(plainPiece(piece));
         }
-    }));
+    }
 
-    let content = html;
-    pieces.forEach((piece, i) => { content = content.replace(piece.slot, () => outputs[i]); });
+    // Every placeholder is swapped in one pass. Each render's placeholders carry
+    // a random nonce, so a commenter can't type one.
+    const nonce = pieces[0]?.slot.match(/^dslot([0-9a-f]+)n/)?.[1];
+    const content = nonce
+        ? html.replace(new RegExp(`dslot${nonce}n(\\d+)x`, 'g'), (whole, i) => outputs[Number(i)] ?? whole)
+        : html;
     return { content, renderKey: baseKey && failed ? `${baseKey}!` : baseKey };
 }
 

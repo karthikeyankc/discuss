@@ -1,0 +1,13 @@
+/* Keywords, light and dark. */
+@font-face {
+  font-family: "discuss-styled-code-mono";
+  src: url("mono.woff2") format("woff2");
+  font-display: swap;
+}
+.discuss-styled-code-kw, .discuss-styled-code-kw::selection {
+  color: light-dark(#d73a49, #ff7b72);
+  font-family: "discuss-styled-code-mono", monospace;
+}
+@media (max-width: 600px) {
+  .discuss-styled-code-kw:hover { text-decoration: underline; }
+}

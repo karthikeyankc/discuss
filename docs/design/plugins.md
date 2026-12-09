@@ -117,11 +117,11 @@ A plugin lists its settings in its manifest (an Akismet key, for example). The d
 
 ## Styles
 
-A plugin can ship CSS. It's checked when the plugin is built, never on the server, and anything outside a strict set of rules is rejected, not rewritten.
+A plugin can ship CSS. It's checked when Discuss loads the plugin, and anything outside a strict set of rules is rejected, not rewritten.
 
 - Selectors start with `.discuss-<plugin>-` and use only a short list of pseudo-classes. No `:has`, `:is`, `:where`, `:not`, attribute selectors, or escapes.
-- The only at-rule is `@media`. No `@import`, `@font-face`, `@keyframes`, or `@property`.
-- No `url()`, except a `data:` font. Temml's math font is the reason for that one exception.
+- The only at-rules are `@media` and `@font-face`, with font families named `discuss-<plugin>-`. No `@import`, `@keyframes`, or `@property`.
+- `url()` only points at a font file in the plugin's own folder, which Discuss serves. A font is then fetched only when a character needs it, instead of riding inside the stylesheet as a `data:` URL on every page. Temml's math font is the reason fonts are allowed at all.
 
 Core joins the CSS of the plugins a site has turned on into one file with a content hash in its name, served with a long cache lifetime. The widget's config response carries its address, so the widget can load it at the same time as the comments. Plugin CSS has its own size budget, separate from the widget's. The widget's root element gets `contain: layout paint`, so nothing inside it can draw over the host page.
 

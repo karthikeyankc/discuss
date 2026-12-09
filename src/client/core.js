@@ -208,6 +208,7 @@ export class DiscussWidget {
         const style = document.createElement('style');
         style.id = id;
         style.textContent = `${this.darkSelector} #discuss-comments {
+            color-scheme: dark;
             --text-primary: #f8fafc; --text-secondary: #e2e8f0; --text-tertiary: #cbd5e1; --text-muted: #94a3b8; --text-subtle: #64748b;
             --surface-base: #111827; --surface-inset: #0a1120; --surface-overlay: #1e293b;
             --border-default: #475569; --border-subtle: #334155; --border-control: #475569; --border-button: #334155; --border-strong: #94a3b8;
@@ -245,6 +246,8 @@ export class DiscussWidget {
             if (!commentsRes.ok) throw new Error('Failed to load comments');
             const comments = await commentsRes.json();
             if (!this.ownsContainer()) return;
+            await this.loadPluginStyles(comments);
+            if (!this.ownsContainer()) return;
 
             this.render(comments);
         } catch (err) {
@@ -252,6 +255,23 @@ export class DiscussWidget {
             this.container.innerHTML = '<div style="padding:1rem;color:#dc2626;font-family:inherit">Error loading comments.</div>';
             console.error('[Discuss]', err);
         }
+    }
+
+    // A site's plugin stylesheet, fetched only when a comment in this thread
+    // uses one of its plugins' classes. It's added after the page has loaded,
+    // so it never holds up the page, and the thread waits for it briefly so
+    // highlighted code doesn't flash unstyled.
+    loadPluginStyles(comments) {
+        const styles = this.config?.plugin_css;
+        if (!styles || !comments.some(c => styles.prefixes.some(p => c.content.includes(p)))) return;
+        const href = this.serverUrl + styles.href;
+        if (document.querySelector(`link[href="${href}"]`)) return;
+        const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+        return new Promise(resolve => {
+            link.onload = link.onerror = resolve;
+            setTimeout(resolve, 1500);
+            document.head.appendChild(link);
+        });
     }
 
     buildTree(comments) {

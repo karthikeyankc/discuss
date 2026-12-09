@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import zlib from 'zlib';
 import { HOOKS } from './registry.js';
 import { pluginSanitizeOptions } from './sanitize.js';
 import { encrypt, decrypt, canEncrypt } from '../encrypt.js';
@@ -291,6 +292,29 @@ export function createPluginHost(db, plugins, { timeoutMs = 2000, log = console,
         return db.prepare('DELETE FROM site_plugins WHERE domain_id = ? AND name = ?').run(siteId, name).changes > 0;
     }
 
+    // The stylesheets of the plugins a site has on, joined into one file named
+    // after its content, so it can be cached for a year. Compressed once.
+    const styleFiles = new Map();
+    function stylesFor(site) {
+        const styled = storedRows(site.id).filter(r => r.enabled)
+            .map(r => usable(r.name)).filter(p => p?.style?.css)
+            .sort((a, b) => a.name.localeCompare(b.name));
+        if (!styled.length) return null;
+        const css = styled.map(p => p.style.css).join('\n');
+        const hash = crypto.createHash('sha256').update(css).digest('hex').slice(0, 16);
+        if (!styleFiles.has(hash)) {
+            const body = Buffer.from(css);
+            styleFiles.set(hash, {
+                body,
+                br: zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }),
+                gz: zlib.gzipSync(body, { level: 9 }),
+            });
+        }
+        return { href: `/api/plugin-styles/${hash}.css`, prefixes: styled.map(p => `discuss-${p.name}-`) };
+    }
+    const styleFile = hash => styleFiles.get(hash) || null;
+    const fontFile = (name, file) => usable(name)?.style?.fonts.get(file) || null;
+
     async function dispose() {
         for (const p of plugins.values()) {
             if (p.module?.dispose && setups.has(p.name)) {
@@ -299,7 +323,7 @@ export function createPluginHost(db, plugins, { timeoutMs = 2000, log = console,
         }
     }
 
-    return { plugins, forSite, call, guardedCall, sanitizeOptionsFor, listForSite, configure, install, uninstall, dispose };
+    return { plugins, forSite, call, guardedCall, sanitizeOptionsFor, listForSite, configure, install, uninstall, stylesFor, styleFile, fontFile, dispose };
 }
 
 export { BASE_RENDER_KEY };

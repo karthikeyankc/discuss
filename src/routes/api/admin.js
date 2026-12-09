@@ -191,7 +191,7 @@ router.get('/domains/:id/config', (req, res) => {
     try {
         const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
         if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
-        res.json({ honeypot_question: domain.honeypot_question || null, primary_color: domain.primary_color || null });
+        res.json({ honeypot_question: domain.honeypot_question || null, primary_color: domain.primary_color || null, plugin_css: getPluginHost()?.stylesFor(domain) ?? null });
     } catch (err) {
         res.status(500).json({ error: 'Failed to fetch config' });
     }

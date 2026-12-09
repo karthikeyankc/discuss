@@ -21,6 +21,7 @@ const { version: APP_VERSION } = require('../package.json');
 // Route imports
 import commentsRoutes from './routes/api/comments.js';
 import adminRoutes from './routes/api/admin.js';
+import pluginAssetsRoutes from './routes/api/plugin-assets.js';
 import { serveWidgetAssets } from './middleware/widget-assets.js';
 import { loadPlugins } from './lib/plugins/registry.js';
 import { createPluginHost, setPluginHost } from './lib/plugins/host.js';
@@ -84,6 +85,7 @@ app.use((req, res, next) => {
 app.get('/api/version', (req, res) => res.json({ version: APP_VERSION }));
 app.use('/api/comments', commentsRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api', pluginAssetsRoutes);
 
 // SPA entry-point: intercept admin routes before static files to handle SPA paths
 app.use('/admin', (req, res, next) => {

@@ -1,0 +1,10 @@
+{
+  "name": "styled-code",
+  "version": "1.0.0",
+  "api": 0,
+  "license": "MIT",
+  "description": "Test plugin that wraps code in its own classes and ships a stylesheet and a font.",
+  "style": "style.css",
+  "declares": { "hooks": ["renderCode"], "tags": ["span"], "attributes": { "span": ["class"] }, "classes": ["*"] },
+  "settings": []
+}

@@ -8,8 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **A notice naming the copyright holder**: a `NOTICE` file and a header in `src/server.js` say who holds the copyright and which licence covers the server, the widget, and plugins.
+- **Plugin stylesheets and fonts**: a plugin can ship a stylesheet, named in its manifest's `style` field, and fonts it points to. Discuss checks the stylesheet when it loads the plugin (only the plugin's own classes, only `@media` and `@font-face`, no outside URLs), joins the stylesheets of a site's plugins into one minified file cached for a year, and serves the fonts. The widget loads that file only for threads that use those plugins, without holding up the page. The widget also sets `color-scheme`, so plugin CSS can follow dark mode with `light-dark()`. See `docs/plugins.md`.
 
 ### Changed
+- **Limits on render plugins**: one comment sends at most 50 pieces of math and 20 code blocks to plugins, math pieces up to 2,000 characters, with 3 seconds in all. The rest are shown as written. A comment full of lone `$` signs no longer slows the server, and placeholders are swapped in one pass.
 - **Plugin API: every plugin names its licence**: a manifest needs `"license": "AGPL-3.0-only"` or `"license": "MIT"`, and Discuss won't load a plugin without one. An official MIT plugin also needs a `LICENSE` file in its folder with its author's copyright line. Plugin authors keep the copyright on their plugins, and the dashboard shows the licence beside the author's name. Add the field to any plugin of your own.
 
 ## [0.7.0] - 2026-12-09
