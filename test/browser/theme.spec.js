@@ -17,153 +17,85 @@ test.describe('primaryColor option', () => {
         await page.goto(BASE);
     });
 
-    test('hex value sets all ten palette variables on the container', async ({ page }) => {
-        await initWidget(page, { primaryColor: '#d5848e' });
+    // The colour the Post button ends up with: the 600 shade of the brand palette.
+    const button = page => page.locator('#discuss-comments form[data-parent="0"] .discuss-btn-primary')
+        .evaluate(b => getComputedStyle(b).backgroundColor);
+    async function colourFor(page, options, css) {
+        await page.goto(BASE);
+        if (css) await page.addStyleTag({ content: css });
+        await initWidget(page, options);
+        await page.waitForSelector('#discuss-comments form');
+        return button(page);
+    }
 
-        for (const stop of ['--brand-50','--brand-100','--brand-200','--brand-300','--brand-400',
-                            '--brand-500','--brand-600','--brand-700','--brand-800','--brand-900']) {
-            const val = await getInlineVar(page, stop);
-            expect(val, `${stop} should be a hex colour`).toMatch(/^#[0-9a-fA-F]{6}$/);
-        }
+    test('a brand colour reaches CSS as --discuss-brand and changes the palette', async ({ page }) => {
+        const standard = await colourFor(page, {});
+        const pink = await colourFor(page, { primaryColor: '#d5848e' });
+        expect(await getInlineVar(page, '--discuss-brand')).toBe('#d5848e');
+        expect(pink).not.toBe(standard);
+        expect(await getInlineVar(page, '--brand-600'), 'the shades come from CSS, not the inline style').toBe('');
     });
 
     test('per-widget color takes priority over server config', async ({ page }) => {
-        // Widget: vivid pink. Server: blue. Screenshot makes any regression obvious.
-        const WIDGET_COLOR = '#ec4899';
-        const SERVER_COLOR = '#1d4ed8';
-
         await page.route('**/api/comments/config*', route =>
-            route.fulfill({ json: { primary_color: SERVER_COLOR, honeypot_question: null } })
-        );
-
-        await initWidget(page, { primaryColor: WIDGET_COLOR });
-
-        // applyTheme is synchronous in the constructor — scale is set before
-        // init()'s fetch resolves. Guard that a real hex was written (not empty).
-        const widgetB600 = await getInlineVar(page, '--brand-600');
-        expect(widgetB600).toMatch(/^#[0-9a-fA-F]{6}$/);
-
-        // After the server response is processed the value must be unchanged.
-        await page.waitForSelector('#discuss-comments form');
-        expect(await getInlineVar(page, '--brand-600')).toBe(widgetB600);
-
-        // Sanity: server-only path produces a different brand-600.
-        await page.goto(BASE);
-        await page.route('**/api/comments/config*', route =>
-            route.fulfill({ json: { primary_color: SERVER_COLOR, honeypot_question: null } })
-        );
-        await initWidget(page);
-        await page.waitForSelector('#discuss-comments form');
-        const serverB600 = await getInlineVar(page, '--brand-600');
-        expect(serverB600).toMatch(/^#[0-9a-fA-F]{6}$/);
-        expect(serverB600).not.toBe(widgetB600);
+            route.fulfill({ json: { primary_color: '#1d4ed8', honeypot_question: null } }));
+        const both = await colourFor(page, { primaryColor: '#ec4899' });
+        const serverOnly = await colourFor(page, {});
+        await page.unroute('**/api/comments/config*');
+        await mockApi(page);
+        const widgetOnly = await colourFor(page, { primaryColor: '#ec4899' });
+        expect(both).toBe(widgetOnly);
+        expect(serverOnly).not.toBe(widgetOnly);
     });
 
     test('server config color applies when no per-widget override', async ({ page }) => {
+        const standard = await colourFor(page, {});
         await page.route('**/api/comments/config*', route =>
-            route.fulfill({ json: { primary_color: '#16a34a', honeypot_question: null } })
-        );
-        await initWidget(page);
-        await page.waitForSelector('#discuss-comments form');
-
-        const b600Green = await getInlineVar(page, '--brand-600');
-        expect(b600Green).toMatch(/^#[0-9a-fA-F]{6}$/);
-
-        // Confirm a different colour produces a different palette
-        await page.goto(BASE);
-        await page.route('**/api/comments/config*', route =>
-            route.fulfill({ json: { primary_color: '#dc2626', honeypot_question: null } })
-        );
-        await initWidget(page);
-        await page.waitForSelector('#discuss-comments form');
-
-        expect(await getInlineVar(page, '--brand-600')).not.toBe(b600Green);
+            route.fulfill({ json: { primary_color: '#16a34a', honeypot_question: null } }));
+        const green = await colourFor(page, {});
+        expect(green).not.toBe(standard);
     });
 
-    test('CSS variable resolves to the same palette as the equivalent hex', async ({ page }) => {
-        await page.addStyleTag({ content: ':root { --brand: #d5848e; }' });
-
-        // Baseline: direct hex
-        await initWidget(page, { primaryColor: '#d5848e' });
-        const directB600 = await getInlineVar(page, '--brand-600');
-
-        // Reload and resolve via CSS variable
-        await page.goto(BASE);
-        await mockApi(page);
-        await page.addStyleTag({ content: ':root { --brand: #d5848e; }' });
-        await initWidget(page, { primaryColor: 'var(--brand)' });
-
-        expect(await getInlineVar(page, '--brand-600')).toBe(directB600);
+    test('the same colour in any CSS form gives the same palette', async ({ page }) => {
+        const hex = await colourFor(page, { primaryColor: '#d5848e' });
+        expect(await colourFor(page, { primaryColor: 'rgb(213, 132, 142)' })).toBe(hex);
+        expect(await colourFor(page, { primaryColor: 'var(--brand)' }, ':root { --brand: #d5848e; }')).toBe(hex);
+        expect(await colourFor(page, { primaryColor: '--brand' }, ':root { --brand: #d5848e; }')).toBe(hex);
+        expect(await colourFor(page, { primaryColor: '#dd5588' })).toBe(await colourFor(page, { primaryColor: '#d58' }));
     });
 
-    test('hsl() color resolves to the same palette as the browser-computed equivalent', async ({ page }) => {
-        const color = 'hsl(350, 50%, 68%)';
-        await page.addStyleTag({ content: `:root { --test-color: ${color}; }` });
-        await initWidget(page, { primaryColor: 'var(--test-color)' });
-        const browserB600 = await getInlineVar(page, '--brand-600');
-        expect(browserB600).toMatch(/^#[0-9a-fA-F]{6}$/);
-
-        await page.goto(BASE);
-        await mockApi(page);
-        await initWidget(page, { primaryColor: color });
-        expect(await getInlineVar(page, '--brand-600')).toBe(browserB600);
-    });
-
-    test('oklch() color resolves to the same palette as the browser-computed equivalent', async ({ page }) => {
-        const color = 'oklch(0.65 0.1 355)';
-        await page.addStyleTag({ content: `:root { --test-color: ${color}; }` });
-        await initWidget(page, { primaryColor: 'var(--test-color)' });
-        const browserB600 = await getInlineVar(page, '--brand-600');
-        expect(browserB600).toMatch(/^#[0-9a-fA-F]{6}$/);
-
-        await page.goto(BASE);
-        await mockApi(page);
-        await initWidget(page, { primaryColor: color });
-        expect(await getInlineVar(page, '--brand-600')).toBe(browserB600);
-    });
-
-    test('rgb() resolves to the same palette as its hex equivalent', async ({ page }) => {
-        // rgb(213, 132, 142) is exactly #d5848e
-        await initWidget(page, { primaryColor: '#d5848e' });
-        const hexB600 = await getInlineVar(page, '--brand-600');
-
-        await page.goto(BASE);
-        await mockApi(page);
-        await initWidget(page, { primaryColor: 'rgb(213, 132, 142)' });
-        expect(await getInlineVar(page, '--brand-600')).toBe(hexB600);
+    test('a page that sets --discuss-brand itself needs no option', async ({ page }) => {
+        const option = await colourFor(page, { primaryColor: '#16a34a' });
+        expect(await colourFor(page, {}, ':root { --discuss-brand: #16a34a; }')).toBe(option);
+        expect(await colourFor(page, { primaryColor: 'var(--discuss-brand)' }, ':root { --discuss-brand: #16a34a; }')).toBe(option);
+        expect(await getInlineVar(page, '--discuss-brand'), "the widget doesn't point the variable at itself").toBe('');
     });
 
     test('CSS variable with light-dark() resolves to the active mode colour', async ({ page }) => {
-        await page.addStyleTag({ content: ':root { color-scheme: light dark; --brand: light-dark(#d5848e, #2563eb); }' });
-
-        // Baseline: direct hex for the light-mode colour
-        await initWidget(page, { primaryColor: '#d5848e' });
-        const lightB600 = await getInlineVar(page, '--brand-600');
-        expect(lightB600).toMatch(/^#[0-9a-fA-F]{6}$/);
-
-        await page.goto(BASE);
-        await mockApi(page);
-        await page.addStyleTag({ content: ':root { color-scheme: light dark; --brand: light-dark(#d5848e, #2563eb); }' });
-        await initWidget(page, { primaryColor: 'var(--brand)' });
-        // Browser is in light mode by default — should resolve to #d5848e
-        expect(await getInlineVar(page, '--brand-600')).toBe(lightB600);
+        const light = await colourFor(page, { primaryColor: '#d5848e' });
+        expect(await colourFor(page, { primaryColor: 'var(--brand)' }, ':root { color-scheme: light dark; --brand: light-dark(#d5848e, #2563eb); }')).toBe(light);
     });
 
-    test('unknown color format sets no palette variables', async ({ page }) => {
-        await initWidget(page, { primaryColor: 'not-a-color' });
-        expect(await getInlineVar(page, '--brand-600')).toBe('');
+    test('a colour CSS cannot read leaves the default palette', async ({ page }) => {
+        const standard = await colourFor(page, {});
+        expect(await colourFor(page, { primaryColor: 'not-a-color' })).toBe(standard);
+        expect(await getInlineVar(page, '--discuss-brand')).toBe('');
     });
 
-    test('#rgb 3-char shorthand expands to the same palette as its #rrggbb form', async ({ page }) => {
-        // #d58 expands to #dd5588
-        await initWidget(page, { primaryColor: '#dd5588' });
-        const b600Full = await getInlineVar(page, '--brand-600');
-        expect(b600Full).toMatch(/^#[0-9a-fA-F]{6}$/);
-
-        await page.goto(BASE);
-        await mockApi(page);
-        await initWidget(page, { primaryColor: '#d58' });
-        expect(await getInlineVar(page, '--brand-600')).toBe(b600Full);
+    test('whatever the hue, the button keeps the same lightness, so white text stays readable', async ({ page }) => {
+        const lightness = [];
+        for (const colour of ['#2563eb', '#16a34a', '#0d9488', '#d97706', '#eab308', '#ec4899']) {
+            await colourFor(page, { primaryColor: colour });
+            lightness.push(await page.locator('#discuss-comments form[data-parent="0"] .discuss-btn-primary').evaluate(b => {
+                const probe = document.createElement('div');
+                probe.style.color = `oklch(from ${getComputedStyle(b).backgroundColor} l 0 0)`;
+                document.body.append(probe);
+                const value = getComputedStyle(probe).color;
+                probe.remove();
+                return value;
+            }));
+        }
+        expect(new Set(lightness).size, lightness.join(' | ')).toBe(1);
     });
 });
 
@@ -196,22 +128,14 @@ test.describe('darkSelector option', () => {
         expect(t1Dark).not.toBe(t1Light);
     });
 
-    test('CSS variable primaryColor re-derives palette on dark toggle', async ({ page }) => {
+    test('a CSS variable brand colour follows the dark toggle with no script', async ({ page }) => {
         await page.addStyleTag({ content: ':root { --brand: #d5848e; } html.dark { --brand: #93c5fd; }' });
         await initWidget(page, { primaryColor: 'var(--brand)', darkSelector: 'html.dark' });
-
-        const b600Light = await getInlineVar(page, '--brand-600');
-
-        // Wait for the MutationObserver re-derivation, not a fixed timeout
+        await page.waitForSelector('#discuss-comments form');
+        const button = () => page.locator('#discuss-comments form[data-parent="0"] .discuss-btn-primary').evaluate(b => getComputedStyle(b).backgroundColor);
+        const light = await button();
         await page.evaluate(() => document.documentElement.classList.add('dark'));
-        await page.waitForFunction(
-            (prev) => document.getElementById('discuss-comments').style.getPropertyValue('--brand-600') !== prev,
-            b600Light
-        );
-
-        const b600Dark = await getInlineVar(page, '--brand-600');
-        expect(b600Dark).not.toBe(b600Light);
-        expect(b600Dark).toMatch(/^#[0-9a-fA-F]{6}$/);
+        await expect.poll(button).not.toBe(light);
     });
 
     test('data-dark-selector attribute activates dark tokens on auto-init', async ({ page }) => {
@@ -364,8 +288,8 @@ test.describe('accent colours follow the brand and dark mode', () => {
     test('in light mode the accent comes from the brand scale', async ({ page }) => {
         await initWidget(page, { primaryColor: '#7c3aed', darkSelector: 'html.dark' });
         await page.waitForSelector('#discuss-comments form');
-        expect(await computed(page, '--accent-fg')).toBe(await getInlineVar(page, '--brand-800'));
-        expect(await computed(page, '--focus-ring')).toBe(await getInlineVar(page, '--brand-700'));
+        expect(await computed(page, '--accent-fg')).toBe(await computed(page, '--brand-800'));
+        expect(await computed(page, '--focus-ring')).toBe(await computed(page, '--brand-700'));
     });
 
     test('in dark mode the accent switches to the light end of the brand scale', async ({ page }) => {
@@ -375,8 +299,8 @@ test.describe('accent colours follow the brand and dark mode', () => {
             .evaluate(a => getComputedStyle(a).color);
 
         await page.evaluate(() => document.documentElement.classList.add('dark'));
-        await expect.poll(() => computed(page, '--accent-fg')).toBe(await getInlineVar(page, '--brand-300'));
-        expect(await computed(page, '--focus-ring')).toBe(await getInlineVar(page, '--brand-300'));
+        await expect.poll(() => computed(page, '--accent-fg')).toBe(await computed(page, '--brand-300'));
+        expect(await computed(page, '--focus-ring')).toBe(await computed(page, '--brand-300'));
 
         const darkLink = await page.locator('#discuss-comments .discuss-comment-body a')
             .evaluate(a => getComputedStyle(a).color);

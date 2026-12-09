@@ -510,3 +510,33 @@
 
 /* Last, so it wins over any rule above that sets display on the same element. */
 :where(#discuss-comments) .discuss-hidden { display: none; }
+
+/* ── Brand colours ──
+ * The site's brand colour arrives as --discuss-brand, set on the page or by the
+ * primaryColor option. Each shade keeps its hue and gets a fixed lightness, with
+ * chroma capped at the default palette's, so white text on the 600 shade (the
+ * Post button) has about 5:1 contrast whatever the hue. With no brand colour the
+ * shades equal the default blue. Browsers without relative colours (before
+ * Chrome 119, Firefox 128, Safari 18) keep the default palette, with the brand
+ * colour itself on the button. */
+@supports (color: oklch(from red l c h)) {
+    :where(#discuss-comments) {
+        --discuss-brand-base: var(--discuss-brand, oklch(50.2% 0.195 250));
+        --brand-50:  oklch(from var(--discuss-brand-base) 0.971 min(c, 0.013) h);
+        --brand-100: oklch(from var(--discuss-brand-base) 0.937 min(c, 0.032) h);
+        --brand-200: oklch(from var(--discuss-brand-base) 0.882 min(c, 0.060) h);
+        --brand-300: oklch(from var(--discuss-brand-base) 0.805 min(c, 0.098) h);
+        --brand-400: oklch(from var(--discuss-brand-base) 0.702 min(c, 0.140) h);
+        --brand-500: oklch(from var(--discuss-brand-base) 0.598 min(c, 0.175) h);
+        --brand-600: oklch(from var(--discuss-brand-base) 0.502 min(c, 0.195) h);
+        --brand-700: oklch(from var(--discuss-brand-base) 0.425 min(c, 0.180) h);
+        --brand-800: oklch(from var(--discuss-brand-base) 0.348 min(c, 0.148) h);
+        --brand-900: oklch(from var(--discuss-brand-base) 0.280 min(c, 0.112) h);
+    }
+}
+@supports not (color: oklch(from red l c h)) {
+    :where(#discuss-comments) {
+        --brand-600: var(--discuss-brand, var(--color-primary-600));
+        --brand-700: var(--discuss-brand, var(--color-primary-700));
+    }
+}

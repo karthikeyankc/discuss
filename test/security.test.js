@@ -156,7 +156,8 @@ test('the site list never carries SMTP credentials', async () => {
     const s = await serve({ limits: false });
     s.db.prepare("UPDATE domains SET smtp_host = 'h', smtp_user = 'u', smtp_pass = 'plain-password', smtp_from = 'f', notify_email = 'n@x.test' WHERE id = ?").run(s.domainId);
     try {
-        const { body } = await s.call('GET', '/admin/domains', null, s.admin);
+        const { status, body } = await s.call('GET', '/admin/domains', null, s.admin);
+        assert.equal(status, 200);
         assert.equal(body.length, 1);
         for (const key of ['smtp_pass', 'smtp_user', 'smtp_host', 'notify_email']) assert.ok(!(key in body[0]), key);
         assert.ok(!JSON.stringify(body).includes('plain-password'));

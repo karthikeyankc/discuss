@@ -6,131 +6,6 @@ const HELD = 'Thanks. Your comment will appear once a moderator approves it.';
 const currentScript = document.currentScript;
 const defaultServerUrl = currentScript ? new URL(currentScript.src).origin : window.location.origin;
 
-// Convert hex (#rrggbb) to [r, g, b] 0–255
-function hexToRgb(hex) {
-    const n = parseInt(hex.replace('#', ''), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-// Convert [r,g,b] to hex string
-function rgbToHex(r, g, b) {
-    return '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
-}
-
-// Convert [r,g,b] to [h 0-360, s 0-1, l 0-1]
-function rgbToHsl(r, g, b) {
-    r /= 255; g /= 255; b /= 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    let h, s, l = (max + min) / 2;
-    if (max === min) { h = s = 0; }
-    else {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-            case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-            case g: h = ((b - r) / d + 2) / 6; break;
-            default: h = ((r - g) / d + 4) / 6;
-        }
-    }
-    return [h * 360, s, l];
-}
-
-function hslToRgb(h, s, l) {
-    h /= 360;
-    const hue2rgb = (p, q, t) => {
-        if (t < 0) t += 1; if (t > 1) t -= 1;
-        if (t < 1/6) return p + (q - p) * 6 * t;
-        if (t < 1/2) return q;
-        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-        return p;
-    };
-    if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-    const p = 2 * l - q;
-    return [hue2rgb(p, q, h + 1/3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1/3)].map(v => Math.round(v * 255));
-}
-
-// Resolve any CSS color value to #rrggbb, or null if unrecognised.
-// Accepts: #rrggbb, #rgb, rgb(), hsl(), oklch(), var(--foo), --foo
-function resolveColor(value, el) {
-    if (!value) return null;
-    value = value.trim();
-
-    // CSS variable: var(--foo) or bare --foo
-    // Apply to a temp element and read back the computed color so the browser
-    // resolves light-dark(), relative oklch(), and any other complex syntax.
-    if (value.startsWith('var(') || value.startsWith('--')) {
-        const prop = value.startsWith('var(')
-            ? value.slice(4, -1).split(',')[0].trim()
-            : value;
-        const tmp = document.createElement('span');
-        tmp.style.cssText = 'position:fixed;left:-9999px;top:-9999px;color:var(' + prop + ')';
-        el.appendChild(tmp);
-        const computed = getComputedStyle(tmp).color;
-        el.removeChild(tmp);
-        return computed ? resolveColor(computed, el) : null;
-    }
-
-    // #rrggbb
-    if (/^#[0-9a-fA-F]{6}$/.test(value)) return value;
-
-    // #rgb shorthand → expand
-    if (/^#[0-9a-fA-F]{3}$/.test(value)) {
-        const [, r, g, b] = value.match(/^#(.)(.)(.)$/);
-        return `#${r}${r}${g}${g}${b}${b}`;
-    }
-
-    // rgb(r, g, b) or rgb(r g b)
-    const rgbM = value.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
-    if (rgbM) return rgbToHex(+rgbM[1], +rgbM[2], +rgbM[3]);
-
-    // hsl(h, s%, l%) or hsl(h s% l%)
-    const hslM = value.match(/^hsla?\(\s*([\d.]+)[,\s]+([\d.]+)%[,\s]+([\d.]+)%/i);
-    if (hslM) {
-        const [r, g, b] = hslToRgb(+hslM[1], +hslM[2] / 100, +hslM[3] / 100);
-        return rgbToHex(r, g, b);
-    }
-
-    // oklch(L C H) — L is 0–1 or percentage, H is degrees
-    const oklchM = value.match(/^oklch\(\s*([\d.]+%?)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
-    if (oklchM) {
-        let L = parseFloat(oklchM[1]);
-        if (oklchM[1].includes('%')) L /= 100;
-        const C = parseFloat(oklchM[2]);
-        const H = parseFloat(oklchM[3]) * Math.PI / 180;
-        const a = C * Math.cos(H), b_ = C * Math.sin(H);
-        const l_ = L + 0.3963377774 * a + 0.2158037573 * b_;
-        const m_ = L - 0.1055613458 * a - 0.0638541728 * b_;
-        const s_ = L - 0.0894841775 * a - 1.2914855480 * b_;
-        const l3 = l_ ** 3, m3 = m_ ** 3, s3 = s_ ** 3;
-        const rL =  4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3;
-        const gL = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3;
-        const bL = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3;
-        const gamma = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-        return rgbToHex(
-            Math.round(Math.max(0, Math.min(1, gamma(rL))) * 255),
-            Math.round(Math.max(0, Math.min(1, gamma(gL))) * 255),
-            Math.round(Math.max(0, Math.min(1, gamma(bL))) * 255)
-        );
-    }
-
-    return null;
-}
-
-// Derive a 9-stop scale (50→900) from a single brand hex
-function deriveColorScale(hex) {
-    const [r, g, b] = hexToRgb(hex);
-    const [h, s] = rgbToHsl(r, g, b);
-    // lightness targets per stop
-    const stops = { 50: 0.96, 100: 0.93, 200: 0.86, 300: 0.74, 400: 0.60, 500: 0.48, 600: 0.38, 700: 0.30, 800: 0.22, 900: 0.15 };
-    const result = {};
-    for (const [stop, l] of Object.entries(stops)) {
-        const [cr, cg, cb] = hslToRgb(h, Math.min(s, 0.85), l);
-        result[stop] = rgbToHex(cr, cg, cb);
-    }
-    return result;
-}
-
 export class DiscussWidget {
     constructor(options = {}) {
         this.container = options.container || document.getElementById('discuss-comments');
@@ -168,37 +43,19 @@ export class DiscussWidget {
         // Apply embed-snippet colour immediately so there's no flash
         if (this.primaryColor) this.applyTheme(this.primaryColor);
 
-        this.watchPrimaryColor();
         this.ready = this.init();
     }
 
+    // The brand colour goes to CSS as --discuss-brand, and client.css derives
+    // every shade from it in OKLCH, so any CSS colour works, including var()
+    // and light-dark(), and follows the page's dark mode on its own.
     applyTheme(value) {
-        const hex = resolveColor(value, this.container);
-        if (!hex) return;
-        const scale = deriveColorScale(hex);
-        const el = this.container;
-        el.style.setProperty('--brand-50',  scale[50]);
-        el.style.setProperty('--brand-100', scale[100]);
-        el.style.setProperty('--brand-200', scale[200]);
-        el.style.setProperty('--brand-300', scale[300]);
-        el.style.setProperty('--brand-400', scale[400]);
-        el.style.setProperty('--brand-500', scale[500]);
-        el.style.setProperty('--brand-600', scale[600]);
-        el.style.setProperty('--brand-700', scale[700]);
-        el.style.setProperty('--brand-800', scale[800]);
-        el.style.setProperty('--brand-900', scale[900]);
-    }
-
-    watchPrimaryColor() {
-        if (!this.primaryColor || !this.darkSelector) return;
-        const val = this.primaryColor.trim();
-        if (!val.startsWith('var(') && !val.startsWith('--')) return;
-        const reapply = () => this.applyTheme(this.primaryColor);
-        const observe = (el) => {
-            if (el) new MutationObserver(reapply).observe(el, { attributes: true, attributeFilter: ['class'] });
-        };
-        observe(document.documentElement);
-        observe(document.body);
+        let colour = String(value).trim();
+        if (colour.startsWith('--')) colour = `var(${colour})`;
+        // A page that already sets --discuss-brand passes it down by itself, and
+        // a colour CSS can't read is ignored, so the default palette stays.
+        if (colour === 'var(--discuss-brand)' || (!colour.startsWith('var(') && !CSS.supports('color', colour))) return;
+        this.container.style.setProperty('--discuss-brand', colour);
     }
 
     injectDarkStyles() {

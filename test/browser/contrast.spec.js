@@ -11,6 +11,11 @@ const BRANDS = [
     { name: 'violet', primaryColor: '#7c3aed' },
     { name: 'indigo', primaryColor: '#2234bf' },
     { name: 'pink', primaryColor: '#ec4899' },
+    // These four failed WCAG AA on the button before the palette moved to OKLCH.
+    { name: 'green', primaryColor: '#16a34a' },
+    { name: 'teal', primaryColor: '#0d9488' },
+    { name: 'amber', primaryColor: '#d97706' },
+    { name: 'yellow', primaryColor: '#eab308' },
 ];
 
 // Contrast ratio between two CSS colours, after the browser converts each one

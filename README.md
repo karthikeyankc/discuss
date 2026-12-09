@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-331%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-133%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/browser_tests-139%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -56,7 +56,7 @@
 
 | Feature | Description |
 |---|---|
-| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.3 KB gzip and `client.css` is 5.3 KB gzip, under 12 KB in total, and Discuss serves both compressed. |
+| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 5.1 KB gzip and `client.css` is 5.4 KB gzip, about 10.5 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -78,9 +78,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 19.58 KB | 6.33 KB |
-| `client.css` | 26.83 KB | 5.30 KB |
-| **Total** | **46.40 KB** | **11.63 KB** |
+| `client.js` | 16.64 KB | 5.05 KB |
+| `client.css` | 27.51 KB | 5.42 KB |
+| **Total** | **44.15 KB** | **10.47 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -171,7 +171,7 @@ The snippet from your admin dashboard handles everything automatically for most 
 | `container` | the `#discuss-comments` element | Element the widget renders into. A widget created this way replaces the automatic one, so the page loads comments once. If you load `client.js` after the page has finished loading, create the `#discuss-comments` element after the script runs, or the automatic widget starts first and the comments are fetched twice. |
 | `serverUrl` | inferred from script `src` | URL of your Discuss server |
 | `postUrl` | `window.location.pathname` | Thread key for this page |
-| `primaryColor` | fetched from server | Brand colour for buttons and links |
+| `primaryColor` | fetched from server | Brand colour for buttons and links, in any CSS form. A colour the browser can't read is ignored. |
 | `domainId` | *(none)* | Required when posting from a cross-origin admin context |
 | `darkSelector` | *(none)* | CSS selector that activates dark mode. When this selector matches an ancestor of the widget, the dark colour tokens are applied. Example: `'[data-theme="dark"]'` or `'.dark'` |
 | `title` | `'Leave a comment'` | Heading above the comment form |
@@ -267,14 +267,18 @@ All colours, borders, and surfaces are CSS custom properties set on `#discuss-co
 
 **Primary scale**
 
-When you pass `primaryColor` to `DiscussWidget`, the widget generates a 10-stop scale and sets `--brand-50` through `--brand-900` on the container. You can also set the scale yourself:
+`client.css` derives `--brand-50` through `--brand-900` from one colour, `--discuss-brand`, in OKLCH. Each shade keeps the brand's hue and gets a fixed lightness, so white text on the Post button stays readable (about 5:1 or better) whatever the colour. A very light brand, such as yellow, comes out as a deeper shade of itself on the button for that reason.
+
+Set the colour on your page, in any CSS form, and the widget picks it up with no option at all:
 
 ```css
-#discuss-comments {
-    --brand-600: #7c3aed;
-    --brand-700: #6d28d9;
-    --on-primary: #fff;
-}
+:root { --discuss-brand: #7c3aed; }
+```
+
+Because it's plain CSS, `var()` and `light-dark()` work, and a brand that changes in dark mode changes in the widget too. Browsers without relative colours (before Chrome 119, Firefox 128, and Safari 18) keep the default palette, with your colour on the button. To pick every shade yourself, set them after `client.css`:
+
+```css
+.discuss-root { --brand-600: #7c3aed; --brand-700: #6d28d9; }
 ```
 
 **Dark mode**
@@ -307,7 +311,7 @@ To override individual dark mode tokens on top of the defaults, target the same 
 
 **Brand colour**
 
-The brand colour controls buttons, links, and focus rings. The easiest way to set it is through the admin dashboard under **Domains > Settings > Appearance**. It applies to all visitors automatically. If you want to override it per-page, pass `primaryColor` to `new DiscussWidget`:
+The brand colour controls buttons, links, and focus rings. The easiest way to set it is through the admin dashboard under **Domains > Settings > Appearance**. It applies to all visitors automatically. To override it on a page, set `--discuss-brand` in your CSS (see Primary scale above), or pass `primaryColor` to `new DiscussWidget`, which takes any CSS colour, including `var(--your-colour)`:
 
 ```html
 <script>
