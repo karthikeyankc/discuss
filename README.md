@@ -1,6 +1,6 @@
 <div align="center">
   <img src="public/logo.png" alt="Discuss comment system" width="480" />
-  <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 12 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
+  <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-331%20passing-brightgreen" alt="Unit Tests">
