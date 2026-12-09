@@ -18,6 +18,10 @@ const app = {
     // ── Init ───────────────────────────────────────────────────────────────
 
     async init() {
+        // Avatars in the inbox and search fade in once they load, as they do in the widget.
+        document.addEventListener('load', e => {
+            if (e.target.matches?.('.discuss-avatar-img')) e.target.classList.add('discuss-avatar-loaded');
+        }, true);
         document.getElementById('login-form').addEventListener('submit', this.handleLogin.bind(this));
         document.getElementById('add-domain-form').addEventListener('submit', this.handleAddDomain.bind(this));
         document.getElementById('settings-form').addEventListener('submit', this.handleSaveSettings.bind(this));

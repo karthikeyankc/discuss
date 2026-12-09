@@ -66,35 +66,54 @@ function stripAdminPlugin() {
 }
 stripAdminPlugin.postcss = true;
 
-// Every discuss- class the widget's markup can use.
+// Every discuss- class the widget's markup can use, read from its JavaScript
+// only. Reading widget.css too would keep alive every class it merely styles.
+// admin.js counts, because the dashboard's thread view loads this stylesheet.
 const clientDir = path.join(ROOT, 'src/client');
 const clientSources = fs.readdirSync(clientDir)
-    .filter(f => /\.(js|css)$/.test(f))
+    .filter(f => /\.js$/.test(f))
     .map(f => fs.readFileSync(path.join(clientDir, f), 'utf8'))
     .join('\n');
 const USED_CLASSES = new Set(clientSources.match(/discuss-[a-z0-9-]+/g));
+// Classes built from a prefix, such as `discuss-avatar-c${n}`, count as used.
+const USED_PREFIXES = [...clientSources.matchAll(/(discuss-[a-z0-9-]*)\$\{/g)].map(m => m[1]);
+const classIsUsed = name => USED_CLASSES.has(name) || USED_PREFIXES.some(p => name.startsWith(p));
 
 // Elements the sanitiser never lets into a comment (src/lib/render.js), minus
 // any the widget's own markup uses, such as the h3 title and h4 comment count.
-const NEVER_IN_COMMENTS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'dl', 'dt', 'dd', 'figure', 'figcaption'];
+const NEVER_IN_COMMENTS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'dl', 'dt', 'dd', 'figure', 'figcaption',
+    'progress', 'summary', 'optgroup', 'video', 'canvas', 'audio', 'iframe', 'embed', 'object', 'menu', 'samp'];
+
+// Preflight rules for native controls the widget never renders: file pickers,
+// search fields, date pickers, and number spinners. The dashboard's date field
+// sits inside a widget, but the dashboard's own stylesheet carries these rules.
+const DEAD_PSEUDO = /::?(file-selector-button|-webkit-(search-decoration|date-and-time-value|datetime-edit[\w-]*|calendar-picker-indicator|inner-spin-button|outer-spin-button))/;
 const absent = NEVER_IN_COMMENTS.filter(tag => !new RegExp(`<${tag}[\\s>]`).test(clientSources) && !new RegExp(`createElement\\(['"]${tag}['"]\\)`).test(clientSources));
 const ABSENT_ELEMENTS = new RegExp(`(^|[\\s>+~(,])(${absent.join('|')})(?![\\w-])`);
 
 function selectorIsLive(selector) {
     const classes = selector.match(/\.discuss-[a-z0-9-]+/g) || [];
-    if (classes.some(c => !USED_CLASSES.has(c.slice(1)))) return false;
-    return !ABSENT_ELEMENTS.test(selector.replace('#discuss-comments', ''));
+    if (classes.some(c => !classIsUsed(c.slice(1)))) return false;
+    if (DEAD_PSEUDO.test(selector)) return false;
+    return !ABSENT_ELEMENTS.test(selector.replace(/(:where\()?#discuss-comments\)?/g, ''));
+}
+
+// Keeps only the live selectors of each rule, and drops a rule left with none.
+function shake(root) {
+    root.walkRules(rule => {
+        if (rule.parent.type === 'atrule' && /keyframes/.test(rule.parent.name)) return;
+        const live = rule.selectors.filter(selectorIsLive);
+        if (!live.length) rule.remove();
+        else if (live.length !== rule.selectors.length) rule.selectors = live;
+    });
+    removeEmptyAtRules(root);
 }
 
 function treeShakePlugin() {
     return {
         postcssPlugin: 'tree-shake-widget',
         OnceExit(root) {
-            root.walkRules(rule => {
-                if (rule.parent.type === 'atrule' && /keyframes/.test(rule.parent.name)) return;
-                if (!rule.selectors.some(selectorIsLive)) rule.remove();
-            });
-            removeEmptyAtRules(root);
+            shake(root);
         },
     };
 }
@@ -117,7 +136,19 @@ function pruneUnreferenced(ddsCss, widgetCss) {
     const usedVars = new Set(everything.match(/var\(\s*--[\w-]+/g)?.map(v => v.replace(/var\(\s*/, '')));
     for (const m of clientSources.matchAll(/['"`](--[\w-]+)['"`]/g)) usedVars.add(m[1]);
     const root = postcss.parse(ddsCss);
-    root.walkDecls(/^--/, d => { if (!usedVars.has(d.prop)) d.remove(); });
+    // A variable used only by another variable that gets dropped is dropped too,
+    // so this repeats until nothing changes.
+    for (let changed = true; changed;) {
+        changed = false;
+        const css = root.toString() + widgetCss + clientSources;
+        const used = new Set(css.match(/var\(\s*--[\w-]+/g)?.map(v => v.replace(/var\(\s*/, '')));
+        for (const m of clientSources.matchAll(/['"`](--[\w-]+)['"`]/g)) used.add(m[1]);
+        root.walkDecls(/^--/, d => {
+            if (used.has(d.prop)) return;
+            d.remove();
+            changed = true;
+        });
+    }
     root.walkAtRules('property', a => { if (!usedVars.has(a.params.trim())) a.remove(); });
     root.walkAtRules(/keyframes$/, a => {
         const name = a.params.trim();
@@ -159,7 +190,10 @@ postcss([
 ])
     .process(input, { from: designSystemPath, to: outputPath })
     .then(result => {
-        const widget   = fs.readFileSync(widgetPath, 'utf8');
+        // widget.css is trimmed by the same rules as the design system.
+        const widgetRoot = postcss.parse(fs.readFileSync(widgetPath, 'utf8'));
+        shake(widgetRoot);
+        const widget   = widgetRoot.toString();
         const dds      = pruneUnreferenced(result.css, widget);
         const combined = minify(dds, 'dds.css') + '\n' + WIDGET_SENTINEL + '\n' + minify(widget, 'widget.css') + '\n';
         fs.writeFileSync(outputPath, combined);

@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-331%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-129%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/browser_tests-133%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -56,7 +56,7 @@
 
 | Feature | Description |
 |---|---|
-| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 7.1 KB gzip and `client.css` is 5.4 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
+| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 6.3 KB gzip and `client.css` is 5.3 KB gzip, under 12 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -78,9 +78,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 22.35 KB | 7.06 KB |
-| `client.css` | 26.79 KB | 5.35 KB |
-| **Total** | **49.14 KB** | **12.41 KB** |
+| `client.js` | 19.58 KB | 6.33 KB |
+| `client.css` | 26.83 KB | 5.30 KB |
+| **Total** | **46.40 KB** | **11.63 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -216,6 +216,13 @@ The edit window is enforced server-side. If more than 15 minutes have elapsed si
 ## Customisation
 
 The default styles are just a starting point. You can override individual tokens, restyle specific components, or skip `client.css` entirely and write your own from scratch.
+
+Every rule in `client.css` is scoped with `:where(#discuss-comments)`, which keeps it off the rest of your page but adds no specificity, and none uses `!important`. So a plain class selector in your own stylesheet, loaded after `client.css`, wins.
+
+```css
+.discuss-comment-name { color: #b45309; }
+.discuss-btn-primary { border-radius: 999px; }
+```
 
 ### CSS custom properties
 
@@ -358,49 +365,61 @@ The widget uses the system font stack by default. Point it at any font your page
 
 ### Widget HTML structure
 
+The widget's markup carries no inline styles, so every part can be styled from your stylesheet.
+
 ```
 #discuss-comments
-├── .discuss-comment-row
-│   ├── .discuss-avatar
-│   └── .discuss-comment-content
-│       ├── .discuss-comment-body
-│       ├── .discuss-action-btn       (Reply / Share)
-│       ├── .discuss-reply-form       (hidden by default)
-│       └── .discuss-nested
-│           └── .discuss-comment-row  (recurses)
-│
+└── .discuss-root
+    ├── .discuss-title                  ("Leave a comment")
+    ├── .discuss-notice                 (shown after a post that waits for approval)
+    ├── form.discuss-form               (the main form, see below)
+    ├── .discuss-count                  ("3 Comments")
+    └── .discuss-comment-row            (one per comment, id="comment-<id>")
+        ├── .discuss-collapse-line
+        │   └── .discuss-thread-line
+        ├── .discuss-avatar .discuss-comment-avatar
+        │   └── .discuss-avatar-initials .discuss-avatar-c0 … c7
+        │       └── img.discuss-avatar-img   (gets .discuss-avatar-loaded once it loads)
+        └── .discuss-comment-content
+            ├── .discuss-comment-meta
+            │   ├── .discuss-comment-name
+            │   ├── .discuss-badge            (Author, Pinned)
+            │   ├── .discuss-comment-edited
+            │   ├── .discuss-comment-dot
+            │   ├── .discuss-comment-date
+            │   └── .discuss-collapse-btn
+            └── .discuss-collapse-target
+                ├── .discuss-comment-body     (the comment's HTML)
+                ├── .discuss-comment-actions
+                │   └── .discuss-action-btn   (Reply, Share, Edit)
+                ├── .discuss-reply-form       (empty until Reply is pressed)
+                └── .discuss-nested           (replies, three levels deep)
+
+form.discuss-form
 └── .discuss-form-container
     ├── .discuss-form-textarea
     └── .discuss-form-bottom
         ├── .discuss-form-inputs
-        │   ├── .discuss-form-input-wrapper
-        │   │   └── .discuss-form-input   (name)
-        │   └── .discuss-form-input-wrapper
-        │       └── .discuss-form-input   (email)
+        │   └── .discuss-form-input-wrapper   (name, then email)
+        │       └── .discuss-form-input
         └── .discuss-form-actions
             └── .discuss-btn .discuss-btn-primary
 ```
 
 | Class | Notes |
 |---|---|
-| `.discuss-comment-row` | Wraps avatar and comment content |
-| `.discuss-avatar` | Circular avatar, Gravatar if available or initials otherwise |
-| `.discuss-comment-body` | Rendered markdown prose |
-| `.discuss-badge` | Author / Moderator / Pinned label |
-| `.discuss-badge-info` | Blue badge variant (Pinned) |
-| `.discuss-badge-success` | Green badge variant (Author) |
-| `.discuss-badge-warning` | Amber badge variant (Moderator) |
-| `.discuss-reply-tag` | Inline @-mention link to parent comment |
-| `.discuss-action-btn` | Reply / Share buttons below a comment |
-| `.discuss-thread-line` | Vertical clickable thread collapse line |
-| `.discuss-form-container` | Outer wrapper for the comment form |
-| `.discuss-form-textarea` | Main comment textarea |
-| `.discuss-form-input-wrapper` | Wraps icon + input field |
-| `.discuss-input-no-icon` | Added to `.discuss-form-input-wrapper` when the icon slot is empty; resets left padding |
-| `.discuss-form-input` | Name / email text inputs |
-| `.discuss-form-actions` | Wraps the submit button |
-| `.discuss-btn-primary` | Submit button |
-| `.discuss-hidden` | Utility: `display: none !important`. Used by JS to show and hide elements |
+| `.discuss-comment-row` | Wraps one comment. Gets `.discuss-collapsed` when its thread is folded. |
+| `.discuss-avatar-initials` | The initials behind the avatar, coloured by `.discuss-avatar-c0` to `.discuss-avatar-c7`. |
+| `.discuss-avatar-img` | The Gravatar. Hidden until it loads, then `.discuss-avatar-loaded` shows it. |
+| `.discuss-comment-name`, `.discuss-comment-date` | The commenter's name and the date. |
+| `.discuss-comment-body` | The comment, rendered from Markdown and sanitised. |
+| `.discuss-badge` | Author and Pinned labels, with `.discuss-badge-success` and `.discuss-badge-info`. |
+| `.discuss-reply-tag` | The link to the comment a deep reply answers. |
+| `.discuss-children-flat` | Replies past the third level, shown at the third level. |
+| `.discuss-thread-line` | The line you click to fold a thread. |
+| `.discuss-hidden` | Hides an element. The widget's JavaScript uses it, so keep it. |
+
+The comment a shared link points at matches `.discuss-comment-row:target`. A site with a sticky header can set `--discuss-scroll-offset` to its height, so the comment isn't hidden under it.
 
 ### Example stylesheet
 
@@ -609,24 +628,37 @@ If you embed without `client.css`, here is a minimal starting point. Copy it, ex
 
 .discuss-spinner { display: inline-block; }
 
-.discuss-hidden { display: none !important; }
+.discuss-title { margin: 0 0 1.25rem; font-size: 1.125rem; font-weight: 600; }
+.discuss-count { margin: 0 0 1.25rem; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; color: var(--text-tertiary); }
+.discuss-comment-meta { display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; margin-bottom: 0.375rem; }
+.discuss-comment-name { font-weight: 600; font-size: 0.875rem; }
+.discuss-comment-date, .discuss-comment-edited, .discuss-comment-dot { font-size: 0.8125rem; color: var(--text-muted); }
+.discuss-comment-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.discuss-collapse-btn { background: none; border: none; padding: 0; cursor: pointer; color: var(--text-muted); }
+.discuss-collapse-btn svg { width: 14px; height: 14px; transition: transform 150ms; }
+.discuss-collapsed > .discuss-comment-content > .discuss-collapse-target,
+.discuss-collapsed + .discuss-children-flat { display: none; }
+.discuss-children-flat { display: contents; }
+.discuss-reply-form { margin-top: 1rem; }
+.discuss-reply-tag svg { width: 12px; height: 12px; }
+.discuss-avatar-initials { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #fff; font-weight: 600; }
+.discuss-avatar-img { position: absolute; inset: 0; opacity: 0; }
+.discuss-avatar-loaded { opacity: 1; }
+.discuss-avatar-c0, .discuss-avatar-c4 { background: #0d4891; }
+.discuss-avatar-c1, .discuss-avatar-c5 { background: #16a34a; }
+.discuss-avatar-c2, .discuss-avatar-c6 { background: #b45309; }
+.discuss-avatar-c3, .discuss-avatar-c7 { background: #6b21a8; }
+
 .discuss-flex { display: flex; }
 .discuss-flex-col { flex-direction: column; }
-.discuss-flex-wrap { flex-wrap: wrap; }
-.discuss-flex-1 { flex: 1 1 0%; }
-.discuss-flex-shrink-0 { flex-shrink: 0; }
-.discuss-items-center { align-items: center; }
 .discuss-justify-end { justify-content: flex-end; }
 .discuss-gap-2 { gap: 0.5rem; }
 .discuss-gap-4 { gap: 1rem; }
 .discuss-gap-6 { gap: 1.5rem; }
-.discuss-text-sm { font-size: 0.875rem; }
-.discuss-text-xs { font-size: 0.75rem; }
-.discuss-text-lg { font-size: 1.125rem; }
-.discuss-font-semibold { font-weight: 600; }
-.discuss-uppercase { text-transform: uppercase; }
-.discuss-tracking-wide { letter-spacing: 0.025em; }
 .discuss-mb-10 { margin-bottom: 2.5rem; }
+
+/* Last, so it wins over the display rules above. */
+.discuss-hidden { display: none; }
 
 /* Dark mode: use whatever selector your site uses,
    or pass darkSelector to new DiscussWidget({...}) to have this injected automatically */

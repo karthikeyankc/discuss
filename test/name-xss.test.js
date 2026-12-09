@@ -21,7 +21,7 @@ test('a visitor display name cannot inject markup into the comment header', asyn
 
     const { DiscussWidget } = await import('../src/client/core.js');
     const widget = new DiscussWidget({
-        container: { innerHTML: '', style: { setProperty() {} } },
+        container: { innerHTML: '', style: { setProperty() {} }, addEventListener() {} },
         serverUrl: 'http://comments.test',
         postUrl: '/post',
     });
@@ -50,7 +50,7 @@ test('a visitor display name cannot inject markup into the comment header', asyn
 test('the widget form escapes the placeholder and honeypot question', async () => {
     const { DiscussWidget } = await import('../src/client/core.js');
     const widget = new DiscussWidget({
-        container: { innerHTML: '', style: { setProperty() {} } },
+        container: { innerHTML: '', style: { setProperty() {} }, addEventListener() {} },
         serverUrl: 'http://comments.test',
         postUrl: '/post',
         placeholder: '"><img src=x onerror=alert(1)>',

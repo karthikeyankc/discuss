@@ -315,6 +315,71 @@ test.describe('loading', () => {
     });
 });
 
+test.describe('styles and events (issue #20)', () => {
+    test('a strict Content Security Policy blocks nothing the widget does, dark mode included', async ({ page }) => {
+        await page.route('**/test/fixtures/base.html', async route => {
+            const response = await route.fetch();
+            route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': "style-src 'self'; script-src 'self' 'unsafe-inline'" } });
+        });
+        await mockApi(page, { comments: [sampleComment({ id: 1, name: 'Ann' }), sampleComment({ id: 2, parent_id: 1, name: 'Bob' })] });
+        await page.goto(BASE);
+        await page.evaluate(() => {
+            window.__violations = [];
+            document.addEventListener('securitypolicyviolation', e => window.__violations.push(`${e.violatedDirective} ${e.sample || e.blockedURI}`));
+            document.documentElement.classList.add('dark');
+        });
+        await initWidget(page, { darkSelector: '.dark' });
+        await page.waitForSelector('#comment-2');
+        await page.getByRole('button', { name: 'Reply' }).first().click();
+        await expect(page.locator('form[data-parent="1"]')).toBeVisible();
+        expect(await page.evaluate(() => window.__violations)).toEqual([]);
+        await expect(page.locator('#discuss-comments .discuss-root')).toHaveCSS('color', 'rgb(248, 250, 252)');
+    });
+
+    test('a reply form is only built when its Reply button is pressed', async ({ page }) => {
+        await mockApi(page, { comments: [sampleComment({ id: 1 }), sampleComment({ id: 2 })] });
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#comment-2');
+        await expect(page.locator('form[data-parent]')).toHaveCount(1);
+        await page.locator('#comment-2').getByRole('button', { name: 'Reply' }).click();
+        await expect(page.locator('form[data-parent="2"]')).toBeVisible();
+        await page.locator('#comment-2').getByRole('button', { name: 'Reply' }).click();
+        await expect(page.locator('form[data-parent="2"]')).toBeHidden();
+    });
+
+    test('a second widget on the same container posts once', async ({ page }) => {
+        let posts = 0;
+        await page.route('**/api/comments*', route => {
+            if (route.request().method() === 'POST') { posts++; return route.fulfill({ status: 201, json: { id: 9 } }); }
+            route.fulfill({ json: [] });
+        });
+        await page.route('**/api/comments/config*', route => route.fulfill({ json: { primary_color: null, honeypot_question: null } }));
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#discuss-comments form');
+        await page.evaluate(() => new window.DiscussWidget({ container: document.getElementById('discuss-comments') }).ready);
+        await page.getByPlaceholder('Name').fill('Tester');
+        await page.getByRole('textbox', { name: /thoughts/i }).fill('Once');
+        await page.getByRole('button', { name: /post/i }).click();
+        // Both listeners would fire on the same click, so a second post would already be sent
+        // by the time the form resets after the first one succeeds.
+        await expect(page.locator('form[data-parent="0"]').getByPlaceholder('Name')).toHaveValue('');
+        expect(posts).toBe(1);
+    });
+
+    test('a collapsed thread hides its replies and turns its chevron', async ({ page }) => {
+        await mockApi(page, { comments: [sampleComment({ id: 1, name: 'Ann' }), sampleComment({ id: 2, parent_id: 1, name: 'Bob', content: '<p>A reply</p>' })] });
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#comment-2');
+        await page.locator('#comment-1 .discuss-collapse-btn').first().click();
+        await expect(page.getByText('A reply')).toBeHidden();
+        await page.locator('#comment-1 .discuss-collapse-btn').first().click();
+        await expect(page.getByText('A reply')).toBeVisible();
+    });
+});
+
 test.describe('plugin stylesheets', () => {
     const STYLES = { href: '/api/plugin-styles/0123456789abcdef.css', prefixes: ['discuss-hl-'] };
 
@@ -327,7 +392,7 @@ test.describe('plugin stylesheets', () => {
         await mockApi(page, { config: { plugin_css: STYLES }, comments });
         await page.goto(BASE);
         await initWidget(page);
-        await page.waitForSelector('#discuss-comments .discuss-font-sans');
+        await page.waitForSelector('#discuss-comments .discuss-root');
         return styleRequests;
     }
 

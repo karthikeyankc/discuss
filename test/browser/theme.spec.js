@@ -295,7 +295,7 @@ test.describe('semantic token hierarchy', () => {
 
     test('commenter name has full primary contrast (--text-primary)', async ({ page }) => {
         const [nameColor, titleColor] = await page.evaluate(() => {
-            const name = document.querySelector('.discuss-comment-content span[style*="color"]');
+            const name = document.querySelector('.discuss-comment-content .discuss-comment-name');
             const title = document.querySelector('#discuss-comments h3');
             return [getComputedStyle(name).color, getComputedStyle(title).color];
         });
@@ -304,7 +304,7 @@ test.describe('semantic token hierarchy', () => {
 
     test('comment body is stepped back from name (--text-secondary vs --text-primary)', async ({ page }) => {
         const [nameColor, bodyColor] = await page.evaluate(() => {
-            const name = document.querySelector('.discuss-comment-content span[style*="color"]');
+            const name = document.querySelector('.discuss-comment-content .discuss-comment-name');
             const body = document.querySelector('.discuss-comment-body');
             return [getComputedStyle(name).color, getComputedStyle(body).color];
         });

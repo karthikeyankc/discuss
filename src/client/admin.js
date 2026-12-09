@@ -10,7 +10,7 @@ export class DiscussAdminWidget extends DiscussWidget {
 
     getAdminBadges(c) {
         return !c.is_approved
-            ? `<span class="discuss-badge discuss-badge-warning" style="margin-left:0.375rem">Pending</span>`
+            ? `<span class="discuss-badge discuss-badge-warning">Pending</span>`
             : '';
     }
 
@@ -131,7 +131,7 @@ export class DiscussAdminWidget extends DiscussWidget {
             if (body) body.innerHTML = rendered;
 
             // Update displayed name
-            const nameEl = document.querySelector(`#comment-${id} span[style*="font-weight:600"]`);
+            const nameEl = document.querySelector(`#comment-${id} .discuss-comment-name`);
             if (nameEl) nameEl.textContent = name;
 
             // Update email tooltip
@@ -139,16 +139,15 @@ export class DiscussAdminWidget extends DiscussWidget {
             if (emailTip) emailTip.textContent = email;
 
             // Update avatar image so Gravatar reloads with the new email hash
-            const avatarImg = document.querySelector(`#comment-${id} .discuss-avatar img`);
+            const avatarImg = document.querySelector(`#comment-${id} .discuss-avatar-img`);
             if (avatarImg && avatar) {
-                avatarImg.style.opacity = '0';
-                avatarImg.style.visibility = 'hidden';
+                avatarImg.classList.remove('discuss-avatar-loaded');
                 avatarImg.src = avatar;
             }
 
             // Update displayed date
             if (dateVal) {
-                const dateEl = document.querySelector(`#comment-${id} span[style*="color:var(--text-muted)"]`);
+                const dateEl = document.querySelector(`#comment-${id} .discuss-comment-date`);
                 if (dateEl) dateEl.textContent = new Date(dateVal).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
             }
 
@@ -178,8 +177,8 @@ export class DiscussAdminWidget extends DiscussWidget {
                     } else {
                         btn.style.color = '#16a34a';
                         btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> <span>Approve</span>`;
-                        const nameSpan = document.querySelector(`#comment-${id} span[style*="font-weight:600"]`);
-                        nameSpan?.insertAdjacentHTML('afterend', `<span class="discuss-badge discuss-badge-warning" style="margin-left:0.375rem">Pending</span>`);
+                        const nameSpan = document.querySelector(`#comment-${id} .discuss-comment-name`);
+                        nameSpan?.insertAdjacentHTML('afterend', `<span class="discuss-badge discuss-badge-warning">Pending</span>`);
                     }
                 }
                 window.app?.refreshPendingBadge();
@@ -203,8 +202,8 @@ export class DiscussAdminWidget extends DiscussWidget {
                     btn.setAttribute('onclick', `window.DiscussWidgetInstance.togglePin(${id}, ${newStatus})`);
                     if (newStatus) {
                         btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/><line x1="2" x2="22" y1="2" y2="22"/></svg> <span>Unpin</span>`;
-                        const nameSpan = document.querySelector(`#comment-${id} span[style*="font-weight:600"]`);
-                        nameSpan?.insertAdjacentHTML('afterend', `<span class="discuss-badge discuss-badge-info" style="margin-left:0.375rem">Pinned</span>`);
+                        const nameSpan = document.querySelector(`#comment-${id} .discuss-comment-name`);
+                        nameSpan?.insertAdjacentHTML('afterend', `<span class="discuss-badge discuss-badge-info">Pinned</span>`);
                     } else {
                         btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg> <span>Pin</span>`;
                         document.querySelector(`#comment-${id} .discuss-badge-info`)?.remove();

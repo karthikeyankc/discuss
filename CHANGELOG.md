@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- **Restyle the widget with plain CSS** (issue #20): the widget's markup has no inline styles left, every rule in `client.css` is scoped with `:where(#discuss-comments)` so it adds no specificity, and none uses `!important` except the reduced-motion rules. A class selector in your own stylesheet, loaded after `client.css`, now wins without `#discuss-comments` or `!important`. The widget looks exactly as before. If your stylesheet targeted the old inline styles, such as `span[style*="font-weight:600"]` for the commenter's name, use the new classes listed under "Widget HTML structure" in the README.
+- **Lighter markup and faster threads**: reply forms are built when Reply is pressed instead of one for every comment, one click and one submit listener handle the whole widget, folding a thread toggles one class, and avatars load lazily. Dark mode is applied with a constructed stylesheet, so it works under a strict Content Security Policy.
+- **A smaller widget**: about 11.6 KB gzipped, down from 12.4. The build drops design-system rules the widget can't use, trims each rule's dead selectors, and prunes unused variables until none are left.
+- **Jumping to the comment a reply answers** is left to the browser, which scrolls to it and highlights it with `:target`.
+
 ## [0.7.1] - 2026-12-09
 
 ### Added

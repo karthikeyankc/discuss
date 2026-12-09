@@ -203,11 +203,9 @@ export class DiscussWidget {
 
     injectDarkStyles() {
         if (!this.darkSelector) return;
-        const id = 'discuss-dark-style';
-        if (document.getElementById(id)) return;
-        const style = document.createElement('style');
-        style.id = id;
-        style.textContent = `${this.darkSelector} #discuss-comments {
+        if (document.discussDark) return;
+        document.discussDark = true;
+        const css = `${this.darkSelector} #discuss-comments {
             color-scheme: dark;
             --text-primary: #f8fafc; --text-secondary: #e2e8f0; --text-tertiary: #cbd5e1; --text-muted: #94a3b8; --text-subtle: #64748b;
             --surface-base: #111827; --surface-inset: #0a1120; --surface-overlay: #1e293b;
@@ -222,7 +220,14 @@ export class DiscussWidget {
         }
         ${this.darkSelector} #discuss-comments .discuss-badge-info { background: #1e3a8a; color: #dbeafe; }
         ${this.darkSelector} #discuss-comments .discuss-badge-success { background: #14532d; color: #dcfce7; }`;
-        document.head.appendChild(style);
+        // A constructed stylesheet works under a strict Content Security Policy, where an injected <style> doesn't.
+        try {
+            const sheet = new CSSStyleSheet();
+            sheet.replaceSync(css);
+            document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        } catch {
+            document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
+        }
     }
 
     ownsContainer() {
@@ -231,7 +236,8 @@ export class DiscussWidget {
 
     async init() {
         this.injectDarkStyles();
-        this.container.innerHTML = '<div style="padding:1rem;color:#64748b;font-family:inherit">Loading comments…</div>';
+        this.bindEvents();
+        this.container.innerHTML = '<div class="discuss-status">Loading comments…</div>';
 
         try {
             // Both requests go out at once instead of one after the other.
@@ -258,7 +264,7 @@ export class DiscussWidget {
             }
         } catch (err) {
             if (!this.ownsContainer()) return;
-            this.container.innerHTML = '<div style="padding:1rem;color:#dc2626;font-family:inherit">Error loading comments.</div>';
+            this.container.innerHTML = '<div class="discuss-status discuss-status-error">Error loading comments.</div>';
             console.error('[Discuss]', err);
         }
     }
@@ -301,113 +307,65 @@ export class DiscussWidget {
         this.notice = null;
 
         this.container.innerHTML = `
-            <div class="discuss-font-sans" style="color:var(--text-primary)">
+            <div class="discuss-root">
                 <div class="discuss-mb-10">
-                    <h3 class="discuss-text-lg discuss-font-semibold" style="margin:0 0 1.25rem;color:var(--text-primary)">${escapeHtml(this.title)}</h3>
+                    <h3 class="discuss-title">${escapeHtml(this.title)}</h3>
                     ${notice}
                     ${this.renderForm(0)}
                 </div>
                 ${roots.length > 0 ? `
                 <div>
-                    <h4 class="discuss-text-sm discuss-font-semibold discuss-uppercase discuss-tracking-wide" style="margin:0 0 1.25rem;color:var(--text-tertiary)">${roots.length} Comment${roots.length !== 1 ? 's' : ''}</h4>
+                    <h4 class="discuss-count">${roots.length} Comment${roots.length !== 1 ? 's' : ''}</h4>
                     <div class="discuss-flex discuss-flex-col discuss-gap-6">
                         ${roots.map(c => this.renderComment(c)).join('')}
                     </div>
                 </div>` : ''}
             </div>
         `;
+    }
 
-        // Bind events
-        this.container.querySelectorAll('form[data-parent]').forEach(form => {
-            form.addEventListener('submit', this.handleSubmit);
+    // One click and one submit listener on the container handle every button
+    // and form, whatever is rendered later. A newer widget on the same container
+    // takes over, so these do nothing once this one doesn't own it.
+    bindEvents() {
+        if (this.bound) return;
+        this.bound = true;
+        this.container.addEventListener('submit', e => {
+            if (this.ownsContainer() && e.target.matches('form[data-parent]')) this.handleSubmit(e);
         });
-
-        this.container.querySelectorAll('.discuss-reply-tag').forEach(tag => {
-            tag.addEventListener('click', e => {
-                e.preventDefault();
-                const href = e.currentTarget.getAttribute('href');
-                const targetId = href.startsWith('#') ? href.substring(1) : href;
-                const targetEl = document.getElementById(targetId);
-                if (targetEl) {
-                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    const originalBg = targetEl.style.backgroundColor;
-                    const isDark = this.darkSelector ? !!document.querySelector(this.darkSelector) : false;
-                    targetEl.style.backgroundColor = isDark ? 'var(--accent-surface)' : 'var(--brand-50)';
-                    targetEl.style.borderRadius = '8px';
-                    setTimeout(() => {
-                        targetEl.style.transition = 'background-color 500ms ease';
-                        targetEl.style.backgroundColor = originalBg;
-                        setTimeout(() => { targetEl.style.transition = ''; targetEl.style.borderRadius = ''; }, 500);
-                    }, 1500);
-                }
-            });
-        });
-
-        this.container.querySelectorAll('.discuss-reply-btn').forEach(btn => {
-            btn.addEventListener('click', e => {
-                const id = e.currentTarget.dataset.id;
+        // Avatars start hidden, and show once they load. One that fails stays hidden behind the initials.
+        this.container.addEventListener('load', e => {
+            if (e.target.matches?.('.discuss-avatar-img')) e.target.classList.add('discuss-avatar-loaded');
+        }, true);
+        this.container.addEventListener('click', e => {
+            const btn = e.target.closest('[data-action]');
+            if (!btn || !this.ownsContainer()) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            if (action === 'reply') {
                 const wrapper = document.getElementById(`discuss-reply-form-${id}`);
-                if (wrapper) wrapper.classList.toggle('discuss-hidden');
-            });
-        });
-
-        const collapseAction = (e) => {
-            const id = e.currentTarget.dataset.id;
-            let isHidden = false;
-            
-            const targetDiv = document.getElementById(`discuss-collapse-target-${id}`);
-            if (targetDiv) {
-                isHidden = targetDiv.classList.toggle('discuss-hidden');
+                if (!wrapper.firstElementChild) wrapper.innerHTML = this.renderForm(id);
+                wrapper.classList.toggle('discuss-hidden');
+            } else if (action === 'collapse') {
+                document.getElementById(`comment-${id}`).classList.toggle('discuss-collapsed');
+            } else if (action === 'edit') {
+                this._startInlineEdit(Number(id));
+            } else if (action === 'share') {
+                this.share(btn, `${location.origin}${location.pathname}#comment-${id}`);
             }
-            
-            const childrenDiv = document.getElementById(`discuss-children-${id}`);
-            if (childrenDiv) {
-                if (!targetDiv) {
-                    isHidden = childrenDiv.classList.toggle('discuss-hidden');
-                } else {
-                    childrenDiv.classList.toggle('discuss-hidden', isHidden);
-                }
+        });
+    }
+
+    async share(btn, url) {
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: document.title, url });
+            } catch (err) {
+                if (err.name !== 'AbortError') await this.copyToClipboard(btn, url);
             }
-            
-            const btn = document.querySelector(`.discuss-collapse-btn[data-id="${id}"]`);
-            if (btn) {
-                const svg = btn.querySelector('svg');
-                if (svg) {
-                    svg.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-                }
-            }
-        };
-
-        this.container.querySelectorAll('.discuss-collapse-btn, .discuss-collapse-line').forEach(el => {
-            el.addEventListener('click', collapseAction);
-        });
-
-        this.container.querySelectorAll('.discuss-edit-btn').forEach(btn => {
-            btn.addEventListener('click', e => {
-                const id = parseInt(e.currentTarget.dataset.id, 10);
-                this._startInlineEdit(id);
-            });
-        });
-
-        this.container.querySelectorAll('.discuss-share-btn').forEach(btn => {
-            btn.addEventListener('click', async e => {
-                const shareBtn = e.currentTarget;
-                const id = shareBtn.dataset.id;
-                const url = `${window.location.origin}${window.location.pathname}#comment-${id}`;
-
-                if (navigator.share) {
-                    try {
-                        await navigator.share({ title: document.title, url });
-                    } catch (err) {
-                        if (err.name === 'AbortError') return;
-                        await this.copyToClipboard(shareBtn, url);
-                    }
-                    return;
-                }
-
-                await this.copyToClipboard(shareBtn, url);
-            });
-        });
+            return;
+        }
+        await this.copyToClipboard(btn, url);
     }
 
     async copyToClipboard(btn, url) {
@@ -425,31 +383,20 @@ export class DiscussWidget {
         }
     }
 
+    // One of eight colours for a commenter's initials, picked from their name.
     getInitialsColor(name) {
-        const colors = [
-            '#0d4891', '#16a34a', '#b45309', '#1e40af', 
-            '#dc2626', '#6b21a8', '#be185d', '#0369a1'
-        ];
         let hash = 0;
         for (let i = 0; i < name.length; i++) {
             hash = name.charCodeAt(i) + ((hash << 5) - hash);
         }
-        return colors[Math.abs(hash) % colors.length];
+        return Math.abs(hash) % 8;
     }
 
     getAvatarHtml(c) {
         const rawName = c.name || '';
         const initials = escapeHtml(rawName ? rawName.charAt(0).toUpperCase() : 'U');
-        const bgColor = this.getInitialsColor(rawName);
-        return `
-            <div style="width:100%;height:100%;background-color:${bgColor};display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.875rem;position:relative;overflow:hidden;border-radius:inherit;">
-                ${initials}
-                ${c.avatar ? `<img src="${escapeHtml(c.avatar)}" alt="${escapeHtml(rawName)}"
-                     onerror="this.style.opacity='0';this.style.visibility='hidden'"
-                     onload="this.style.opacity='1';this.style.visibility='visible'"
-                     style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity 0.2s;" />` : ''}
-            </div>
-        `;
+        return `<div class="discuss-avatar-initials discuss-avatar-c${this.getInitialsColor(rawName)}">${initials}${c.avatar
+            ? `<img class="discuss-avatar-img" src="${escapeHtml(c.avatar)}" alt="${escapeHtml(rawName)}" loading="lazy" decoding="async">` : ''}</div>`;
     }
 
     // Admin Hooks
@@ -460,14 +407,14 @@ export class DiscussWidget {
     // Edit Hooks
     getEditButton(c) {
         if (!this.editTokens.has(c.id)) return '';
-        return `<button class="discuss-action-btn discuss-edit-btn" data-id="${c.id}">${ICONS.edit} <span>Edit</span></button>`;
+        return `<button class="discuss-action-btn discuss-edit-btn" data-action="edit" data-id="${c.id}">${ICONS.edit} <span>Edit</span></button>`;
     }
 
     _startInlineEdit(id) {
         const collapseTarget = document.getElementById(`discuss-collapse-target-${id}`);
         if (!collapseTarget) return;
         const body = collapseTarget.querySelector('.discuss-comment-body');
-        const actionsRow = collapseTarget.querySelector('.discuss-flex.discuss-gap-2');
+        const actionsRow = collapseTarget.querySelector('.discuss-comment-actions');
         if (!body || !actionsRow) return;
 
         const originalHtml = body.innerHTML;
@@ -482,8 +429,7 @@ export class DiscussWidget {
         textarea.value = raw;
 
         const bottom = document.createElement('div');
-        bottom.className = 'discuss-form-bottom';
-        bottom.style.justifyContent = 'flex-end';
+        bottom.className = 'discuss-form-bottom discuss-justify-end';
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'discuss-form-actions discuss-gap-2';
@@ -506,7 +452,7 @@ export class DiscussWidget {
 
         body.innerHTML = '';
         body.appendChild(formDiv);
-        actionsRow.style.display = 'none';
+        actionsRow.classList.add('discuss-hidden');
 
         textarea.focus();
         textarea.setSelectionRange(textarea.value.length, textarea.value.length);
@@ -516,7 +462,7 @@ export class DiscussWidget {
         });
         cancelBtn.addEventListener('click', () => {
             body.innerHTML = originalHtml;
-            actionsRow.style.display = '';
+            actionsRow.classList.remove('discuss-hidden');
         });
     }
 
@@ -556,39 +502,25 @@ export class DiscussWidget {
 
     renderComment(c, depth, replyToName, replyToId) {
         depth = depth || 0;
-        const pinBadge = c.is_pinned ? `<span class="discuss-badge discuss-badge-info" style="margin-left:0.375rem">Pinned</span>` : '';
-        const authorBadge = c.is_author ? `<span class="discuss-badge discuss-badge-success" style="margin-left:0.375rem">Author</span>` : '';
-        const editedBadge = c.edited_at ? `<span style="font-size:0.8125rem;color:var(--text-muted)">(edited)</span>` : '';
+        const pinBadge = c.is_pinned ? `<span class="discuss-badge discuss-badge-info">Pinned</span>` : '';
+        const authorBadge = c.is_author ? `<span class="discuss-badge discuss-badge-success">Author</span>` : '';
+        const editedBadge = c.edited_at ? `<span class="discuss-comment-edited">(edited)</span>` : '';
         const dateStr = new Date(c.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
         const adminBadges = this.getAdminBadges(c);
         const adminTooltip = this.getAdminTooltip(c);
         const adminControls = this.getAdminControls(c);
 
-        const replyTag = replyToName ? `<a href="#comment-${escapeHtml(replyToId)}" class="discuss-reply-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>${escapeHtml(replyToName)}</a>` : '';
+        // The browser jumps to the comment replied to, and :target lights it up.
+        const replyTag = replyToName ? `<a href="#comment-${escapeHtml(replyToId)}" class="discuss-reply-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>${escapeHtml(replyToName)}</a>` : '';
 
-        const chevron = `
-            <button class="discuss-collapse-btn" data-id="${c.id}" aria-label="Collapse" style="background:transparent;border:none;padding:0;cursor:pointer;color:var(--text-muted);display:inline-flex;align-items:center;margin-left:0.25rem;">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 150ms;"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-        `;
+        const chevron = `<button class="discuss-collapse-btn" data-action="collapse" data-id="${c.id}" aria-label="Collapse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>`;
 
         let childrenHtml = '';
         if (c.children.length > 0) {
-            if (depth >= 3) {
-                const flattenedHtml = c.children.map(child => this.renderComment(child, 3, c.name, c.id)).join('');
-                childrenHtml = `
-                    <div id="discuss-children-${c.id}" style="display:contents">
-                        ${flattenedHtml}
-                    </div>
-                `;
-            } else {
-                childrenHtml = `
-                    <div class="discuss-nested discuss-flex discuss-flex-col discuss-gap-4" id="discuss-children-${c.id}">
-                        ${c.children.map(child => this.renderComment(child, depth + 1)).join('')}
-                    </div>
-                `;
-            }
+            childrenHtml = depth >= 3
+                ? `<div class="discuss-children-flat" id="discuss-children-${c.id}">${c.children.map(child => this.renderComment(child, 3, c.name, c.id)).join('')}</div>`
+                : `<div class="discuss-nested discuss-flex discuss-flex-col discuss-gap-4" id="discuss-children-${c.id}">${c.children.map(child => this.renderComment(child, depth + 1)).join('')}</div>`;
         }
 
         let contentHtml = c.content;
@@ -600,44 +532,31 @@ export class DiscussWidget {
             }
         }
 
-        const threadLine = (c.children.length > 0 && depth < 3) ? `
-            <div class="discuss-collapse-line" data-id="${c.id}" aria-label="Collapse thread">
-                <div class="discuss-thread-line"></div>
-            </div>
-        ` : '';
+        const threadLine = (c.children.length > 0 && depth < 3)
+            ? `<div class="discuss-collapse-line" data-action="collapse" data-id="${c.id}" aria-label="Collapse thread"><div class="discuss-thread-line"></div></div>`
+            : '';
 
         const mainHtml = `
             <div class="discuss-flex discuss-comment-row" id="comment-${c.id}">
                 ${threadLine}
-                <span class="discuss-avatar discuss-avatar-md discuss-flex-shrink-0" style="position:relative;z-index:20;overflow:hidden">
-                    ${this.getAvatarHtml(c)}
-                </span>
-                <div class="discuss-comment-content" style="min-width:0">
-                    <div style="display:flex;align-items:center;gap:0.375rem;flex-wrap:wrap;margin-bottom:0.375rem">
-                        <span style="font-weight:600;font-size:0.875rem;color:var(--text-primary)">${escapeHtml(c.name)}</span>
+                <span class="discuss-avatar discuss-avatar-md discuss-comment-avatar">${this.getAvatarHtml(c)}</span>
+                <div class="discuss-comment-content">
+                    <div class="discuss-comment-meta">
+                        <span class="discuss-comment-name">${escapeHtml(c.name)}</span>
                         ${authorBadge}${pinBadge}${editedBadge}${adminBadges}${adminTooltip}
-                        <span style="color:var(--text-subtle);font-size:0.75rem">·</span>
-                        <span style="font-size:0.8125rem;color:var(--text-muted)">${dateStr}</span>
+                        <span class="discuss-comment-dot">·</span>
+                        <span class="discuss-comment-date">${dateStr}</span>
                         ${chevron}
                     </div>
-                    
-                    <div id="discuss-collapse-target-${c.id}">
+                    <div class="discuss-collapse-target" id="discuss-collapse-target-${c.id}">
                         <div class="discuss-comment-body">${contentHtml}</div>
-                        <div class="discuss-flex discuss-gap-2 discuss-items-center" style="flex-wrap:wrap">
-                            <button class="discuss-action-btn discuss-reply-btn" data-id="${c.id}">
-                                ${ICONS.reply} <span>Reply</span>
-                            </button>
-                            <button class="discuss-action-btn discuss-share-btn" data-id="${c.id}">
-                                ${ICONS.share} <span>Share</span>
-                            </button>
+                        <div class="discuss-comment-actions">
+                            <button class="discuss-action-btn discuss-reply-btn" data-action="reply" data-id="${c.id}">${ICONS.reply} <span>Reply</span></button>
+                            <button class="discuss-action-btn discuss-share-btn" data-action="share" data-id="${c.id}">${ICONS.share} <span>Share</span></button>
                             ${this.getEditButton(c)}
                             ${adminControls}
                         </div>
-
-                        <div class="discuss-hidden" id="discuss-reply-form-${c.id}" style="margin-top:1rem">
-                            ${this.renderForm(c.id)}
-                        </div>
-
+                        <div class="discuss-reply-form discuss-hidden" id="discuss-reply-form-${c.id}"></div>
                         ${depth < 3 ? childrenHtml : ''}
                     </div>
                 </div>
@@ -653,7 +572,7 @@ export class DiscussWidget {
             : '';
 
         return `
-            <form data-parent="${parentId}" style="width:100%">
+            <form class="discuss-form" data-parent="${parentId}">
                 <div class="discuss-form-container">
                     <textarea name="content" class="discuss-form-textarea" placeholder="${escapeHtml(this.placeholder)}" required></textarea>
                     
@@ -690,7 +609,7 @@ export class DiscussWidget {
         const btn = form.querySelector('[type="submit"]');
         const label = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<span class="discuss-spinner discuss-spinner-sm" style="margin-right:0.5rem"></span> Posting…';
+        btn.innerHTML = '<span class="discuss-spinner discuss-spinner-sm"></span> Posting…';
 
         const payload = {
             name: form.name.value.trim(),

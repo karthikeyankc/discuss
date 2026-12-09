@@ -1,11 +1,14 @@
 /*
  * widget.css — scoped styles for the Discuss comment widget.
- * All selectors are prefixed with #discuss-comments to avoid leaking into the host page.
+ * Every selector is scoped with :where(#discuss-comments), which keeps the
+ * widget's styles off the rest of the page but adds no specificity. A site
+ * restyles any part with a plain class selector, such as `.discuss-btn { … }`,
+ * loaded after client.css, with no id and no !important (issue #20).
  * This file is appended to the compiled design-system CSS by scripts/build-client-css.cjs.
  */
 
 /* ── Widget base reset ── */
-#discuss-comments {
+:where(#discuss-comments) {
     /* Light unless the site's darkSelector switches it, so plugin CSS can use light-dark(). */
     color-scheme: light;
     text-align: left;
@@ -18,8 +21,8 @@
     --accent-surface: var(--brand-50);
     --focus-ring: var(--brand-700);
 }
-#discuss-comments * { box-sizing: inherit; }
-#discuss-comments button, #discuss-comments input, #discuss-comments textarea, #discuss-comments select {
+:where(#discuss-comments) * { box-sizing: inherit; }
+:where(#discuss-comments) button, :where(#discuss-comments) input, :where(#discuss-comments) textarea, :where(#discuss-comments) select {
     appearance: none;
     -webkit-appearance: none;
     background-image: none;
@@ -27,13 +30,13 @@
     font: inherit;
     margin: 0;
 }
-#discuss-comments button { border: none; padding: 0; background: transparent; cursor: pointer; }
-#discuss-comments input:focus, #discuss-comments textarea:focus, #discuss-comments select:focus,
-#discuss-comments button:focus { outline: none; }
-#discuss-comments input::placeholder, #discuss-comments textarea::placeholder { color: var(--text-subtle); opacity: 1; }
+:where(#discuss-comments) button { border: none; padding: 0; background: transparent; cursor: pointer; }
+:where(#discuss-comments) input:focus, :where(#discuss-comments) textarea:focus, :where(#discuss-comments) select:focus,
+:where(#discuss-comments) button:focus { outline: none; }
+:where(#discuss-comments) input::placeholder, :where(#discuss-comments) textarea::placeholder { color: var(--text-subtle); opacity: 1; }
 
 /* ── Tooltip arrow ── */
-#discuss-comments .em-tip::after {
+:where(#discuss-comments) .em-tip::after {
     content: '';
     position: absolute;
     top: 100%;
@@ -45,30 +48,29 @@
 }
 
 /* ── Badge overrides ── */
-#discuss-comments .discuss-badge-warning { background: #fef3c7; color: #b45309; }
+:where(#discuss-comments) .discuss-badge-warning { background: #fef3c7; color: #b45309; }
 
 /* ── Utility classes (preserved because the Tailwind scanner sees discuss-hidden, not hidden) ── */
-#discuss-comments .discuss-hidden { display: none !important; }
-#discuss-comments .discuss-flex-1 { flex: 1 1 0%; }
-#discuss-comments .discuss-flex-shrink-0 { flex-shrink: 0; }
-#discuss-comments .discuss-items-center { align-items: center; }
-#discuss-comments .discuss-justify-end { justify-content: flex-end; }
-#discuss-comments .discuss-gap-2 { gap: 0.5rem; }
-#discuss-comments .discuss-gap-4 { gap: 1rem; }
-#discuss-comments .discuss-gap-6 { gap: 1.5rem; }
-#discuss-comments .discuss-flex-col { flex-direction: column; }
-#discuss-comments .discuss-flex-wrap { flex-wrap: wrap; }
-#discuss-comments .discuss-font-semibold { font-weight: 600; }
-#discuss-comments .discuss-font-sans { font-family: inherit; }
-#discuss-comments .discuss-text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-#discuss-comments .discuss-text-xs { font-size: 0.75rem; line-height: 1rem; }
-#discuss-comments .discuss-text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-#discuss-comments .discuss-uppercase { text-transform: uppercase; }
-#discuss-comments .discuss-tracking-wide { letter-spacing: 0.025em; }
-#discuss-comments .discuss-mb-10 { margin-bottom: 2.5rem; }
+:where(#discuss-comments) .discuss-flex-1 { flex: 1 1 0%; }
+:where(#discuss-comments) .discuss-flex-shrink-0 { flex-shrink: 0; }
+:where(#discuss-comments) .discuss-items-center { align-items: center; }
+:where(#discuss-comments) .discuss-justify-end { justify-content: flex-end; }
+:where(#discuss-comments) .discuss-gap-2 { gap: 0.5rem; }
+:where(#discuss-comments) .discuss-gap-4 { gap: 1rem; }
+:where(#discuss-comments) .discuss-gap-6 { gap: 1.5rem; }
+:where(#discuss-comments) .discuss-flex-col { flex-direction: column; }
+:where(#discuss-comments) .discuss-flex-wrap { flex-wrap: wrap; }
+:where(#discuss-comments) .discuss-font-semibold { font-weight: 600; }
+:where(#discuss-comments) .discuss-font-sans { font-family: inherit; }
+:where(#discuss-comments) .discuss-text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+:where(#discuss-comments) .discuss-text-xs { font-size: 0.75rem; line-height: 1rem; }
+:where(#discuss-comments) .discuss-text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+:where(#discuss-comments) .discuss-uppercase { text-transform: uppercase; }
+:where(#discuss-comments) .discuss-tracking-wide { letter-spacing: 0.025em; }
+:where(#discuss-comments) .discuss-mb-10 { margin-bottom: 2.5rem; }
 
 /* ── Button base + variants ── */
-#discuss-comments .discuss-btn {
+:where(#discuss-comments) .discuss-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -87,34 +89,34 @@
     text-decoration: none;
     transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
 }
-#discuss-comments .discuss-btn:active:not(:disabled) {
+:where(#discuss-comments) .discuss-btn:active:not(:disabled) {
     transform: scale(0.96);
     transition-duration: 60ms;
 }
-#discuss-comments .discuss-btn:focus-visible {
+:where(#discuss-comments) .discuss-btn:focus-visible {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
     outline: none;
 }
-#discuss-comments .discuss-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-#discuss-comments .discuss-btn svg { width: 1em; height: 1em; flex-shrink: 0; }
+:where(#discuss-comments) .discuss-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+:where(#discuss-comments) .discuss-btn svg { width: 1em; height: 1em; flex-shrink: 0; }
 
-#discuss-comments .discuss-btn-primary {
+:where(#discuss-comments) .discuss-btn-primary {
     background-color: var(--brand-600);
     color: var(--on-primary);
     border-color: var(--brand-600);
 }
-#discuss-comments .discuss-btn-primary:hover { background-color: var(--brand-700); border-color: var(--brand-700); }
-#discuss-comments .discuss-btn-primary:active:not(:disabled) { background-color: var(--brand-800); border-color: var(--brand-800); }
+:where(#discuss-comments) .discuss-btn-primary:hover { background-color: var(--brand-700); border-color: var(--brand-700); }
+:where(#discuss-comments) .discuss-btn-primary:active:not(:disabled) { background-color: var(--brand-800); border-color: var(--brand-800); }
 
-#discuss-comments .discuss-btn-secondary {
+:where(#discuss-comments) .discuss-btn-secondary {
     background-color: var(--surface-base);
     color: var(--text-secondary);
     border-color: var(--border-button);
 }
-#discuss-comments .discuss-btn-secondary:hover { background-color: var(--surface-overlay); }
+:where(#discuss-comments) .discuss-btn-secondary:hover { background-color: var(--surface-overlay); }
 
 /* ── Responsive avatar & thread spacing ── */
-#discuss-comments .discuss-comment-row {
+:where(#discuss-comments) .discuss-comment-row {
     --avatar-size: 2rem;
     --avatar-gap: 0.75rem;
     gap: var(--avatar-gap);
@@ -122,19 +124,19 @@
     transition: box-shadow 300ms ease;
 }
 @media (min-width: 640px) {
-    #discuss-comments .discuss-comment-row {
+    :where(#discuss-comments) .discuss-comment-row {
         --avatar-size: 2.5rem;
         --avatar-gap: 1rem;
     }
 }
 
-#discuss-comments .discuss-avatar {
+:where(#discuss-comments) .discuss-avatar {
     flex-shrink: 0;
     min-width: var(--avatar-size);
     width: var(--avatar-size);
     height: var(--avatar-size);
 }
-#discuss-comments .discuss-avatar img {
+:where(#discuss-comments) .discuss-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -142,13 +144,13 @@
 }
 
 /* min-width:0 is required for text-overflow to work in flex children */
-#discuss-comments .discuss-comment-content {
+:where(#discuss-comments) .discuss-comment-content {
     min-width: 0;
     flex: 1;
 }
 
 /* ── Comment body prose ── */
-#discuss-comments .discuss-comment-body {
+:where(#discuss-comments) .discuss-comment-body {
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--text-secondary);
@@ -156,16 +158,16 @@
     word-break: break-word;
     overflow-wrap: break-word;
 }
-#discuss-comments .discuss-comment-body p { margin: 0 0 0.5em; }
-#discuss-comments .discuss-comment-body p:last-child { margin-bottom: 0; }
-#discuss-comments .discuss-comment-body blockquote {
+:where(#discuss-comments) .discuss-comment-body p { margin: 0 0 0.5em; }
+:where(#discuss-comments) .discuss-comment-body p:last-child { margin-bottom: 0; }
+:where(#discuss-comments) .discuss-comment-body blockquote {
     border-left: 3px solid var(--border-subtle);
     padding-left: 1rem;
     margin: 0.5rem 0;
     color: var(--text-muted);
     font-style: italic;
 }
-#discuss-comments .discuss-comment-body kbd {
+:where(#discuss-comments) .discuss-comment-body kbd {
     display: inline-block;
     padding: 0.15em 0.5em 0.2em;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -180,17 +182,17 @@
     white-space: nowrap;
     vertical-align: baseline;
 }
-#discuss-comments .discuss-comment-body mark {
+:where(#discuss-comments) .discuss-comment-body mark {
     background: #fef9c3;
     color: #713f12;
     padding: 0.1em 0.2em;
     border-radius: 3px;
 }
-#discuss-comments .discuss-comment-body abbr[title] {
+:where(#discuss-comments) .discuss-comment-body abbr[title] {
     text-decoration: underline dotted;
     cursor: help;
 }
-#discuss-comments .discuss-comment-body code {
+:where(#discuss-comments) .discuss-comment-body code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.875em;
     padding: 0.15em 0.4em;
@@ -198,7 +200,7 @@
     color: var(--text-secondary);
     border-radius: 4px;
 }
-#discuss-comments .discuss-comment-body pre {
+:where(#discuss-comments) .discuss-comment-body pre {
     margin: 0.875em 0;
     padding: 1rem 1.25rem;
     background: var(--text-primary);
@@ -209,37 +211,37 @@
     font-size: 0.875rem;
     line-height: 1.6;
 }
-#discuss-comments .discuss-comment-body pre code {
+:where(#discuss-comments) .discuss-comment-body pre code {
     background: transparent;
     color: inherit;
     padding: 0;
     font-size: inherit;
     border-radius: 0;
 }
-#discuss-comments .discuss-comment-body ul,
-#discuss-comments .discuss-comment-body ol {
+:where(#discuss-comments) .discuss-comment-body ul,
+:where(#discuss-comments) .discuss-comment-body ol {
     margin: 0.625em 0 0.75em;
     padding-left: 1.5rem;
 }
-#discuss-comments .discuss-comment-body ul { list-style-type: disc; }
-#discuss-comments .discuss-comment-body ol { list-style-type: decimal; }
-#discuss-comments .discuss-comment-body li { margin: 0.3em 0; }
-#discuss-comments .discuss-comment-body del { color: var(--text-muted); text-decoration: line-through; }
-#discuss-comments .discuss-comment-body ins {
+:where(#discuss-comments) .discuss-comment-body ul { list-style-type: disc; }
+:where(#discuss-comments) .discuss-comment-body ol { list-style-type: decimal; }
+:where(#discuss-comments) .discuss-comment-body li { margin: 0.3em 0; }
+:where(#discuss-comments) .discuss-comment-body del { color: var(--text-muted); text-decoration: line-through; }
+:where(#discuss-comments) .discuss-comment-body ins {
     text-decoration: none;
     background: #dcfce7;
     color: #15803d;
     padding: 0.1em 0.2em;
     border-radius: 3px;
 }
-#discuss-comments .discuss-comment-body cite { font-style: italic; color: var(--text-tertiary); }
-#discuss-comments .discuss-comment-body sup,
-#discuss-comments .discuss-comment-body sub { font-size: 0.75em; line-height: 0; position: relative; vertical-align: baseline; }
-#discuss-comments .discuss-comment-body sup { top: -0.5em; }
-#discuss-comments .discuss-comment-body sub { bottom: -0.25em; }
+:where(#discuss-comments) .discuss-comment-body cite { font-style: italic; color: var(--text-tertiary); }
+:where(#discuss-comments) .discuss-comment-body sup,
+:where(#discuss-comments) .discuss-comment-body sub { font-size: 0.75em; line-height: 0; position: relative; vertical-align: baseline; }
+:where(#discuss-comments) .discuss-comment-body sup { top: -0.5em; }
+:where(#discuss-comments) .discuss-comment-body sub { bottom: -0.25em; }
 
 /* ── Badge ── */
-#discuss-comments .discuss-badge {
+:where(#discuss-comments) .discuss-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -249,11 +251,11 @@
     font-weight: 500;
     border-radius: var(--radius-sm);
 }
-#discuss-comments .discuss-badge-info    { background: #dbeafe; color: #1e40af; }
-#discuss-comments .discuss-badge-success { background: #dcfce7; color: #15803d; }
+:where(#discuss-comments) .discuss-badge-info    { background: #dbeafe; color: #1e40af; }
+:where(#discuss-comments) .discuss-badge-success { background: #dcfce7; color: #15803d; }
 
 /* ── Reply tag ── */
-#discuss-comments .discuss-reply-tag {
+:where(#discuss-comments) .discuss-reply-tag {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -264,32 +266,34 @@
     background-color: var(--accent-surface);
     color: var(--accent-fg);
     margin-right: 0.375rem;
-    text-decoration: none !important;
+    text-decoration: none;
     transition: background-color 150ms, opacity 150ms;
     vertical-align: baseline;
 }
-#discuss-comments .discuss-reply-tag:hover {
+:where(#discuss-comments) .discuss-reply-tag:hover {
     background-color: color-mix(in srgb, var(--accent-surface) 90%, var(--accent-fg));
-    text-decoration: none !important;
 }
-#discuss-comments .discuss-reply-tag:focus-visible {
+/* The reply tag is a link inside the comment body, so it has to outrank the body's link styles. */
+:where(#discuss-comments) .discuss-comment-body .discuss-reply-tag,
+:where(#discuss-comments) .discuss-comment-body .discuss-reply-tag:hover { text-decoration: none; }
+:where(#discuss-comments) .discuss-reply-tag:focus-visible {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
     outline: none;
 }
 
 /* ── New comment form ── */
-#discuss-comments .discuss-form-container {
+:where(#discuss-comments) .discuss-form-container {
     border: 1px solid var(--border-control);
     border-radius: var(--radius-md);
     background-color: var(--surface-base);
     overflow: hidden;
     transition: border-color 150ms, box-shadow 150ms;
 }
-#discuss-comments .discuss-form-container:focus-within {
+:where(#discuss-comments) .discuss-form-container:focus-within {
     border-color: var(--focus-ring);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
 }
-#discuss-comments .discuss-form-textarea {
+:where(#discuss-comments) .discuss-form-textarea {
     display: block;
     width: 100%;
     border: none;
@@ -303,8 +307,8 @@
     outline: none;
     box-shadow: none;
 }
-#discuss-comments .discuss-form-textarea::placeholder { color: var(--text-subtle); }
-#discuss-comments .discuss-form-bottom {
+:where(#discuss-comments) .discuss-form-textarea::placeholder { color: var(--text-subtle); }
+:where(#discuss-comments) .discuss-form-bottom {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -312,45 +316,45 @@
     background-color: var(--surface-inset);
     border-top: 1px solid var(--border-subtle);
 }
-#discuss-comments .discuss-form-inputs {
+:where(#discuss-comments) .discuss-form-inputs {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     width: 100%;
 }
-#discuss-comments .discuss-form-actions {
+:where(#discuss-comments) .discuss-form-actions {
     display: flex;
     width: 100%;
 }
-#discuss-comments .discuss-form-actions .discuss-btn {
+:where(#discuss-comments) .discuss-form-actions .discuss-btn {
     width: 100%;
     justify-content: center;
 }
 @media (min-width: 640px) {
-    #discuss-comments .discuss-form-bottom {
+    :where(#discuss-comments) .discuss-form-bottom {
         flex-direction: row;
         align-items: center;
     }
-    #discuss-comments .discuss-form-inputs {
+    :where(#discuss-comments) .discuss-form-inputs {
         flex-direction: row;
         flex: 1;
     }
-    #discuss-comments .discuss-form-actions {
+    :where(#discuss-comments) .discuss-form-actions {
         width: auto;
         margin-left: auto;
     }
-    #discuss-comments .discuss-form-actions .discuss-btn {
+    :where(#discuss-comments) .discuss-form-actions .discuss-btn {
         width: auto;
     }
 }
-#discuss-comments .discuss-form-input-wrapper {
+:where(#discuss-comments) .discuss-form-input-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     flex: 1;
     min-width: 120px;
 }
-#discuss-comments .discuss-form-input-wrapper svg {
+:where(#discuss-comments) .discuss-form-input-wrapper svg {
     position: absolute;
     left: 0.75rem;
     width: 1rem;
@@ -358,10 +362,10 @@
     color: var(--text-muted);
     pointer-events: none;
 }
-#discuss-comments .discuss-input-no-icon .discuss-form-input {
+:where(#discuss-comments) .discuss-input-no-icon .discuss-form-input {
     padding-left: 0.75rem;
 }
-#discuss-comments .discuss-form-input {
+:where(#discuss-comments) .discuss-form-input {
     width: 100%;
     height: 2.75rem;
     border: 1px solid var(--border-control);
@@ -374,20 +378,20 @@
     outline: none;
     transition: border-color 120ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 120ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-#discuss-comments .discuss-form-input:focus {
+:where(#discuss-comments) .discuss-form-input:focus {
     border-color: var(--focus-ring);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
     outline: none;
 }
-#discuss-comments .discuss-form-input::placeholder { color: var(--text-subtle); }
+:where(#discuss-comments) .discuss-form-input::placeholder { color: var(--text-subtle); }
 
 /* ── Nested comment indent ── */
-#discuss-comments .discuss-nested {
+:where(#discuss-comments) .discuss-nested {
     margin-top: 1rem;
 }
 
 /* ── Thread collapse line (clickable) ── */
-#discuss-comments .discuss-collapse-line {
+:where(#discuss-comments) .discuss-collapse-line {
     position: absolute;
     top: calc(var(--avatar-size) + 0.25rem);
     bottom: 0.5rem;
@@ -399,10 +403,10 @@
     justify-content: center;
     z-index: 10;
 }
-#discuss-comments .discuss-collapse-line:hover .discuss-thread-line {
+:where(#discuss-comments) .discuss-collapse-line:hover .discuss-thread-line {
     background-color: var(--brand-400);
 }
-#discuss-comments .discuss-thread-line {
+:where(#discuss-comments) .discuss-thread-line {
     width: 2px;
     height: 100%;
     background-color: var(--border-subtle);
@@ -410,7 +414,7 @@
 }
 
 /* ── Action buttons (Reply / Share) ── */
-#discuss-comments .discuss-action-btn {
+:where(#discuss-comments) .discuss-action-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -428,32 +432,32 @@
     text-decoration: none;
     outline: none;
 }
-#discuss-comments .discuss-action-btn:hover {
+:where(#discuss-comments) .discuss-action-btn:hover {
     background-color: var(--surface-overlay);
     color: var(--text-primary);
     border-color: var(--border-control);
 }
-#discuss-comments .discuss-action-btn:focus-visible {
+:where(#discuss-comments) .discuss-action-btn:focus-visible {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
 }
-#discuss-comments .discuss-action-btn svg {
+:where(#discuss-comments) .discuss-action-btn svg {
     width: 13px;
     height: 13px;
     flex-shrink: 0;
 }
 
 /* ── Comment row target highlight ── */
-#discuss-comments .discuss-comment-row:target {
+:where(#discuss-comments) .discuss-comment-row:target {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 25%, transparent);
     border-radius: var(--radius-md);
     transition: box-shadow 300ms ease;
 }
 
 /* The Post button matches the height of the name and email fields beside it. */
-#discuss-comments .discuss-form-actions .discuss-btn { height: 2.75rem; }
+:where(#discuss-comments) .discuss-form-actions .discuss-btn { height: 2.75rem; }
 
 /* ── Notice shown after posting, such as a comment held for review ── */
-#discuss-comments .discuss-notice {
+:where(#discuss-comments) .discuss-notice {
     margin: 0 0 1rem;
     padding: 0.75rem 1rem;
     border-radius: var(--radius-md);
@@ -463,4 +467,46 @@
 }
 
 /* A comment opened from a shared link clears a site's sticky header. Set --discuss-scroll-offset to its height. */
-#discuss-comments .discuss-comment-row { scroll-margin-top: var(--discuss-scroll-offset, 1rem); }
+:where(#discuss-comments) .discuss-comment-row { scroll-margin-top: var(--discuss-scroll-offset, 1rem); }
+
+/* ── Markup that used to carry inline styles (issue #20) ── */
+:where(#discuss-comments) .discuss-status { padding: 1rem; color: #64748b; font-family: inherit; }
+:where(#discuss-comments) .discuss-status-error { color: #dc2626; }
+:where(#discuss-comments) .discuss-root { font-family: inherit; color: var(--text-primary); }
+:where(#discuss-comments) .discuss-title { margin: 0 0 1.25rem; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: var(--text-primary); }
+:where(#discuss-comments) .discuss-count { margin: 0 0 1.25rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; color: var(--text-tertiary); }
+:where(#discuss-comments) .discuss-form { width: 100%; }
+:where(#discuss-comments) .discuss-btn .discuss-spinner { margin-right: 0.5rem; }
+:where(#discuss-comments) .discuss-comment-avatar { position: relative; z-index: 20; overflow: hidden; }
+:where(#discuss-comments) .discuss-comment-meta { display: flex; align-items: center; gap: 0.375rem; flex-wrap: wrap; margin-bottom: 0.375rem; }
+:where(#discuss-comments) .discuss-comment-meta .discuss-badge { margin-left: 0.375rem; }
+:where(#discuss-comments) .discuss-comment-name { font-weight: 600; font-size: 0.875rem; color: var(--text-primary); }
+:where(#discuss-comments) .discuss-comment-dot { color: var(--text-subtle); font-size: 0.75rem; }
+:where(#discuss-comments) .discuss-comment-date, :where(#discuss-comments) .discuss-comment-edited { font-size: 0.8125rem; color: var(--text-muted); }
+:where(#discuss-comments) .discuss-comment-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+:where(#discuss-comments) .discuss-reply-form { margin-top: 1rem; }
+:where(#discuss-comments) .discuss-reply-tag svg { width: 12px; height: 12px; }
+:where(#discuss-comments) .discuss-children-flat { display: contents; }
+
+/* Collapsing a thread is one class on its row. */
+:where(#discuss-comments) .discuss-collapse-btn { background: transparent; border: none; padding: 0; cursor: pointer; color: var(--text-muted); display: inline-flex; align-items: center; margin-left: 0.25rem; }
+:where(#discuss-comments) .discuss-collapse-btn svg { width: 14px; height: 14px; transition: transform 150ms; }
+:where(#discuss-comments) .discuss-collapsed > .discuss-comment-content > .discuss-comment-meta .discuss-collapse-btn svg { transform: rotate(-90deg); }
+:where(#discuss-comments) .discuss-collapsed > .discuss-comment-content > .discuss-collapse-target,
+:where(#discuss-comments) .discuss-collapsed + .discuss-children-flat { display: none; }
+
+/* Initials sit behind the avatar, which fades in once it has loaded and stays hidden if it fails. */
+:where(#discuss-comments) .discuss-avatar-initials, .discuss-avatar-initials { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 0.875rem; position: relative; overflow: hidden; border-radius: inherit; }
+:where(#discuss-comments) .discuss-avatar-img, .discuss-avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; visibility: hidden; transition: opacity 0.2s; }
+:where(#discuss-comments) .discuss-avatar-loaded, .discuss-avatar-loaded { opacity: 1; visibility: visible; }
+.discuss-avatar-c0 { background-color: #0d4891; }
+.discuss-avatar-c1 { background-color: #16a34a; }
+.discuss-avatar-c2 { background-color: #b45309; }
+.discuss-avatar-c3 { background-color: #1e40af; }
+.discuss-avatar-c4 { background-color: #dc2626; }
+.discuss-avatar-c5 { background-color: #6b21a8; }
+.discuss-avatar-c6 { background-color: #be185d; }
+.discuss-avatar-c7 { background-color: #0369a1; }
+
+/* Last, so it wins over any rule above that sets display on the same element. */
+:where(#discuss-comments) .discuss-hidden { display: none; }
