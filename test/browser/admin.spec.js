@@ -800,3 +800,27 @@ test.describe('dashboard safety', () => {
         await expect(tabs).not.toHaveClass(/fade-end/);
     });
 });
+
+test.describe('embed snippet', () => {
+    test('the snippet loads the widget without blocking the page, and needs no options', async ({ page }) => {
+        await gotoSettings(page);
+        await page.evaluate(() => app.switchSettingsTab('embed'));
+        const snippet = page.locator('#settings-embed-snippet');
+        await expect(snippet).toContainText('<script async src=');
+        await expect(snippet).not.toContainText('new DiscussWidget');
+    });
+});
+
+test.describe('notification settings', () => {
+    test('the From address loads and saves', async ({ page }) => {
+        let patchBody = null;
+        await gotoSettings(page, { domain: { ...DOMAIN, smtp_from_address: 'comments@example.com' }, onPatch: body => { patchBody = body; } });
+        await page.evaluate(() => app.switchSettingsTab('notifications'));
+        const field = page.getByLabel(/From address/);
+        await expect(field).toHaveValue('comments@example.com');
+        await field.fill('hello@example.com');
+        await page.click('#settings-form [type="submit"]');
+        await expect(page.locator('.toast')).toBeVisible();
+        expect(patchBody?.smtp_from_address).toBe('hello@example.com');
+    });
+});

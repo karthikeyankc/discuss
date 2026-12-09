@@ -23,6 +23,7 @@ import commentsRoutes from './routes/api/comments.js';
 import adminRoutes from './routes/api/admin.js';
 import pluginAssetsRoutes from './routes/api/plugin-assets.js';
 import { serveWidgetAssets } from './middleware/widget-assets.js';
+import { compressJson } from './middleware/compress-json.js';
 import { loadPlugins } from './lib/plugins/registry.js';
 import { createPluginHost, setPluginHost } from './lib/plugins/host.js';
 import { resumeRerenders } from './lib/plugins/rerender.js';
@@ -62,6 +63,7 @@ app.use((req, res, next) => {
 // Parsers
 app.use(express.json());
 app.use(cookieParser());
+app.use('/api', compressJson());
 
 // Registered sites may call the public comments API from their own pages. The
 // dashboard API gets no CORS headers, so only the dashboard can use it.
@@ -72,8 +74,12 @@ app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api/')) {
         // Apply cache control mostly for public reads and static files
         res.setHeader('Cache-Control', 'public, max-age=60');
-    } else if (req.method === 'GET' && req.path.startsWith('/api/')) {
-        // Prevent caching for API routes to ensure fresh comments
+    } else if (req.method === 'GET' && req.path.startsWith('/api/comments')) {
+        // A reader's browser checks for new comments on every load, and gets a
+        // 304 with no body when nothing changed. Nothing shared caches it.
+        res.setHeader('Cache-Control', 'private, no-cache');
+    } else if (req.method === 'GET' && req.path.startsWith('/api/') && !req.path.startsWith('/api/plugin-')) {
+        // The dashboard's data is never cached. Plugin files set their own long cache.
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
         res.setHeader('Pragma', 'no-cache');
         res.setHeader('Expires', '0');

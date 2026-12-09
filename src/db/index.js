@@ -49,6 +49,7 @@ try { db.exec('ALTER TABLE domains ADD COLUMN hold_for_review INTEGER DEFAULT 0'
 try { db.exec('ALTER TABLE admins ADD COLUMN token_version INTEGER DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE domains ADD COLUMN notify_commenters INTEGER DEFAULT 1'); } catch {}
 try { db.exec('ALTER TABLE domains ADD COLUMN smtp_allow_insecure INTEGER DEFAULT 0'); } catch {}
+try { db.exec('ALTER TABLE domains ADD COLUMN smtp_from_address TEXT'); } catch {}
 // An imported comment is stored once per site, however many times its export is imported.
 try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_comments_import_ref ON comments (domain_id, import_ref) WHERE import_ref IS NOT NULL'); } catch {}
 // Backfill: existing rows get content (rendered HTML) as their raw value — not ideal
@@ -59,6 +60,8 @@ try { db.exec("UPDATE comments SET content_raw = content WHERE content_raw IS NU
 // The home page keeps "/" as its key, since an empty key can't be read back.
 try { db.exec("UPDATE comments SET post_url = CASE WHEN RTRIM(post_url, '/') = '' THEN '/' ELSE RTRIM(post_url, '/') END WHERE post_url LIKE '%/' AND post_url != '/'"); } catch {}
 try { db.exec("UPDATE comments SET post_url = '/' WHERE post_url = ''"); } catch {}
+// Browsers send hostnames in lowercase, so a domain saved as "Example.com" never matched.
+try { db.exec("UPDATE domains SET domain = lower(domain) WHERE domain != lower(domain) AND lower(domain) NOT IN (SELECT domain FROM domains)"); } catch {}
 
 // Backfill comments that were written before domain_id was wired up (domain_id = 0).
 // Assigns them to the first domain in the database so they show up in the admin.

@@ -461,3 +461,6 @@
     color: var(--accent-fg);
     font-size: 0.875rem;
 }
+
+/* A comment opened from a shared link clears a site's sticky header. Set --discuss-scroll-offset to its height. */
+#discuss-comments .discuss-comment-row { scroll-margin-top: var(--discuss-scroll-offset, 1rem); }

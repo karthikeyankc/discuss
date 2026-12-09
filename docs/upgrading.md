@@ -1,5 +1,16 @@
 # Upgrading
 
+## Upgrading to v0.7.1
+
+- **Resend and Postmark.** Fill in the new From address under Notifications with an address on your verified domain. Until you do, Discuss sends nothing through them, since their usernames aren't email addresses. Before this release, that mail failed anyway.
+- **The embed snippet.** Take the new snippet from the Embed tab, or add `async` to your `<script>` tag, so the widget never holds up your page. Leave `async` off if your page calls `new DiscussWidget` straight after the script.
+- **Plugins of your own** must now name their licence in the manifest (`"license": "AGPL-3.0-only"` or `"MIT"`), or Discuss won't load them.
+- **Domains** typed with capitals are lowercased on the first start, so the widget matches them.
+
+The first start adds one column. No manual database changes are needed.
+
+---
+
 ## Upgrading to v0.7.0
 
 This release adds plugins, with Akismet as the first, and closes several ways a stranger could misuse a Discuss server. Most of it needs nothing from you, but check these.

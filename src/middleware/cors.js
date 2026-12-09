@@ -3,6 +3,8 @@ import defaultDb from '../db/index.js';
 export function buildCorsMiddleware(db) {
     return function dynamicCors(req, res, next) {
         const origin = req.headers.origin;
+        // The answer depends on the origin, so caches must keep one copy per origin.
+        res.vary('Origin');
 
         if (!origin) {
             return next();
@@ -36,6 +38,8 @@ export function buildCorsMiddleware(db) {
         res.header('Access-Control-Allow-Credentials', 'true');
 
         if (req.method === 'OPTIONS') {
+            // Browsers can reuse this answer for two hours instead of asking before every post.
+            res.header('Access-Control-Max-Age', '7200');
             return res.sendStatus(200);
         }
 

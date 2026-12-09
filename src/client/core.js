@@ -234,7 +234,8 @@ export class DiscussWidget {
         this.container.innerHTML = '<div style="padding:1rem;color:#64748b;font-family:inherit">Loading comments…</div>';
 
         try {
-            const configRes = await fetch(this.configUrl);
+            // Both requests go out at once instead of one after the other.
+            const [configRes, commentsRes] = await Promise.all([fetch(this.configUrl), fetch(this.fetchUrl)]);
             if (!this.ownsContainer()) return;
             if (configRes.ok) {
                 this.config = await configRes.json();
@@ -242,7 +243,6 @@ export class DiscussWidget {
                 if (this.config.primary_color && !this.primaryColor) this.applyTheme(this.config.primary_color);
             }
 
-            const commentsRes = await fetch(this.fetchUrl);
             if (!commentsRes.ok) throw new Error('Failed to load comments');
             const comments = await commentsRes.json();
             if (!this.ownsContainer()) return;
@@ -250,6 +250,12 @@ export class DiscussWidget {
             if (!this.ownsContainer()) return;
 
             this.render(comments);
+            // A shared link to a comment points at an element that didn't exist
+            // when the page loaded, so jump to it now that it does.
+            if (!this.jumped && /^#comment-\d+$/.test(location.hash)) {
+                this.jumped = true;
+                location.replace(location.hash);
+            }
         } catch (err) {
             if (!this.ownsContainer()) return;
             this.container.innerHTML = '<div style="padding:1rem;color:#dc2626;font-family:inherit">Error loading comments.</div>';
@@ -643,7 +649,7 @@ export class DiscussWidget {
 
     renderForm(parentId) {
         const hpInput = this.config.honeypot_question
-            ? `<input type="text" name="honeypot_answer_given" placeholder="${escapeHtml(this.config.honeypot_question)}" style="display:none" tabindex="-1" autocomplete="off">`
+            ? `<input type="text" name="honeypot_answer_given" placeholder="${escapeHtml(this.config.honeypot_question)}" class="discuss-hidden" hidden tabindex="-1" autocomplete="off">`
             : '';
 
         return `
@@ -651,7 +657,7 @@ export class DiscussWidget {
                 <div class="discuss-form-container">
                     <textarea name="content" class="discuss-form-textarea" placeholder="${escapeHtml(this.placeholder)}" required></textarea>
                     
-                    <input type="text" name="honeypot_field" style="display:none" tabindex="-1" autocomplete="off">
+                    <input type="text" name="honeypot_field" class="discuss-hidden" hidden tabindex="-1" autocomplete="off">
                     ${hpInput}
                     
                     <div class="discuss-form-bottom">

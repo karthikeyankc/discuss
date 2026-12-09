@@ -3,8 +3,8 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 12 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-324%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-124%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/unit_tests-331%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-129%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -56,7 +56,7 @@
 
 | Feature | Description |
 |---|---|
-| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 7.0 KB gzip and `client.css` is 5.3 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
+| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 7.1 KB gzip and `client.css` is 5.4 KB gzip, about 12 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -78,9 +78,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 22.22 KB | 7.00 KB |
-| `client.css` | 26.70 KB | 5.33 KB |
-| **Total** | **48.92 KB** | **12.33 KB** |
+| `client.js` | 22.35 KB | 7.06 KB |
+| `client.css` | 26.79 KB | 5.35 KB |
+| **Total** | **49.14 KB** | **12.41 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -118,10 +118,10 @@ Go to **Admin > Domains > Settings > Embed** and copy the snippet for your domai
 ```html
 <link rel="stylesheet" href="https://discuss.example.com/client.css">
 <div id="discuss-comments"></div>
-<script src="https://discuss.example.com/client.js"></script>
+<script async src="https://discuss.example.com/client.js"></script>
 ```
 
-The script figures out the server URL from its own `src`, then pulls the domain's colour and settings automatically. Every page gets its own comment thread based on `window.location.pathname` with nothing else to configure.
+`async` lets the page carry on loading while the script downloads, so a slow Discuss server never holds up your page. The script figures out the server URL from its own `src`, then pulls the domain's colour and settings automatically. Every page gets its own comment thread based on `window.location.pathname` with nothing else to configure.
 
 ### Unstyled embed
 
@@ -129,7 +129,7 @@ If you want full control over the look, skip the `<link>` tag entirely:
 
 ```html
 <div id="discuss-comments"></div>
-<script src="https://discuss.example.com/client.js"></script>
+<script async src="https://discuss.example.com/client.js"></script>
 ```
 
 The widget loads with no styles at all. Every element has a named class, so you have full control. See [Customisation](#customisation) for the list of CSS custom properties and an example stylesheet.
@@ -150,7 +150,7 @@ Pick a value that will never change: a post ID, a UUID, or a slug you're permane
 
 ### Programmatic options
 
-The snippet from your admin dashboard handles everything automatically for most sites. Use `new DiscussWidget({...})` when you need to override the thread key, the brand colour, or the form's appearance:
+The snippet from your admin dashboard handles everything automatically for most sites. Use `new DiscussWidget({...})` when you need to override the thread key, the brand colour, or the form's appearance. Leave `async` off the script tag here, since the code after it needs the script to have run:
 
 ```html
 <link rel="stylesheet" href="https://discuss.example.com/client.css">
@@ -748,6 +748,7 @@ Gmail requires an **App Password**. Your regular Google account password won't w
 | SSL/TLS | On |
 | Username | `resend` |
 | Password | your API key |
+| From address | an address on your verified domain, such as `comments@example.com` |
 
 ### Postmark setup
 
@@ -761,6 +762,7 @@ Gmail requires an **App Password**. Your regular Google account password won't w
 | SSL/TLS | Off |
 | Username | your server API token |
 | Password | your server API token |
+| From address | an address on a sender signature or domain you verified in Postmark |
 
 Use **Send test email** in the Notifications tab to verify your settings. The **Preview** links show you how each template looks before a real comment triggers it.
 
@@ -828,6 +830,11 @@ This config proxies requests from your public domain to the Node server on port 
 server {
     listen 443 ssl;
     server_name discuss.example.com;
+
+    # Discuss compresses the widget and its own JSON. This covers the dashboard's
+    # scripts and styles, which make its first load about four times smaller.
+    gzip on;
+    gzip_types text/css application/javascript;
 
     # Room for a Disqus or WordPress export in the dashboard's Import tab.
     location ~ ^/api/admin/domains/\d+/import$ {
@@ -929,6 +936,14 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.7.1
+
+**New:** plugins can ship a stylesheet and fonts, the embed loads without holding up your page, and thread responses are compressed and revalidated instead of downloaded again.
+
+**Fix:** notifications through Resend and Postmark. Fill in the new **From address** under Notifications. Shared comment links now scroll to the comment, and domains are saved as bare lowercase hostnames.
+
+**Optional:** take the new snippet from the Embed tab, or add `async` to your `<script>` tag, unless your page calls `new DiscussWidget` straight after it.
 
 ### v0.7.0
 

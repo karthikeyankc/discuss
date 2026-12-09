@@ -150,8 +150,32 @@ test('sendCommentNotification uses reply subject when isReply is true', async ()
 test('sendCommentNotification sets From header with name and address', async () => {
     sentEmails.length = 0;
     await sendCommentNotification(makeDomain(), { name: 'Alice', content: 'Hi', post_url: '/p' });
-    assert.match(sentEmails[0].from, /Test Discuss/);
-    assert.match(sentEmails[0].from, /sender@test\.com/);
+    assert.deepEqual(sentEmails[0].from, { name: 'Test Discuss', address: 'sender@test.com' });
+});
+
+test('Resend and Postmark send from the From address, since their usernames are not email addresses', async () => {
+    sentEmails.length = 0;
+    const resend = makeDomain({ smtp_user: encrypt('resend'), smtp_from_address: encrypt('comments@blog.test') });
+    await sendCommentNotification(resend, { name: 'Alice', content: 'Hi', post_url: '/p' });
+    await sendReplyNotification(resend, { email: 'reader@test.com', post_url: '/p' });
+    await sendTestEmail(resend);
+    assert.equal(sentEmails.length, 3);
+    for (const email of sentEmails) assert.deepEqual(email.from, { name: 'Test Discuss', address: 'comments@blog.test' });
+});
+
+test('without a usable From address nothing is sent, and the test email says what to fill in', async () => {
+    sentEmails.length = 0;
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+        const token = makeDomain({ id: 88, smtp_user: encrypt('pm-api-token-123') });
+        await sendCommentNotification(token, { name: 'Alice', content: 'Hi', post_url: '/p' });
+        await sendReplyNotification(token, { email: 'reader@test.com', post_url: '/p' });
+        assert.equal(sentEmails.length, 0);
+        await assert.rejects(sendTestEmail(token), /Fill in the From address/);
+    } finally {
+        console.warn = warn;
+    }
 });
 
 test('sendCommentNotification returns without sending when smtp_host is null', async () => {

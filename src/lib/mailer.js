@@ -43,6 +43,24 @@ function buildTransport(domain) {
     return options ? _createTransport(options) : null;
 }
 
+// Who an email comes from. Most providers use an email address as the SMTP
+// username, but Resend's is "resend" and Postmark's is an API token, so a site
+// can name the address to send from. Without one, the username is used if it's
+// an address. Returns an address object nodemailer can't misread, or null.
+export function senderFor(domain) {
+    const address = (decrypt(domain.smtp_from_address) || '').trim() || (decrypt(domain.smtp_user) || '').trim();
+    if (!isSingleEmail(address) || !address) return null;
+    const name = (decrypt(domain.smtp_from) || '').trim();
+    return name ? { name, address } : { address };
+}
+
+const warned = new Set();
+function warnNoSender(domain) {
+    if (warned.has(domain.id)) return;
+    warned.add(domain.id);
+    console.warn(`[mail] ${domain.domain} has no From address, and its SMTP username isn't an email address, so no email was sent. Set the From address under Notifications.`);
+}
+
 // Escaped for HTML. The thread key comes from the page, so the link is checked
 // to stay on the site.
 function fullPostUrl(domain, postUrl) {
@@ -113,9 +131,8 @@ export async function sendCommentNotification(domain, comment, { isReply = false
     const transport = buildTransport(domain);
     if (!transport) return;
 
-    const user = decrypt(domain.smtp_user);
-    const name = decrypt(domain.smtp_from);
-    const from = user ? (name ? `${name} <${user}>` : user) : null;
+    const from = senderFor(domain);
+    if (!from) return warnNoSender(domain);
     const to   = decrypt(domain.notify_email);
     if (!to) return;
     if (!withinLimit(`owner:${domain.id}`, OWNER_EMAILS_PER_HOUR, 3600_000)) {
@@ -181,11 +198,9 @@ export async function sendReplyNotification(domain, parentComment) {
     if (!to || !isSingleEmail(to)) return;
     const transport = buildTransport(domain);
     if (!transport) return;
+    const from = senderFor(domain);
+    if (!from) return warnNoSender(domain);
     if (!withinLimit(`commenter:${domain.id}:${to.toLowerCase()}`, COMMENTER_EMAILS_PER_DAY, 86_400_000)) return;
-
-    const user = decrypt(domain.smtp_user);
-    const name = decrypt(domain.smtp_from);
-    const from = user ? (name ? `${name} <${user}>` : user) : null;
 
     await transport.sendMail({
         from,
@@ -199,9 +214,8 @@ export async function sendTestEmail(domain) {
     const transport = buildTransport(domain);
     if (!transport) throw new Error('SMTP not configured');
 
-    const user = decrypt(domain.smtp_user);
-    const name = decrypt(domain.smtp_from);
-    const from = user ? (name ? `${name} <${user}>` : user) : null;
+    const from = senderFor(domain);
+    if (!from) throw new Error('Fill in the From address. Your SMTP username isn\'t an email address, so Discuss can\'t send from it.');
     const to   = decrypt(domain.notify_email);
     if (!to) throw new Error('Notification email not set');
 

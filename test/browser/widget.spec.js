@@ -272,6 +272,49 @@ test.describe('interactions', () => {
 // Form submission
 // ------------------------------------------------------------------
 
+test.describe('loading', () => {
+    test('the settings and the thread are fetched at the same time', async ({ page }) => {
+        const started = [];
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route('**/api/comments*', async route => {
+            started.push('thread');
+            await gate;
+            route.fulfill({ json: [] });
+        });
+        await page.route('**/api/comments/config*', async route => {
+            started.push('config');
+            await gate;
+            route.fulfill({ json: { primary_color: null, honeypot_question: null } });
+        });
+        await page.goto(BASE);
+        await initWidget(page);
+        await expect.poll(() => started.length).toBe(2);
+        release();
+        await page.waitForSelector('#discuss-comments form');
+    });
+
+    test('a shared link to a comment scrolls to it once the thread has loaded', async ({ page }) => {
+        const filler = Array.from({ length: 30 }, (_, i) => sampleComment({ id: 100 + i, name: `Reader ${i}`, content: '<p>' + 'Long comment. '.repeat(40) + '</p>' }));
+        await mockApi(page, { comments: [...filler, sampleComment({ id: 77, name: 'Target', content: '<p>Linked comment</p>' })] });
+        await page.goto(BASE + '#comment-77');
+        await initWidget(page);
+        await expect(page.locator('#comment-77')).toBeInViewport();
+    });
+
+    test('the honeypot fields are hidden by an attribute, so they stay hidden without the stylesheet', async ({ page }) => {
+        await mockApi(page, { config: { honeypot_question: 'Leave this blank' } });
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#discuss-comments form');
+        for (const name of ['honeypot_field', 'honeypot_answer_given']) {
+            const input = page.locator(`form[data-parent="0"] input[name="${name}"]`);
+            await expect(input).toHaveAttribute('hidden', '');
+            await expect(input).toBeHidden();
+        }
+    });
+});
+
 test.describe('plugin stylesheets', () => {
     const STYLES = { href: '/api/plugin-styles/0123456789abcdef.css', prefixes: ['discuss-hl-'] };
 

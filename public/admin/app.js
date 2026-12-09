@@ -1471,6 +1471,7 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
             document.getElementById('settings-smtp-secure').checked     = !!d.smtp_secure;
             document.getElementById('settings-smtp-user').value         = d.smtp_user || '';
             document.getElementById('settings-smtp-from').value         = d.smtp_from || '';
+            document.getElementById('settings-smtp-from-address').value = d.smtp_from_address || '';
             document.getElementById('settings-notify-email').value      = d.notify_email || '';
             document.getElementById('settings-notify-on-comment').checked = !!d.notify_on_comment;
             document.getElementById('settings-notify-on-reply').checked   = !!d.notify_on_reply;
@@ -1561,17 +1562,13 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
 
     _updateEmbedSnippet(domain, hex) {
         const origin = window.location.origin;
+        // The widget finds its server from its own src and its colour from the
+        // site's settings, so the snippet needs no options. A colour changed in
+        // the dashboard then reaches every page without pasting the snippet again.
         const snippet = `<!-- Discuss comment widget -->
 <link rel="stylesheet" href="${origin}/client.css">
 <div id="discuss-comments"></div>
-<script src="${origin}/client.js"><\/script>
-<script>
-  new DiscussWidget({
-    container: document.getElementById('discuss-comments'),
-    serverUrl: '${origin}',
-    primaryColor: '${hex || '#2563eb'}',
-  });
-<\/script>`;
+<script async src="${origin}/client.js"><\/script>`;
         const pre = document.getElementById('settings-embed-snippet');
         if (pre) pre.textContent = snippet;
     },
@@ -1620,6 +1617,7 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
                     smtp_user:           document.getElementById('settings-smtp-user').value.trim(),
                     smtp_pass:           document.getElementById('settings-smtp-pass').value,
                     smtp_from:           document.getElementById('settings-smtp-from').value.trim(),
+                    smtp_from_address:   document.getElementById('settings-smtp-from-address').value.trim(),
                     notify_email:        document.getElementById('settings-notify-email').value.trim(),
                     notify_on_comment:   document.getElementById('settings-notify-on-comment').checked,
                     notify_on_reply:     document.getElementById('settings-notify-on-reply').checked,
@@ -1641,6 +1639,7 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
                     document.getElementById('settings-smtp-secure').checked     = !!d.smtp_secure;
                     document.getElementById('settings-smtp-user').value         = d.smtp_user || '';
                     document.getElementById('settings-smtp-from').value         = d.smtp_from || '';
+                    document.getElementById('settings-smtp-from-address').value = d.smtp_from_address || '';
                     document.getElementById('settings-notify-email').value      = d.notify_email || '';
                     document.getElementById('settings-notify-on-comment').checked = !!d.notify_on_comment;
                     document.getElementById('settings-notify-on-reply').checked   = !!d.notify_on_reply;

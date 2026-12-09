@@ -11,10 +11,12 @@ import { getGravatarUrl } from '../../lib/gravatar.js';
 import { detectFormat, parseExport, importComments } from '../../lib/import/index.js';
 import { getPluginHost, PluginError } from '../../lib/plugins/host.js';
 import { rerenderSite } from '../../lib/plugins/rerender.js';
+import { normaliseDomain } from '../../lib/domain-name.js';
+import { isSingleEmail } from '../../lib/email-address.js';
 import { afterModeration, clearRequestData, clearSiteRequestData, wantsModeration } from '../../lib/moderation.js';
 
 
-const SMTP_ENCRYPTED_FIELDS = ['smtp_host', 'smtp_user', 'smtp_pass', 'smtp_from', 'notify_email'];
+const SMTP_ENCRYPTED_FIELDS = ['smtp_host', 'smtp_user', 'smtp_pass', 'smtp_from', 'smtp_from_address', 'notify_email'];
 
 // Decrypt sensitive fields for API responses; never expose smtp_pass — return smtp_pass_set instead.
 function decryptDomain(d) {
@@ -43,7 +45,7 @@ const DUMMY_HASH = argon2.hash('not-a-real-password-for-timing');
 
 // What the site list sends. SMTP credentials and the notification address stay
 // on the server, as AGENTS.md promises.
-function listedDomain({ smtp_host, smtp_user, smtp_pass, smtp_from, notify_email, honeypot_answer, ...row }) {
+function listedDomain({ smtp_host, smtp_user, smtp_pass, smtp_from, smtp_from_address, notify_email, honeypot_answer, ...row }) {
     return row;
 }
 
@@ -155,11 +157,15 @@ router.get('/domains', (req, res) => {
     }
 });
 
+const BAD_DOMAIN = 'Enter the domain on its own, such as example.com, with no path or port.';
+
 router.post('/domains', (req, res) => {
-    const { domain, site_name, honeypot_question, honeypot_answer } = req.body;
-    if (!domain || !site_name) {
+    const { site_name, honeypot_question, honeypot_answer } = req.body;
+    if (!req.body.domain || !site_name) {
         return res.status(400).json({ error: 'Domain and site name are required' });
     }
+    const domain = normaliseDomain(req.body.domain);
+    if (!domain) return res.status(400).json({ error: BAD_DOMAIN });
 
     try {
         const now = Date.now();
@@ -199,18 +205,23 @@ router.get('/domains/:id/config', (req, res) => {
 
 router.patch('/domains/:id', (req, res) => {
     const {
-        domain, site_name, honeypot_question, primary_color, blocked_words,
+        site_name, honeypot_question, primary_color, blocked_words,
         allowed_origins,
-        smtp_host, smtp_port, smtp_secure, smtp_user, smtp_pass, smtp_from,
+        smtp_host, smtp_port, smtp_secure, smtp_user, smtp_pass, smtp_from, smtp_from_address,
         notify_email, notify_on_comment, notify_on_reply, hold_for_review,
         notify_commenters, smtp_allow_insecure,
     } = req.body;
-    if (!domain || !site_name) {
+    if (!req.body.domain || !site_name) {
         return res.status(400).json({ error: 'Domain and site name are required' });
     }
+    const domain = normaliseDomain(req.body.domain);
+    if (!domain) return res.status(400).json({ error: BAD_DOMAIN });
     // The colour reaches every page that embeds the widget, so it's checked here.
     if (primary_color && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(primary_color)) {
         return res.status(400).json({ error: 'The brand colour must be a hex colour, such as #2563eb.' });
+    }
+    if (smtp_from_address && smtp_from_address.trim() && !isSingleEmail(smtp_from_address.trim())) {
+        return res.status(400).json({ error: 'The From address must be one email address, such as comments@example.com.' });
     }
     if (smtp_pass && smtp_pass.trim() && !canEncrypt()) {
         return res.status(400).json({ error: 'Set ENCRYPTION_KEY before saving an SMTP password, so it can be stored encrypted.' });
@@ -248,7 +259,7 @@ router.patch('/domains/:id', (req, res) => {
             SET domain = ?, site_name = ?, honeypot_question = ?, primary_color = ?, blocked_words = ?,
                 allowed_origins = ?,
                 smtp_host = ?, smtp_port = ?, smtp_secure = ?, smtp_user = ?, smtp_pass = ?,
-                smtp_from = ?, notify_email = ?, notify_on_comment = ?, notify_on_reply = ?,
+                smtp_from = ?, smtp_from_address = ?, notify_email = ?, notify_on_comment = ?, notify_on_reply = ?,
                 hold_for_review = ?, notify_commenters = ?, smtp_allow_insecure = ?, updated_at = ?
             WHERE id = ? AND admin_id = ?
         `).run(
@@ -256,7 +267,7 @@ router.patch('/domains/:id', (req, res) => {
             originsVal,
             encrypt(smtp_host || null), smtp_port ? parseInt(smtp_port, 10) : 587, smtp_secure ? 1 : 0,
             encrypt(smtp_user || null), passVal,
-            encrypt(smtp_from || null), encrypt(notify_email || null),
+            encrypt(smtp_from || null), encrypt(smtp_from_address?.trim() || null), encrypt(notify_email || null),
             notify_on_comment ? 1 : 0, notify_on_reply ? 1 : 0,
             hold_for_review ? 1 : 0, notify_commenters === undefined ? 1 : (notify_commenters ? 1 : 0), smtp_allow_insecure ? 1 : 0,
             now, req.params.id, req.adminId,

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS domains (
     smtp_user TEXT,
     smtp_pass TEXT,
     smtp_from TEXT,
+    smtp_from_address TEXT,
     notify_email TEXT,
     notify_on_comment INTEGER DEFAULT 0,
     notify_on_reply INTEGER DEFAULT 0,

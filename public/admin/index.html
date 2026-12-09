@@ -777,10 +777,17 @@
                                 </div>
                             </div><!-- end username/password grid -->
 
-                            <div class="field-group">
-                                <label class="label" for="settings-smtp-from">Sender Name <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
-                                <input type="text" id="settings-smtp-from" class="input" placeholder="Discuss">
-                                <p class="field-help-text">The name recipients see in their inbox. Defaults to your username if left blank.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="field-group">
+                                    <label class="label" for="settings-smtp-from-address">From address <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
+                                    <input type="email" id="settings-smtp-from-address" class="input" placeholder="comments@example.com">
+                                    <p class="field-help-text">The address emails come from. Needed for Resend and Postmark, whose usernames aren't email addresses. Otherwise your username is used.</p>
+                                </div>
+                                <div class="field-group">
+                                    <label class="label" for="settings-smtp-from">Sender Name <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
+                                    <input type="text" id="settings-smtp-from" class="input" placeholder="Discuss">
+                                    <p class="field-help-text">The name recipients see in their inbox.</p>
+                                </div>
                             </div>
 
                             <div class="field-group">
