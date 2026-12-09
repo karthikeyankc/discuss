@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **A notice naming the copyright holder**: a `NOTICE` file and a header in `src/server.js` say who holds the copyright and which licence covers the server, the widget, and plugins.
+
+### Changed
+- **Plugin API: every plugin names its licence**: a manifest needs `"license": "AGPL-3.0-only"` or `"license": "MIT"`, and Discuss won't load a plugin without one. An official MIT plugin also needs a `LICENSE` file in its folder with its author's copyright line. Plugin authors keep the copyright on their plugins, and the dashboard shows the licence beside the author's name. Add the field to any plugin of your own.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added

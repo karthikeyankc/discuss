@@ -2,11 +2,28 @@
   "name": "code-test",
   "version": "1.0.0",
   "api": 0,
+  "license": "AGPL-3.0-only",
   "description": "Test plugin that upper-cases code and tries to slip extra markup through.",
   "declares": {
-    "hooks": ["renderCode"],
-    "tags": ["span", "script", "iframe"],
-    "attributes": { "span": ["class", "style", "onclick", "data-x"] },
-    "classes": ["discuss-code-test-kw", "discuss-other-kw"]
+    "hooks": [
+      "renderCode"
+    ],
+    "tags": [
+      "span",
+      "script",
+      "iframe"
+    ],
+    "attributes": {
+      "span": [
+        "class",
+        "style",
+        "onclick",
+        "data-x"
+      ]
+    },
+    "classes": [
+      "discuss-code-test-kw",
+      "discuss-other-kw"
+    ]
   }
 }

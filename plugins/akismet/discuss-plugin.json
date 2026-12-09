@@ -3,6 +3,7 @@
   "title": "Akismet",
   "version": "1.0.0",
   "api": 0,
+  "license": "AGPL-3.0-only",
   "description": "Checks new and edited comments with Akismet and files spam away from your threads.",
   "author": {
     "name": "Karthikeyan KC",

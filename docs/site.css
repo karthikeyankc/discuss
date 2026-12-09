@@ -135,9 +135,17 @@ p { margin: 0; }
 .nowrap { white-space: nowrap; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; margin-top: 2.5rem; }
 .hero-grid > * { min-width: 0; }
-@media (min-width: 940px) { .hero-grid { grid-template-columns: 5fr 6fr; gap: 4.5rem; align-items: end; } }
+@media (min-width: 940px) { .hero-grid { grid-template-columns: 5fr 6fr; gap: 4.5rem; align-items: start; } }
 .hero .lede { font-size: clamp(1.1875rem, 2vw, 1.3125rem); max-width: 34rem; margin-top: 0; }
 .hero .note { margin-top: 1.25rem; font-size: 0.9375rem; color: var(--muted); }
+/* The hero's demo: the live thread, with the embed code on a second tab. */
+.hero-demo { min-width: 0; }
+.demo-tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--rule); margin-bottom: 1rem; }
+.demo-tabs button { background: none; border: 0; padding: 0 0 0.6rem; margin-bottom: -1px; font: inherit; font-size: 0.9375rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.demo-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.demo-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.demo-preview { border: 1px solid var(--rule); border-radius: var(--r-lg, 14px); padding: 1.25rem; background: var(--bg); max-height: 34rem; overflow: auto; overscroll-behavior: contain; }
+.demo-preview #discuss-comments { min-height: 20rem; }
 .embed { margin: 0; }
 .embed figcaption { font-size: 0.9375rem; font-weight: 600; color: var(--ink); margin-bottom: 0.75rem; }
 .code {
@@ -181,6 +189,7 @@ p { margin: 0; }
 .live-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; }
 @media (min-width: 960px) { .live-grid { grid-template-columns: 4fr 7fr; gap: 4rem; } .live-intro { position: sticky; top: 6rem; align-self: start; } }
 .live-intro p { color: var(--muted); margin-top: 1.25rem; }
+.live .live-intro { max-width: 44rem; }
 .threads { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--rule-strong); }
 .threads li { border-bottom: 1px solid var(--rule-strong); }
 .threads a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; color: var(--text); text-decoration: none; font-size: 0.9375rem; }

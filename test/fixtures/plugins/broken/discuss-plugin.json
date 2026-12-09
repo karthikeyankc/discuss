@@ -1,1 +1,12 @@
-{ "name": "broken", "version": "1.0.0", "api": 0, "description": "Test plugin whose code doesn't match its manifest.", "declares": { "hooks": ["renderMath"] } }
+{
+  "name": "broken",
+  "version": "1.0.0",
+  "api": 0,
+  "license": "AGPL-3.0-only",
+  "description": "Test plugin whose code doesn't match its manifest.",
+  "declares": {
+    "hooks": [
+      "renderMath"
+    ]
+  }
+}

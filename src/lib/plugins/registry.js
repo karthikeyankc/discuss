@@ -27,6 +27,8 @@ const LIFECYCLE = new Set(['setup', 'dispose']);
 const NAME = /^[a-z][a-z0-9-]{0,39}$/;
 const SETTING_TYPES = new Set(['text', 'secret', 'boolean', 'select']);
 export const STAGES = ['alpha', 'beta', 'experimental'];
+// Plugins run inside the AGPL server, so a plugin is either AGPL itself or MIT.
+export const LICENSES = ['AGPL-3.0-only', 'MIT'];
 
 // A plugin's icon and banner are image files in its own folder. The dashboard
 // serves them with headers that stop an SVG from running script.
@@ -80,6 +82,7 @@ export function checkManifest(manifest, folderName) {
         if (manifest[key] !== undefined && !IMAGE_FILE.test(String(manifest[key]))) problems.push(`${key} must be the name of an .svg, .png, or .webp file in the plugin's folder`);
     }
     if (manifest.stage !== undefined && !STAGES.includes(manifest.stage)) problems.push(`stage must be one of ${STAGES.join(', ')}`);
+    if (!LICENSES.includes(manifest.license)) problems.push(`license must be ${LICENSES.join(' or ')}`);
 
     const declares = manifest.declares || {};
     const hooks = declares.hooks;
@@ -135,6 +138,11 @@ export async function loadPlugins(dirs = pluginDirs()) {
             try {
                 record.manifest = JSON.parse(fs.readFileSync(path.join(folder, 'discuss-plugin.json'), 'utf8'));
                 const problems = checkManifest(record.manifest, entry.name);
+                // MIT asks for its notice to travel with the code, so an official MIT
+                // plugin carries its own LICENSE file naming its author.
+                if (!problems.length && official && record.manifest.license === 'MIT' && !fs.existsSync(path.join(folder, 'LICENSE'))) {
+                    problems.push('an MIT plugin needs a LICENSE file with its copyright line');
+                }
                 for (const kind of ['icon', 'banner']) {
                     if (problems.length || !record.manifest[kind]) continue;
                     try {

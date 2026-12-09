@@ -1,3 +1,11 @@
+// Discuss, a self-hosted comment system.
+// Copyright (C) 2026 Karthikeyan KC
+//
+// This program is free software: you can redistribute it and/or modify it under
+// the terms of the GNU Affero General Public License as published by the Free
+// Software Foundation, version 3 only. It is distributed WITHOUT ANY WARRANTY.
+// See the LICENSE and NOTICE files at the root of this repository.
+
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import path from 'path';

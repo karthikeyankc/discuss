@@ -54,6 +54,7 @@ discuss-plugins/
   "title": "Link limit",
   "version": "1.0.0",
   "api": 0,
+  "license": "MIT",
   "description": "Holds a comment for review when it has more links than you allow.",
   "author": { "name": "Your name", "url": "https://example.com" },
   "declares": { "hooks": ["beforeSave"] },
@@ -180,6 +181,7 @@ my-plugin/
   "name": "math",
   "version": "1.0.0",
   "api": 0,
+  "license": "AGPL-3.0-only",
   "description": "TeX math in comments, rendered to MathML.",
   "declares": {
     "hooks": ["renderMath"],
@@ -194,6 +196,7 @@ my-plugin/
 - `name` uses lowercase letters, digits, and hyphens, and matches the folder's name.
 - `title` is the name the dashboard shows, such as `Akismet`. It's optional, and the `name` is shown without it.
 - `api` is the plugin API version the plugin was written for, which is `0`.
+- `license` is `AGPL-3.0-only` or `MIT`, and Discuss won't load a plugin that names anything else. See [Licences](#licences).
 - `declares.hooks` lists every hook the plugin exports. Discuss checks the list against what `index.js` exports when it loads the plugin, so a misspelt hook fails loudly instead of never being called.
 - `declares.tags`, `declares.attributes`, and `declares.classes` list the HTML the plugin's output may contain. See below.
 - `declares.hosts` lists the hostnames the plugin may call over HTTPS, if it needs any.
@@ -287,4 +290,11 @@ The plugins Discuss uses in its own tests, in `test/fixtures/plugins/`, are smal
 
 Official plugins live in [`plugins/`](../plugins) in this repository and are marked Official in the dashboard. Every other plugin is marked Community. [`plugins/akismet`](../plugins/akismet) is a working example of `beforeSave` and `afterModerate`, and its tests in `test/akismet.test.js` show how to test a plugin without reaching the network. They go through review like any other change. Open a pull request that adds the folder, with tests in `test/` that run real comments through it. Include the awkward cases: prices with dollar signs, nested code fences, very long input, and attempts at HTML injection. A plugin that needs an npm package adds it to the root `package.json`, so say why in the pull request.
 
-Discuss's server is licensed under the AGPL-3.0 and plugins run in the same process, so a plugin's code has to be under a licence compatible with it, such as MIT, Apache 2.0, or the AGPL itself.
+## Licences
+
+A plugin is licensed under the AGPL-3.0 or the MIT License, and its author chooses which. Plugins run in the same process as the Discuss server, which is under the AGPL-3.0, and both licences work with it. Name the licence in the manifest's `license` field, as `AGPL-3.0-only` or `MIT`.
+
+- **AGPL-3.0.** Anyone who runs a changed copy of the plugin for other people has to share their changes. The repository's `LICENSE` file covers it, so the folder needs no licence file of its own.
+- **MIT.** Anyone can reuse the plugin's code, even in closed software, as long as the notice comes along. Put a `LICENSE` file in the plugin's folder with the MIT text and your own copyright line, such as `Copyright (c) 2026 Your Name`. Discuss won't load an official MIT plugin without it.
+
+You keep the copyright on your plugin either way, and the dashboard shows the licence beside your name.

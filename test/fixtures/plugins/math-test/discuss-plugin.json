@@ -2,13 +2,32 @@
   "name": "math-test",
   "version": "1.0.0",
   "api": 0,
+  "license": "AGPL-3.0-only",
   "description": "Test plugin that renders TeX as a single MathML identifier.",
   "declares": {
-    "hooks": ["renderMath"],
-    "tags": ["math", "mi"],
-    "attributes": { "math": ["display"] }
+    "hooks": [
+      "renderMath"
+    ],
+    "tags": [
+      "math",
+      "mi"
+    ],
+    "attributes": {
+      "math": [
+        "display"
+      ]
+    }
   },
   "settings": [
-    { "key": "variant", "label": "Variant", "type": "select", "options": ["normal", "bold"], "default": "normal" }
+    {
+      "key": "variant",
+      "label": "Variant",
+      "type": "select",
+      "options": [
+        "normal",
+        "bold"
+      ],
+      "default": "normal"
+    }
   ]
 }

@@ -965,11 +965,14 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
     },
 
     _pluginByline(p) {
-        if (!p.author?.name) return null;
-        const line = this._pluginEl('p', { className: 'plugin-byline' }, ['by ']);
-        line.append(p.author.url
-            ? this._pluginEl('a', { href: p.author.url, target: '_blank', rel: 'noopener noreferrer', textContent: p.author.name })
-            : p.author.name);
+        if (!p.author?.name && !p.license) return null;
+        const line = this._pluginEl('p', { className: 'plugin-byline' });
+        if (p.author?.name) {
+            line.append('by ', p.author.url
+                ? this._pluginEl('a', { href: p.author.url, target: '_blank', rel: 'noopener noreferrer', textContent: p.author.name })
+                : p.author.name);
+        }
+        if (p.license) line.append(p.author?.name ? ` · ${p.license}` : p.license);
         return line;
     },
 

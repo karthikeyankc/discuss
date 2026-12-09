@@ -53,3 +53,31 @@ if (commitCells.length && 'IntersectionObserver' in window) {
   }, { rootMargin: '600px 0px' });
   observer.observe(document.getElementById('compare-table'));
 }
+
+// The hero's tabs: the live thread first, the embed code second.
+const demoTabs = [...document.querySelectorAll('.demo-tabs [role="tab"]')];
+if (demoTabs.length) {
+  const select = (tab, focus) => {
+    for (const t of demoTabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    }
+    if (focus) tab.focus();
+  };
+  for (const tab of demoTabs) {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const i = demoTabs.indexOf(tab);
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: demoTabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(demoTabs[(next + demoTabs.length) % demoTabs.length], true);
+    });
+  }
+  // "Try it live" opens the thread, wherever the reader left the tabs.
+  for (const link of document.querySelectorAll('[data-demo-tab="preview"], a[href="#try"]')) {
+    link.addEventListener('click', () => select(demoTabs[0]));
+  }
+}

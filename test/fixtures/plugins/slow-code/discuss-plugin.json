@@ -1,1 +1,15 @@
-{ "name": "slow-code", "version": "1.0.0", "api": 0, "description": "Test plugin that never answers.", "declares": { "hooks": ["renderCode"], "tags": ["span"] } }
+{
+  "name": "slow-code",
+  "version": "1.0.0",
+  "api": 0,
+  "license": "AGPL-3.0-only",
+  "description": "Test plugin that never answers.",
+  "declares": {
+    "hooks": [
+      "renderCode"
+    ],
+    "tags": [
+      "span"
+    ]
+  }
+}

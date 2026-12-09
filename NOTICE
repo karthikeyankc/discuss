@@ -1,0 +1,14 @@
+Discuss
+Copyright (C) 2026 Karthikeyan KC <https://github.com/karthikeyankc>
+
+The Discuss server is licensed under the GNU Affero General Public License,
+version 3 only. See LICENSE.
+
+The widget (src/client/, src/design-system/, public/client.js, and
+public/client.css) is licensed under the MIT License. See LICENSE-MIT.
+
+Each plugin in plugins/ is licensed under the licence named in its manifest,
+the AGPL-3.0 or the MIT License, and is copyright its author.
+
+Contributors keep the copyright on their contributions, which are licensed
+under the same terms.

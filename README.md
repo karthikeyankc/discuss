@@ -3,7 +3,7 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 12 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-318%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-319%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-122%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
@@ -1134,6 +1134,8 @@ See [CHANGELOG.md](CHANGELOG.md) for release history.
 The Discuss server is licensed under the [GNU Affero General Public License v3.0](LICENSE). You can run, change, and share it freely. If you run a changed version for other people over a network, you have to offer them its source.
 
 The widget that sites embed (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`) is licensed under the [MIT License](LICENSE-MIT), so embedding it puts no conditions on your site.
+
+Each plugin in `plugins/` is under the AGPL-3.0 or the MIT License, as its manifest says. Its author keeps the copyright.
 
 Discuss v0.6.2 and earlier were released under the MIT License, and those releases stay under it.
 

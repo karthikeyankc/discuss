@@ -276,7 +276,7 @@ test('a broken plugin cannot be installed', async () => {
 });
 
 test('checkManifest checks the directory fields', () => {
-    const base = { name: 'x', version: '1', api: 0, description: 'd', declares: { hooks: ['renderMath'] } };
+    const base = { name: 'x', version: '1', api: 0, license: 'MIT', description: 'd', declares: { hooks: ['renderMath'] } };
     assert.deepEqual(checkManifest({ ...base, title: 'X', author: { name: 'A', url: 'https://a.example' }, homepage: 'https://x.example', icon: 'icon.svg', banner: 'banner.webp', stage: 'beta' }, 'x'), []);
     const problems = checkManifest({ ...base, title: '', author: { url: 'https://a.example' }, homepage: 'javascript:alert(1)', icon: 'shield-check', banner: '../../secret.png', stage: 'gold', settings: [{ key: 'k', type: 'text', section: '' }] }, 'x');
     for (const bit of ['title must', 'author must', 'homepage must be an https', 'icon must', 'banner must', 'stage must', 'section']) {
@@ -341,5 +341,32 @@ test("a plugin's icon is served as an image, with a policy that keeps an SVG fro
         assert.equal((await fetch(`${base}/akismet/icon`)).status, 401, 'signed-in admins only');
     } finally {
         server.close();
+    }
+});
+
+test('a plugin names its licence, AGPL or MIT, and an official MIT plugin carries a LICENSE file', async () => {
+    const base = { name: 'x', version: '1', api: 0, description: 'd', declares: { hooks: ['renderMath'] } };
+    assert.ok(checkManifest(base, 'x').some(p => p.includes('license must be AGPL-3.0-only or MIT')));
+    assert.ok(checkManifest({ ...base, license: 'GPL-2.0-only' }, 'x').some(p => p.includes('license must')));
+    assert.deepEqual(checkManifest({ ...base, license: 'AGPL-3.0-only' }, 'x'), []);
+
+    const fs = await import('fs');
+    const os = await import('os');
+    const path = await import('path');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'discuss-licence-'));
+    const folder = path.join(dir, 'mit-plugin');
+    fs.mkdirSync(folder);
+    fs.writeFileSync(path.join(folder, 'discuss-plugin.json'), JSON.stringify({ ...base, name: 'mit-plugin', license: 'MIT' }));
+    fs.writeFileSync(path.join(folder, 'index.js'), 'export function renderMath() { return ""; }');
+    try {
+        let loaded = (await loadPlugins([{ dir, official: true }])).get('mit-plugin');
+        assert.match(loaded.error, /needs a LICENSE file/);
+        loaded = (await loadPlugins([{ dir, official: false }])).get('mit-plugin');
+        assert.equal(loaded.error, null, 'a plugin in development needs no LICENSE file yet');
+        fs.writeFileSync(path.join(folder, 'LICENSE'), 'MIT License\n\nCopyright (c) 2026 Someone');
+        loaded = (await loadPlugins([{ dir, official: true }])).get('mit-plugin');
+        assert.equal(loaded.error, null);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
     }
 });
