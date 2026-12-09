@@ -4,7 +4,7 @@ Discuss is a self-hosted comment system for static sites. A site owner runs one 
 
 These notes are for coding agents working in this repository, whether for the maintainer or for a contributor. Human contributors can read [CONTRIBUTING.md](CONTRIBUTING.md). Where the two disagree, this file describes the code as it is today.
 
-These notes match Discuss v0.7. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
+These notes match Discuss v0.8. The pre-commit hook blocks commits once the minor version moves past the one named here, so read this file again and update it when that happens.
 
 ## Where things live
 
@@ -42,7 +42,7 @@ These notes match Discuss v0.7. The pre-commit hook blocks commits once the mino
 - Both stylesheets come from DDS, so a token or component changed in `dds.css` reaches the dashboard and the widget. Use the semantic token names (`--text-primary`, `--surface-base`, `--border-default`, `--brand-600`, and the rest) in new code.
 - Tailwind only emits a utility when it finds its name in the project's files (Markdown and `docs/` are excluded), so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
 - `client.css` is tree-shaken. A design-system rule reaches the widget only if every `discuss-` class in it appears somewhere in `src/client/`, so write class names out in full there instead of building them from pieces.
-- The widget's size is part of the product (about 12 KB gzip for JS and CSS together, with a hard limit of 20 KB). CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
+- The widget's size is part of the product (about 10.5 KB gzip for JS and CSS together, with a hard limit of 20 KB). CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
 
 ## Tests
 

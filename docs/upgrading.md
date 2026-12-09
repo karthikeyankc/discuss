@@ -1,5 +1,15 @@
 # Upgrading
 
+## Upgrading to v0.8.0
+
+This release restyles the widget with plain CSS and moves the brand palette from JavaScript into `client.css`. The widget looks the same with the default colours, and nothing changes in the database.
+
+- **Custom CSS.** The widget's markup has no inline styles left, and every rule in `client.css` is wrapped in `:where()`, so a class selector in your own stylesheet now wins without `#discuss-comments` or `!important`. If your stylesheet matched the old inline styles, such as `span[style*="font-weight:600"]`, switch to the classes under "Widget HTML structure" in the README.
+- **Brand colours.** A custom brand colour is now turned into its shades in OKLCH, with a fixed lightness for each shade. Bright colours such as yellow, amber, and green come out deeper on the Post button, so its white text stays readable, and dark colours such as violet come out a little lighter. The default blue is unchanged. Check your site after upgrading if you set a brand colour.
+- **Setting the colour in CSS.** You can now set `--discuss-brand` in your own stylesheet instead of passing `primaryColor`. Browsers without relative colour support, such as Firefox before 128 or Safari before 16.4, use the brand colour as it is for buttons and links.
+
+---
+
 ## Upgrading to v0.7.1
 
 - **Resend and Postmark.** Fill in the new From address under Notifications with an address on your verified domain. Until you do, Discuss sends nothing through them, since their usernames aren't email addresses. Before this release, that mail failed anyway.

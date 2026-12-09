@@ -973,6 +973,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.8.0
+
+**New:** the widget is restyled with plain CSS, so a class selector in your own stylesheet now overrides it without `!important`. The widget is about 10.5 KB gzipped, down from 12.4, and the brand colour can be set in CSS with `--discuss-brand`.
+
+**Check:** custom brand colours are now mixed in OKLCH so the Post button stays readable, which makes bright colours such as yellow come out deeper. If your stylesheet matched the widget's old inline styles, switch to the classes under [Widget HTML structure](#widget-html-structure). See the [upgrading guide](docs/upgrading.md#upgrading-to-v080).
+
 ### v0.7.1
 
 **New:** plugins can ship a stylesheet and fonts, the embed loads without holding up your page, and thread responses are compressed and revalidated instead of downloaded again.

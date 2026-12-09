@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-09
 
 ### Changed
 - **Restyle the widget with plain CSS** (issue #20): the widget's markup has no inline styles left, every rule in `client.css` is scoped with `:where(#discuss-comments)` so it adds no specificity, and none uses `!important` except the reduced-motion rules. A class selector in your own stylesheet, loaded after `client.css`, now wins without `#discuss-comments` or `!important`. The widget looks exactly as before. If your stylesheet targeted the old inline styles, such as `span[style*="font-weight:600"]` for the commenter's name, use the new classes listed under "Widget HTML structure" in the README.
