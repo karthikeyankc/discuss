@@ -40,5 +40,3 @@ export function buildPluginAssetsRouter() {
 
     return router;
 }
-
-export default buildPluginAssetsRouter();

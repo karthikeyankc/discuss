@@ -10,10 +10,11 @@ These notes match Discuss v0.8. The pre-commit hook blocks commits once the mino
 
 | Path | What it is |
 |---|---|
-| `src/server.js` | Express entry point. |
+| `src/server.js` | Starts the server. Loads plugins, listens, and closes the database on shutdown. |
+| `src/app.js` | `createApp(db)`, the Express app. Headers, parsers, routes, and JSON errors for `/api`. Tests start it with `startApp()` from `test/helpers/http.js`. |
 | `src/routes/api/comments.js` | Public API the widget calls. Posting, reading, editing, and per-site config. |
 | `src/routes/api/admin.js` | Dashboard API, behind JWT auth. |
-| `src/db/index.js`, `src/db/schema.sql` | SQLite connection, schema, and startup migrations. |
+| `src/db/index.js`, `src/db/schema.sql`, `src/db/migrate.js` | SQLite connection, schema, and the migration that runs on every start. |
 | `src/lib/render.js` | Markdown to sanitised HTML for comment bodies. |
 | `src/lib/comment-pipeline.js` | The one path every comment's text is saved through (posting, edits, admin edits, and re-rendering). Plugin hooks attach here. |
 | `src/lib/mailer.js` | Notification email templates and sending. |
@@ -24,7 +25,7 @@ These notes match Discuss v0.8. The pre-commit hook blocks commits once the mino
 | `plugins/` | Official plugins, one folder each. `docs/plugins.md` explains how to write one. |
 | `src/lib/gravatar.js` | The Gravatar address for an email, used by new, edited, and imported comments. |
 | `src/lib/encrypt.js` | AES-256-GCM helpers for stored SMTP credentials. |
-| `src/middleware/` | Auth and per-site CORS. |
+| `src/middleware/` | Auth, per-site CORS, and JSON errors for the API (`errors.js`). |
 | `src/client/core.js` | Widget source. Builds to `public/client.js`. |
 | `src/client/admin.js` | Widget code the dashboard shares. Builds to `public/client-admin.js`. |
 | `src/design-system/dds.css` | The Discuss Design System (DDS). Tokens, base styles, and components for the dashboard and the widget. `dds.md` and `components.md` beside it explain how to use them. |
@@ -42,11 +43,12 @@ These notes match Discuss v0.8. The pre-commit hook blocks commits once the mino
 - Both stylesheets come from DDS, so a token or component changed in `dds.css` reaches the dashboard and the widget. Use the semantic token names (`--text-primary`, `--surface-base`, `--border-default`, `--brand-600`, and the rest) in new code.
 - Tailwind only emits a utility when it finds its name in the project's files (Markdown and `docs/` are excluded), so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
 - `client.css` is tree-shaken. A design-system rule reaches the widget only if every `discuss-` class in it appears somewhere in `src/client/`, so write class names out in full there instead of building them from pieces.
-- The widget's size is part of the product (about 10.5 KB gzip for JS and CSS together, with a hard limit of 20 KB). CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
+- The widget's size is part of the product. JS and CSS together are about 10.5 KB gzipped, and a test in `test/build.test.js` fails past 10,752 bytes, where the "10 KB" on the landing page and in the README stops being true. Growing the widget means trimming it, or changing that copy and the budget together. CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
 
 ## Tests
 
-- `npm test` runs the unit tests with Node's built-in runner. The script lists each test file by name, so a new file has to be added to both `test` and `test:coverage` in `package.json` or it never runs.
+- `npm test` runs every `test/*.test.js` file with Node's built-in runner.
+- Test the server over HTTP with `startApp()` from `test/helpers/http.js`. It starts the real app on a free port with a fresh, seeded database, and returns each response's status, JSON, raw text, and headers.
 - `npm run test:coverage` fails under 80% lines and statements or 75% branches.
 - `npm run test:browser` runs Playwright on Chromium against its own server on port 9876. Run `npx playwright install chromium` once first.
 - Add a unit test for any server change, and a browser test for any widget change.
@@ -71,13 +73,14 @@ Comments come from anonymous visitors, so most bugs here are security bugs.
 
 ## Database
 
-SQLite through `better-sqlite3`, with WAL, `busy_timeout`, and foreign keys switched on in `src/db/index.js`. `schema.sql` runs on every start. A new column is a `try { ALTER TABLE ... } catch {}` line in `src/db/index.js`, so the migration can run again safely on existing installs. The database sits at `discuss.db` in the project root unless `DB_PATH` says otherwise. Never edit or commit a `.db` file.
+SQLite through `better-sqlite3`, with WAL, `busy_timeout`, and foreign keys switched on in `src/db/index.js`. On every start, `migrate(db)` in `src/db/migrate.js` brings any older database up to date in one transaction, so a failure changes nothing and stops the start. A new column goes in `schema.sql` and at the end of `COLUMNS` in `migrate.js`, which adds it where it's missing. A one-off fix to existing rows goes at the end of `FIXES`, and `PRAGMA user_version` records which fixes have run. `test/db.test.js` checks that the oldest schema, in `test/fixtures/schema-oldest.sql`, migrates to the same shape as a new database. The database sits at `discuss.db` in the project root unless `DB_PATH` says otherwise. Never edit or commit a `.db` file.
 
 ## Code
 
 - Plain JavaScript with ES modules on Node.js 22 or later. No TypeScript, and no frontend framework.
 - Ask before adding a dependency. The widget ships to other people's sites and the server is meant to stay small.
 - Keep route handlers thin. Logic belongs in `src/lib/` or the database layer.
+- Let unexpected errors throw. Express 5 passes them to `jsonErrors`, which logs them and answers a generic JSON 500. Catch only to turn a known error into a clear 4xx, and rethrow the rest.
 - Shapes are squircles, never pills or circles. Round corners with the radius tokens, and see Shape in `src/design-system/dds.md` for the two exceptions.
 - Widget class names start with `discuss-`. New widget markup uses classes instead of inline `style` attributes, so site owners can restyle it (issue #20).
 - Dashboard routes are hierarchical paths such as `/admin/domains/:id/posts/:post/comments`.

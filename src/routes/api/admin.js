@@ -4,7 +4,6 @@ import { rateLimit } from 'express-rate-limit';
 import { prepareComment } from '../../lib/comment-pipeline.js';
 import { encrypt, decrypt, canEncrypt } from '../../lib/encrypt.js';
 import { sendTestEmail, previewEmailHtml, sendReplyNotification } from '../../lib/mailer.js';
-import defaultDb from '../../db/index.js';
 import { buildAuthenticateAdmin, generateToken, verifyAdminToken } from '../../middleware/auth.js';
 import { requireSameOriginWrites } from '../../middleware/same-origin.js';
 import { getGravatarUrl } from '../../lib/gravatar.js';
@@ -14,6 +13,7 @@ import { rerenderSite } from '../../lib/plugins/rerender.js';
 import { normaliseDomain } from '../../lib/domain-name.js';
 import { isSingleEmail } from '../../lib/email-address.js';
 import { afterModeration, clearRequestData, clearSiteRequestData, wantsModeration } from '../../lib/moderation.js';
+import { jsonErrors } from '../../middleware/errors.js';
 
 
 const SMTP_ENCRYPTED_FIELDS = ['smtp_host', 'smtp_user', 'smtp_pass', 'smtp_from', 'smtp_from_address', 'notify_email'];
@@ -64,35 +64,30 @@ router.use(requireSameOriginWrites);
 // --- Auth Routes ---
 router.post('/login', loginRateLimit, async (req, res) => {
     const { username, password } = req.body;
-    try {
-        if (typeof username !== 'string' || typeof password !== 'string') {
-            return res.status(400).json({ error: 'Username and password are required' });
-        }
-        const admin = db.prepare('SELECT * FROM admins WHERE username = ?').get(username);
-        if (!admin) {
-            await argon2.verify(await DUMMY_HASH, password).catch(() => false);
-            return res.status(401).json({ error: 'Invalid credentials' });
-        }
-
-        const isValid = await argon2.verify(admin.password, password);
-        if (!isValid) {
-            return res.status(401).json({ error: 'Invalid credentials' });
-        }
-
-        const token = generateToken(admin.id, admin.token_version ?? 0);
-        db.prepare('UPDATE admins SET last_login = ? WHERE id = ?').run(Date.now(), admin.id);
-
-        res.cookie('admin_token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 24 * 60 * 60 * 1000 // 1 day
-        });
-        res.json({ message: 'Logged in successfully', username: admin.username });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Internal server error' });
+    if (typeof username !== 'string' || typeof password !== 'string') {
+        return res.status(400).json({ error: 'Username and password are required' });
     }
+    const admin = db.prepare('SELECT * FROM admins WHERE username = ?').get(username);
+    if (!admin) {
+        await argon2.verify(await DUMMY_HASH, password).catch(() => false);
+        return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const isValid = await argon2.verify(admin.password, password);
+    if (!isValid) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const token = generateToken(admin.id, admin.token_version ?? 0);
+    db.prepare('UPDATE admins SET last_login = ? WHERE id = ?').run(Date.now(), admin.id);
+
+    res.cookie('admin_token', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 24 * 60 * 60 * 1000 // 1 day
+    });
+    res.json({ message: 'Logged in successfully', username: admin.username });
 });
 
 // Signing out ends every session of this admin, on every device, by raising
@@ -110,51 +105,39 @@ router.use(buildAuthenticateAdmin(db));
 
 // --- Me ---
 router.get('/me', (req, res) => {
-    try {
-        const admin = db.prepare('SELECT id, username FROM admins WHERE id = ?').get(req.adminId);
-        if (!admin) return res.status(404).json({ error: 'Not found' });
-        res.json({ id: admin.id, username: admin.username });
-    } catch (err) {
-        res.status(500).json({ error: 'Internal server error' });
-    }
+    const admin = db.prepare('SELECT id, username FROM admins WHERE id = ?').get(req.adminId);
+    if (!admin) return res.status(404).json({ error: 'Not found' });
+    res.json({ id: admin.id, username: admin.username });
 });
 
 // --- Stats ---
 router.get('/stats', (req, res) => {
-    try {
-        const stats = db.prepare(`
-            SELECT
-                COUNT(CASE WHEN c.is_deleted = 0 AND c.is_spam = 0 THEN 1 END)        AS total_comments,
-                COUNT(CASE WHEN c.is_approved = 0 AND c.is_spam = 0 AND c.is_deleted = 0 THEN 1 END) AS pending_comments,
-                COUNT(CASE WHEN c.is_approved = 1 AND c.is_deleted = 0 THEN 1 END)    AS approved_comments
-            FROM comments c
-            JOIN domains d ON c.domain_id = d.id
-            WHERE d.admin_id = ?
-        `).get(req.adminId);
-        const domainCount = db.prepare('SELECT COUNT(*) AS count FROM domains WHERE admin_id = ?').get(req.adminId);
-        res.json({ ...stats, domain_count: domainCount.count });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch stats' });
-    }
+    const stats = db.prepare(`
+        SELECT
+            COUNT(CASE WHEN c.is_deleted = 0 AND c.is_spam = 0 THEN 1 END)        AS total_comments,
+            COUNT(CASE WHEN c.is_approved = 0 AND c.is_spam = 0 AND c.is_deleted = 0 THEN 1 END) AS pending_comments,
+            COUNT(CASE WHEN c.is_approved = 1 AND c.is_deleted = 0 THEN 1 END)    AS approved_comments
+        FROM comments c
+        JOIN domains d ON c.domain_id = d.id
+        WHERE d.admin_id = ?
+    `).get(req.adminId);
+    const domainCount = db.prepare('SELECT COUNT(*) AS count FROM domains WHERE admin_id = ?').get(req.adminId);
+    res.json({ ...stats, domain_count: domainCount.count });
 });
 
 // --- Domain Management ---
 router.get('/domains', (req, res) => {
-    try {
-        const domains = db.prepare(`
-            SELECT d.*,
-                COUNT(CASE WHEN c.is_approved = 0 AND c.is_spam = 0 AND c.is_deleted = 0 THEN 1 END) AS pending_count,
-                COUNT(CASE WHEN c.is_spam = 1 AND c.is_deleted = 0 THEN 1 END)      AS spam_count,
-                COUNT(CASE WHEN c.is_deleted = 0 AND c.is_spam = 0 THEN 1 END)      AS total_count
-            FROM domains d
-            LEFT JOIN comments c ON c.domain_id = d.id
-            WHERE d.admin_id = ?
-            GROUP BY d.id
-        `).all(req.adminId);
-        res.json(domains.map(listedDomain));
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch domains' });
-    }
+    const domains = db.prepare(`
+        SELECT d.*,
+            COUNT(CASE WHEN c.is_approved = 0 AND c.is_spam = 0 AND c.is_deleted = 0 THEN 1 END) AS pending_count,
+            COUNT(CASE WHEN c.is_spam = 1 AND c.is_deleted = 0 THEN 1 END)      AS spam_count,
+            COUNT(CASE WHEN c.is_deleted = 0 AND c.is_spam = 0 THEN 1 END)      AS total_count
+        FROM domains d
+        LEFT JOIN comments c ON c.domain_id = d.id
+        WHERE d.admin_id = ?
+        GROUP BY d.id
+    `).all(req.adminId);
+    res.json(domains.map(listedDomain));
 });
 
 const BAD_DOMAIN = 'Enter the domain on its own, such as example.com, with no path or port.';
@@ -179,28 +162,20 @@ router.post('/domains', (req, res) => {
         if (err.message.includes('UNIQUE constraint failed')) {
             return res.status(400).json({ error: 'Domain already exists' });
         }
-        res.status(500).json({ error: 'Failed to add domain' });
+        throw err;
     }
 });
 
 router.get('/domains/:id', (req, res) => {
-    try {
-        const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-        if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
-        res.json(decryptDomain(domain));
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch domain' });
-    }
+    const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
+    if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+    res.json(decryptDomain(domain));
 });
 
 router.get('/domains/:id/config', (req, res) => {
-    try {
-        const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-        if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
-        res.json({ honeypot_question: domain.honeypot_question || null, primary_color: domain.primary_color || null, plugin_css: getPluginHost()?.stylesFor(domain) ?? null });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch config' });
-    }
+    const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
+    if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+    res.json({ honeypot_question: domain.honeypot_question || null, primary_color: domain.primary_color || null, plugin_css: getPluginHost()?.stylesFor(domain) ?? null });
 });
 
 router.patch('/domains/:id', (req, res) => {
@@ -228,7 +203,7 @@ router.patch('/domains/:id', (req, res) => {
     }
 
     const blockedJson = Array.isArray(blocked_words) && blocked_words.length > 0
-        ? JSON.stringify(blocked_words.map(w => w.toLowerCase().trim()).filter(Boolean))
+        ? JSON.stringify(blocked_words.filter(w => typeof w === 'string').map(w => w.toLowerCase().trim()).filter(Boolean))
         : null;
 
     try {
@@ -281,33 +256,25 @@ router.patch('/domains/:id', (req, res) => {
         if (err.message.includes('UNIQUE constraint failed')) {
             return res.status(400).json({ error: 'Domain already exists' });
         }
-        res.status(500).json({ error: 'Failed to update domain' });
+        throw err;
     }
 });
 
 router.delete('/domains/:id', (req, res) => {
-    try {
-        const info = db.prepare('DELETE FROM domains WHERE id = ? AND admin_id = ?').run(req.params.id, req.adminId);
-        if (info.changes === 0) {
-            return res.status(404).json({ error: 'Domain not found or unauthorized' });
-        }
-        res.json({ message: 'Domain deleted successfully' });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to delete domain' });
+    const info = db.prepare('DELETE FROM domains WHERE id = ? AND admin_id = ?').run(req.params.id, req.adminId);
+    if (info.changes === 0) {
+        return res.status(404).json({ error: 'Domain not found or unauthorized' });
     }
+    res.json({ message: 'Domain deleted successfully' });
 });
 
 router.get('/domains/:id/email-preview', (req, res) => {
-    try {
-        const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-        if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
-        const type = req.query.type || 'comment';
-        const html = previewEmailHtml(decryptDomain(domain), type);
-        res.setHeader('Content-Type', 'text/html');
-        res.send(html);
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to render preview' });
-    }
+    const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
+    if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+    const type = req.query.type || 'comment';
+    const html = previewEmailHtml(decryptDomain(domain), type);
+    res.setHeader('Content-Type', 'text/html');
+    res.send(html);
 });
 
 router.post('/domains/:id/test-email', async (req, res) => {
@@ -361,8 +328,7 @@ router.put('/domains/:id/plugins/:name', (req, res) => {
         });
     } catch (err) {
         if (err instanceof PluginError) return res.status(400).json({ error: err.message });
-        console.error(err);
-        return res.status(500).json({ error: 'Failed to save the plugin settings' });
+        throw err;
     }
     const after = host.forSite(site).renderKey;
     const rerendering = Boolean(after && after !== before);
@@ -383,8 +349,7 @@ function pluginChange(req, res, change) {
         change(host, site);
     } catch (err) {
         if (err instanceof PluginError) return res.status(400).json({ error: err.message });
-        console.error(err);
-        return res.status(500).json({ error: 'Failed to change the plugin' });
+        throw err;
     }
     const after = host.forSite(site);
     const rerendering = Boolean(after.renderKey && after.renderKey !== before);
@@ -437,54 +402,46 @@ router.post('/domains/:id/import', express.raw({ type: ['application/xml', 'text
 });
 
 router.get('/domains/:id/posts', (req, res) => {
-    try {
-        // Ensure the domain belongs to the admin
-        const domain = db.prepare('SELECT id, domain FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-        if (!domain) {
-            return res.status(404).json({ error: 'Domain not found or unauthorized' });
-        }
-
-        const posts = db.prepare(`
-            SELECT post_url, count(*) as comment_count, max(created_at) as last_comment_at
-            FROM comments
-            WHERE domain_id = ? AND is_deleted = 0 AND is_spam = 0
-            GROUP BY post_url
-            ORDER BY last_comment_at DESC
-        `).all(domain.id);
-        
-        res.json({ domain: domain.domain, posts });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch posts' });
+    // Ensure the domain belongs to the admin
+    const domain = db.prepare('SELECT id, domain FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
+    if (!domain) {
+        return res.status(404).json({ error: 'Domain not found or unauthorized' });
     }
+
+    const posts = db.prepare(`
+        SELECT post_url, count(*) as comment_count, max(created_at) as last_comment_at
+        FROM comments
+        WHERE domain_id = ? AND is_deleted = 0 AND is_spam = 0
+        GROUP BY post_url
+        ORDER BY last_comment_at DESC
+    `).all(domain.id);
+    
+    res.json({ domain: domain.domain, posts });
 });
 
 // --- Comment Moderation ---
 router.get('/comments', (req, res) => {
     const { domain_id, post_url, status } = req.query;
-    try {
-        let query = `
-            SELECT c.*, d.domain
-            FROM comments c
-            JOIN domains d ON c.domain_id = d.id
-            WHERE d.admin_id = ?
-        `;
-        const params = [req.adminId];
+    let query = `
+        SELECT c.*, d.domain
+        FROM comments c
+        JOIN domains d ON c.domain_id = d.id
+        WHERE d.admin_id = ?
+    `;
+    const params = [req.adminId];
 
-        if (domain_id) { query += ' AND d.id = ?'; params.push(domain_id); }
-        if (post_url)   { query += ' AND c.post_url = ?'; params.push(post_url); }
+    if (domain_id) { query += ' AND d.id = ?'; params.push(domain_id); }
+    if (post_url)   { query += ' AND c.post_url = ?'; params.push(post_url); }
 
-        if (status === 'pending')  query += ' AND c.is_approved = 0 AND c.is_spam = 0 AND c.is_deleted = 0';
-        else if (status === 'approved') query += ' AND c.is_approved = 1 AND c.is_deleted = 0';
-        else if (status === 'spam')     query += ' AND c.is_spam = 1 AND c.is_deleted = 0';
-        else query += ' AND c.is_deleted = 0 AND c.is_spam = 0'; // default: everything but spam and deleted
+    if (status === 'pending')  query += ' AND c.is_approved = 0 AND c.is_spam = 0 AND c.is_deleted = 0';
+    else if (status === 'approved') query += ' AND c.is_approved = 1 AND c.is_deleted = 0';
+    else if (status === 'spam')     query += ' AND c.is_spam = 1 AND c.is_deleted = 0';
+    else query += ' AND c.is_deleted = 0 AND c.is_spam = 0'; // default: everything but spam and deleted
 
-        query += ' ORDER BY c.created_at DESC';
+    query += ' ORDER BY c.created_at DESC';
 
-        const comments = db.prepare(query).all(...params);
-        res.json(comments.map(withoutRequestData));
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch comments' });
-    }
+    const comments = db.prepare(query).all(...params);
+    res.json(comments.map(withoutRequestData));
 });
 
 router.patch('/comments/:id', async (req, res) => {
@@ -493,43 +450,38 @@ router.patch('/comments/:id', async (req, res) => {
         return res.status(400).json({ error: 'Name and content are required' });
     }
 
-    try {
-        const site = db.prepare(`
-            SELECT d.* FROM comments c JOIN domains d ON d.id = c.domain_id
-            WHERE c.id = ? AND d.admin_id = ?
-        `).get(req.params.id, req.adminId);
-        if (!site) return res.status(404).json({ error: 'Comment not found or unauthorized' });
+    const site = db.prepare(`
+        SELECT d.* FROM comments c JOIN domains d ON d.id = c.domain_id
+        WHERE c.id = ? AND d.admin_id = ?
+    `).get(req.params.id, req.adminId);
+    if (!site) return res.status(404).json({ error: 'Comment not found or unauthorized' });
 
-        const prepared = await prepareComment({ site, raw: content, by: 'admin' });
-        const cleanHtml = prepared.content;
-        const now = Date.now();
-        const ts = created_at ? parseInt(created_at) : null;
-        const nameVal  = name.trim();
-        const emailVal = email ? email.trim() : '';
+    const prepared = await prepareComment({ site, raw: content, by: 'admin' });
+    const cleanHtml = prepared.content;
+    const now = Date.now();
+    const ts = created_at ? parseInt(created_at) : null;
+    const nameVal  = name.trim();
+    const emailVal = email ? email.trim() : '';
 
-        const avatarUrl = emailVal ? getGravatarUrl(emailVal) : getGravatarUrl('');
+    const avatarUrl = emailVal ? getGravatarUrl(emailVal) : getGravatarUrl('');
 
-        let info;
-        if (ts) {
-            info = db.prepare(`
-                UPDATE comments
-                SET name = ?, email = ?, avatar = ?, content = ?, content_raw = ?, render_key = ?, created_at = ?, updated_at = ?
-                WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
-            `).run(nameVal, emailVal, avatarUrl, cleanHtml, prepared.contentRaw, prepared.renderKey, ts, now, req.params.id, req.adminId);
-        } else {
-            info = db.prepare(`
-                UPDATE comments
-                SET name = ?, email = ?, avatar = ?, content = ?, content_raw = ?, render_key = ?, updated_at = ?
-                WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
-            `).run(nameVal, emailVal, avatarUrl, cleanHtml, prepared.contentRaw, prepared.renderKey, now, req.params.id, req.adminId);
-        }
-
-        if (info.changes === 0) return res.status(404).json({ error: 'Comment not found or unauthorized' });
-        res.json({ message: 'Comment updated', content: cleanHtml, avatar: avatarUrl });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to update comment' });
+    let info;
+    if (ts) {
+        info = db.prepare(`
+            UPDATE comments
+            SET name = ?, email = ?, avatar = ?, content = ?, content_raw = ?, render_key = ?, created_at = ?, updated_at = ?
+            WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
+        `).run(nameVal, emailVal, avatarUrl, cleanHtml, prepared.contentRaw, prepared.renderKey, ts, now, req.params.id, req.adminId);
+    } else {
+        info = db.prepare(`
+            UPDATE comments
+            SET name = ?, email = ?, avatar = ?, content = ?, content_raw = ?, render_key = ?, updated_at = ?
+            WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
+        `).run(nameVal, emailVal, avatarUrl, cleanHtml, prepared.contentRaw, prepared.renderKey, now, req.params.id, req.adminId);
     }
+
+    if (info.changes === 0) return res.status(404).json({ error: 'Comment not found or unauthorized' });
+    res.json({ message: 'Comment updated', content: cleanHtml, avatar: avatarUrl });
 });
 
 // The comment and its site, if the comment belongs to one of this admin's sites.
@@ -546,117 +498,98 @@ function ownedComment(id, adminId) {
 // Approving a comment also takes it out of spam. Unapproving holds it for review.
 router.patch('/comments/:id/approve', (req, res) => {
     const approve = Boolean(req.body.is_approved);
-    try {
-        const owned = ownedComment(req.params.id, req.adminId);
-        if (!owned) return res.status(404).json({ error: 'Comment not found or unauthorized' });
-        const { row, site } = owned;
+    const owned = ownedComment(req.params.id, req.adminId);
+    if (!owned) return res.status(404).json({ error: 'Comment not found or unauthorized' });
+    const { row, site } = owned;
 
-        db.prepare('UPDATE comments SET is_approved = ?, is_spam = CASE WHEN ? THEN 0 ELSE is_spam END, updated_at = ? WHERE id = ?')
-            .run(approve ? 1 : 0, approve ? 1 : 0, Date.now(), row.id);
+    db.prepare('UPDATE comments SET is_approved = ?, is_spam = CASE WHEN ? THEN 0 ELSE is_spam END, updated_at = ? WHERE id = ?')
+        .run(approve ? 1 : 0, approve ? 1 : 0, Date.now(), row.id);
 
-        const changed = approve ? (!row.is_approved || row.is_spam) : row.is_approved;
-        if (changed) {
-            const action = approve ? (row.is_spam ? 'not-spam' : 'approve') : 'hold';
-            afterModeration(db, site, { ...row, is_approved: approve ? 1 : 0 }, action);
-        }
-
-        // A held reply emails the person it answers once it's approved, and only
-        // if their own comment is published.
-        if (approve && !row.is_approved && row.parent_id) {
-            const parent = db.prepare('SELECT id, email, post_url, is_author FROM comments WHERE id = ? AND is_deleted = 0 AND is_approved = 1 AND is_spam = 0').get(row.parent_id);
-            if (parent && !parent.is_author && parent.email && !row.is_author) {
-                sendReplyNotification(site, parent).catch(e => console.error('Notify error:', e));
-            }
-        }
-        res.json({ message: 'Comment approval status updated' });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to update comment' });
+    const changed = approve ? (!row.is_approved || row.is_spam) : row.is_approved;
+    if (changed) {
+        const action = approve ? (row.is_spam ? 'not-spam' : 'approve') : 'hold';
+        afterModeration(db, site, { ...row, is_approved: approve ? 1 : 0 }, action);
     }
+
+    // A held reply emails the person it answers once it's approved, and only
+    // if their own comment is published.
+    if (approve && !row.is_approved && row.parent_id) {
+        const parent = db.prepare('SELECT id, email, post_url, is_author FROM comments WHERE id = ? AND is_deleted = 0 AND is_approved = 1 AND is_spam = 0').get(row.parent_id);
+        if (parent && !parent.is_author && parent.email && !row.is_author) {
+            sendReplyNotification(site, parent).catch(e => console.error('Notify error:', e));
+        }
+    }
+    res.json({ message: 'Comment approval status updated' });
 });
 
 // Marking a comment as spam unpublishes it. Taking it out of spam holds it for review.
 router.patch('/comments/:id/spam', (req, res) => {
     const spam = Boolean(req.body.is_spam);
-    try {
-        const owned = ownedComment(req.params.id, req.adminId);
-        if (!owned) return res.status(404).json({ error: 'Comment not found or unauthorized' });
-        const { row, site } = owned;
+    const owned = ownedComment(req.params.id, req.adminId);
+    if (!owned) return res.status(404).json({ error: 'Comment not found or unauthorized' });
+    const { row, site } = owned;
 
-        db.prepare('UPDATE comments SET is_spam = ?, is_approved = 0, updated_at = ? WHERE id = ?')
-            .run(spam ? 1 : 0, Date.now(), row.id);
-        if (Boolean(row.is_spam) !== spam) {
-            afterModeration(db, site, { ...row, is_approved: 0, is_spam: spam ? 1 : 0 }, spam ? 'spam' : 'not-spam');
-        }
-        res.json({ message: spam ? 'Marked as spam' : 'Moved out of spam' });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to update comment' });
+    db.prepare('UPDATE comments SET is_spam = ?, is_approved = 0, updated_at = ? WHERE id = ?')
+        .run(spam ? 1 : 0, Date.now(), row.id);
+    if (Boolean(row.is_spam) !== spam) {
+        afterModeration(db, site, { ...row, is_approved: 0, is_spam: spam ? 1 : 0 }, spam ? 'spam' : 'not-spam');
     }
+    res.json({ message: spam ? 'Marked as spam' : 'Moved out of spam' });
 });
 
 router.patch('/comments/:id/pin', (req, res) => {
     const { is_pinned } = req.body;
-    try {
-        const info = db.prepare(`
-            UPDATE comments 
-            SET is_pinned = ?, updated_at = ? 
-            WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
-        `).run(is_pinned ? 1 : 0, Date.now(), req.params.id, req.adminId);
+    const info = db.prepare(`
+        UPDATE comments 
+        SET is_pinned = ?, updated_at = ? 
+        WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
+    `).run(is_pinned ? 1 : 0, Date.now(), req.params.id, req.adminId);
 
-        if (info.changes === 0) {
-            return res.status(404).json({ error: 'Comment not found or unauthorized' });
-        }
-        res.json({ message: 'Comment pin status updated' });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to update comment' });
+    if (info.changes === 0) {
+        return res.status(404).json({ error: 'Comment not found or unauthorized' });
     }
+    res.json({ message: 'Comment pin status updated' });
 });
 
 router.get('/search', (req, res) => {
     const { q } = req.query;
+    if (q !== undefined && typeof q !== 'string') {
+        return res.status(400).json({ error: 'Search for one piece of text' });
+    }
     if (!q || q.trim().length < 2) {
         return res.json([]);
     }
     const term = `%${q.trim()}%`;
-    try {
-        const results = db.prepare(`
-            SELECT c.*, d.domain
-            FROM comments c
-            JOIN domains d ON c.domain_id = d.id
-            WHERE d.admin_id = ?
-              AND c.is_deleted = 0
-              AND (c.content_raw LIKE ? OR c.name LIKE ? OR c.email LIKE ? OR c.post_url LIKE ?)
-            ORDER BY c.created_at DESC
-            LIMIT 50
-        `).all(req.adminId, term, term, term, term);
-        res.json(results.map(withoutRequestData));
-    } catch (err) {
-        res.status(500).json({ error: 'Search failed' });
-    }
+    const results = db.prepare(`
+        SELECT c.*, d.domain
+        FROM comments c
+        JOIN domains d ON c.domain_id = d.id
+        WHERE d.admin_id = ?
+          AND c.is_deleted = 0
+          AND (c.content_raw LIKE ? OR c.name LIKE ? OR c.email LIKE ? OR c.post_url LIKE ?)
+        ORDER BY c.created_at DESC
+        LIMIT 50
+    `).all(req.adminId, term, term, term, term);
+    res.json(results.map(withoutRequestData));
 });
 
 router.delete('/comments/:id', (req, res) => {
-    try {
-        // The row stays, so replies keep their place and a repeated import doesn't
-        // bring the comment back, but everything the commenter wrote is wiped.
-        const info = db.prepare(`
-            UPDATE comments
-            SET is_deleted = 1, name = '', email = '', avatar = NULL, content = '', content_raw = '', updated_at = ?
-            WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
-        `).run(Date.now(), req.params.id, req.adminId);
+    // The row stays, so replies keep their place and a repeated import doesn't
+    // bring the comment back, but everything the commenter wrote is wiped.
+    const info = db.prepare(`
+        UPDATE comments
+        SET is_deleted = 1, name = '', email = '', avatar = NULL, content = '', content_raw = '', updated_at = ?
+        WHERE id = ? AND domain_id IN (SELECT id FROM domains WHERE admin_id = ?)
+    `).run(Date.now(), req.params.id, req.adminId);
 
-        if (info.changes === 0) {
-            return res.status(404).json({ error: 'Comment not found or unauthorized' });
-        }
-        clearRequestData(db, req.params.id);
-        res.json({ message: 'Comment deleted successfully' });
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to delete comment' });
+    if (info.changes === 0) {
+        return res.status(404).json({ error: 'Comment not found or unauthorized' });
     }
+    clearRequestData(db, req.params.id);
+    res.json({ message: 'Comment deleted successfully' });
 });
+
+router.use(jsonErrors);
 
 return router;
 }
-
-export default buildAdminRouter(defaultDb);

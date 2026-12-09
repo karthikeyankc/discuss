@@ -39,3 +39,16 @@ test('the compressed copies match the files they were made from', () => {
         assert.ok(zlib.gunzipSync(gz).equals(original), `${file}.gz is stale, run npm run build`);
     }
 });
+
+// The landing page and the README call the widget 10 KB, gzipped at level 9 as
+// `npm run bundle-size` measures it. Past 10.5 KiB that's no longer true, so
+// growing the widget means trimming it or changing that copy, and then this budget.
+const WIDGET_BUDGET = 10_752;
+
+test('the widget stays within its size budget', () => {
+    const sizes = ['client.js', 'client.css'].map(f =>
+        zlib.gzipSync(fs.readFileSync(new URL(`../public/${f}`, import.meta.url)), { level: 9 }).length);
+    const total = sizes[0] + sizes[1];
+    assert.ok(total <= WIDGET_BUDGET,
+        `The widget is ${total} bytes gzipped (client.js ${sizes[0]}, client.css ${sizes[1]}), over its budget of ${WIDGET_BUDGET}.`);
+});

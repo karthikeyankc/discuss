@@ -1,4 +1,3 @@
-import defaultDb from '../db/index.js';
 
 export function buildCorsMiddleware(db) {
     return function dynamicCors(req, res, next) {
@@ -46,5 +45,3 @@ export function buildCorsMiddleware(db) {
         next();
     };
 }
-
-export const dynamicCors = buildCorsMiddleware(defaultDb);

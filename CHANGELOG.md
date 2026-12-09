@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.1] - 2026-12-09
+
+### Changed
+- **Database upgrades are all or nothing**: the upgrade that runs on every start now happens in one transaction. If it fails, Discuss stops with a FATAL line naming the database and the reason, and the database is left exactly as it was. Before, each step's error was swallowed, so a full disk or a locked file could leave a half-upgraded database that failed later in confusing ways. The fixes to old rows (thread keys, lowercase domains) now run once instead of on every start.
+- **API errors are JSON**: every error from `/api`, including a malformed or oversized body and an unknown path, answers JSON, so the widget and the dashboard show the message instead of "Network error". Unexpected server errors are logged with the request that caused them. Before, most were answered with a 500 and left nothing in the logs.
+- **A size budget for the widget**: a test fails once the widget passes 10.5 KB gzipped, so the 10 KB on the landing page and in the README stays true.
+
+### Fixed
+- **Home page comments in imports**: a Disqus or WordPress comment on a site's home page was skipped as having no page address. It now goes to the home page's thread, where the widget looks for it. Import the same file again to add them. Comments already imported are skipped.
+- **Requests the server couldn't read**, such as a post that isn't JSON, a login with no body, a search with two `q` values, or a blocked word that isn't text, get a 400 instead of a 500.
+
 ## [0.8.0] - 2026-12-09
 
 ### Changed

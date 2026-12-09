@@ -1,5 +1,4 @@
 import express from 'express';
-import defaultDb from '../../db/index.js';
 import { prepareComment, pluginsFor } from '../../lib/comment-pipeline.js';
 import { getPluginHost } from '../../lib/plugins/host.js';
 import { requestColumns } from '../../lib/moderation.js';
@@ -12,6 +11,7 @@ import { verifyAdminToken } from '../../middleware/auth.js';
 import { checkCommentInput } from '../../lib/comment-input.js';
 import { normaliseThreadKey, threadLink } from '../../lib/thread-link.js';
 import { trustsAdminCookie } from '../../lib/origins.js';
+import { jsonErrors } from '../../middleware/errors.js';
 
 const envNumber = (name, fallback) => {
     const n = parseInt(process.env[name], 10);
@@ -111,18 +111,14 @@ router.get('/', (req, res) => {
         return res.status(403).json({ error: 'Unauthorized domain' });
     }
 
-    try {
-        const comments = db.prepare(`
-            SELECT id, name, avatar, content, content_raw, created_at, edited_at, parent_id, reply_count, is_pinned, is_author
-            FROM comments
-            WHERE post_url = ? AND domain_id = ? AND is_approved = 1 AND is_deleted = 0
-            ORDER BY is_pinned DESC, created_at ASC
-        `).all(post_url, domain.id);
+    const comments = db.prepare(`
+        SELECT id, name, avatar, content, content_raw, created_at, edited_at, parent_id, reply_count, is_pinned, is_author
+        FROM comments
+        WHERE post_url = ? AND domain_id = ? AND is_approved = 1 AND is_deleted = 0
+        ORDER BY is_pinned DESC, created_at ASC
+    `).all(post_url, domain.id);
 
-        res.json(comments);
-    } catch (err) {
-        res.status(500).json({ error: 'Failed to fetch comments' });
-    }
+    res.json(comments);
 });
 
 router.post('/', ...limiters.post, async (req, res) => {
@@ -157,104 +153,99 @@ router.post('/', ...limiters.post, async (req, res) => {
         }
     }
 
-    try {
-        let isAuthor = 0;
-        let finalAvatar = getGravatarUrl(email);
+    let isAuthor = 0;
+    let finalAvatar = getGravatarUrl(email);
 
-        const adminId = trustsAdminCookie(req, domain) ? verifyAdminToken(db, req.cookies?.admin_token) : null;
-        if (adminId) {
-            try {
-                if (adminId === domain.admin_id) {
-                    isAuthor = 1;
-                    const adminProfile = db.prepare('SELECT email, avatar_url FROM admins WHERE id = ?').get(adminId);
-                    if (adminProfile && adminProfile.avatar_url) {
-                        finalAvatar = adminProfile.avatar_url;
-                    } else if (adminProfile) {
-                        finalAvatar = getGravatarUrl(adminProfile.email);
-                    }
+    const adminId = trustsAdminCookie(req, domain) ? verifyAdminToken(db, req.cookies?.admin_token) : null;
+    if (adminId) {
+        try {
+            if (adminId === domain.admin_id) {
+                isAuthor = 1;
+                const adminProfile = db.prepare('SELECT email, avatar_url FROM admins WHERE id = ?').get(adminId);
+                if (adminProfile && adminProfile.avatar_url) {
+                    finalAvatar = adminProfile.avatar_url;
+                } else if (adminProfile) {
+                    finalAvatar = getGravatarUrl(adminProfile.email);
                 }
-            } catch (err) {}
-        }
-
-        const pId = parseInt(parent_id, 10) || 0;
-
-        // A reply has to answer a comment in the same thread on the same site.
-        // A reply has to answer a published comment, so a held or spam comment
-        // can't be used to send mail. The site owner can reply to anything.
-        if (pId > 0) {
-            const parent = db.prepare(`
-                SELECT id FROM comments WHERE id = ? AND domain_id = ? AND post_url = ? AND is_deleted = 0
-                  AND (? OR (is_approved = 1 AND is_spam = 0))
-            `).get(pId, domain.id, post_url, isAuthor);
-            if (!parent) {
-                return res.status(400).json({ error: 'The comment you replied to no longer exists' });
             }
+        } catch (err) {}
+    }
+
+    const pId = parseInt(parent_id, 10) || 0;
+
+    // A reply has to answer a comment in the same thread on the same site.
+    // A reply has to answer a published comment, so a held or spam comment
+    // can't be used to send mail. The site owner can reply to anything.
+    if (pId > 0) {
+        const parent = db.prepare(`
+            SELECT id FROM comments WHERE id = ? AND domain_id = ? AND post_url = ? AND is_deleted = 0
+              AND (? OR (is_approved = 1 AND is_spam = 0))
+        `).get(pId, domain.id, post_url, isAuthor);
+        if (!parent) {
+            return res.status(400).json({ error: 'The comment you replied to no longer exists' });
         }
+    }
 
-        const plugins = pluginsFor(domain);
-        const request = requestDetails(req, plugins);
-        const prepared = await prepareComment({
-            site: domain,
-            raw: content,
-            by: isAuthor ? 'admin' : 'visitor',
-            comment: { name, email, postUrl: post_url, permalink: threadLink(domain, post_url), parentId: pId },
-            request,
-            plugins,
-        });
-        if (prepared.verdict === 'reject') {
-            return res.status(400).json({ error: prepared.message });
-        }
-        if (!prepared.contentRaw) {
-            return res.status(400).json({ error: 'Name, content, and post_url are required' });
-        }
-        const cleanHtml = prepared.content;
-        const now = Date.now();
-        const isApproved = prepared.verdict === 'allow' ? 1 : 0;
-        const isSpam = prepared.verdict === 'spam' ? 1 : 0;
-        const [requestIp, requestUa, requestReferrer] = requestColumns(plugins, request);
+    const plugins = pluginsFor(domain);
+    const request = requestDetails(req, plugins);
+    const prepared = await prepareComment({
+        site: domain,
+        raw: content,
+        by: isAuthor ? 'admin' : 'visitor',
+        comment: { name, email, postUrl: post_url, permalink: threadLink(domain, post_url), parentId: pId },
+        request,
+        plugins,
+    });
+    if (prepared.verdict === 'reject') {
+        return res.status(400).json({ error: prepared.message });
+    }
+    if (!prepared.contentRaw) {
+        return res.status(400).json({ error: 'Name, content, and post_url are required' });
+    }
+    const cleanHtml = prepared.content;
+    const now = Date.now();
+    const isApproved = prepared.verdict === 'allow' ? 1 : 0;
+    const isSpam = prepared.verdict === 'spam' ? 1 : 0;
+    const [requestIp, requestUa, requestReferrer] = requestColumns(plugins, request);
 
-        const info = db.prepare(`
-            INSERT INTO comments (name, email, avatar, content, content_raw, render_key, created_at, updated_at, parent_id, post_url, domain_id, is_author, is_approved, is_spam, moderation_reason, request_ip, request_ua, request_referrer)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(name, email, finalAvatar, cleanHtml, prepared.contentRaw, prepared.renderKey, now, now, pId, post_url, domain.id, isAuthor, isApproved, isSpam, prepared.reason, requestIp, requestUa, requestReferrer);
+    const info = db.prepare(`
+        INSERT INTO comments (name, email, avatar, content, content_raw, render_key, created_at, updated_at, parent_id, post_url, domain_id, is_author, is_approved, is_spam, moderation_reason, request_ip, request_ua, request_referrer)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(name, email, finalAvatar, cleanHtml, prepared.contentRaw, prepared.renderKey, now, now, pId, post_url, domain.id, isAuthor, isApproved, isSpam, prepared.reason, requestIp, requestUa, requestReferrer);
 
-        // If parent_id, update reply count
-        if (pId > 0) {
-            db.prepare('UPDATE comments SET reply_count = reply_count + 1 WHERE id = ?').run(pId);
-        }
+    // If parent_id, update reply count
+    if (pId > 0) {
+        db.prepare('UPDATE comments SET reply_count = reply_count + 1 WHERE id = ?').run(pId);
+    }
 
-        const newId = info.lastInsertRowid;
-        const editToken = crypto.createHmac('sha256', JWT_SECRET)
-            .update(`${newId}:${now}`)
-            .digest('hex');
-        res.status(201).json({ id: newId, editToken, status: isApproved ? 'published' : 'pending' });
+    const newId = info.lastInsertRowid;
+    const editToken = crypto.createHmac('sha256', JWT_SECRET)
+        .update(`${newId}:${now}`)
+        .digest('hex');
+    res.status(201).json({ id: newId, editToken, status: isApproved ? 'published' : 'pending' });
 
-        // Fire notifications asynchronously — don't block the response
-        const newComment = { id: newId, name, content: cleanHtml, post_url, parent_id: pId };
-        const isReply = pId > 0;
+    // Fire notifications asynchronously — don't block the response
+    const newComment = { id: newId, name, content: cleanHtml, post_url, parent_id: pId };
+    const isReply = pId > 0;
 
-        // Spam is filed quietly. Nobody gets an email about it.
-        if (isSpam) return;
+    // Spam is filed quietly. Nobody gets an email about it.
+    if (isSpam) return;
 
-        // The site owner hears about every comment, replies between visitors
-        // included, and replies to their own comments under its own setting.
-        const parent = isReply
-            ? db.prepare('SELECT id, email, post_url, is_author, is_approved, is_spam FROM comments WHERE id = ?').get(pId)
-            : null;
-        if (isAuthor) {
-            // The owner doesn't need an email about their own comment.
-        } else if (parent?.is_author) {
-            if (domain.notify_on_reply) sendCommentNotification(domain, newComment, { isReply: true }).catch(e => console.error('Notify error:', e));
-        } else if (domain.notify_on_comment) {
-            sendCommentNotification(domain, newComment, { isReply: false }).catch(e => console.error('Notify error:', e));
-        }
-        // The commenter being answered hears only about a published reply to their published comment.
-        if (isApproved && parent && !parent.is_author && parent.is_approved && !parent.is_spam && parent.email) {
-            sendReplyNotification(domain, parent).catch(e => console.error('Notify error:', e));
-        }
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Failed to post comment' });
+    // The site owner hears about every comment, replies between visitors
+    // included, and replies to their own comments under its own setting.
+    const parent = isReply
+        ? db.prepare('SELECT id, email, post_url, is_author, is_approved, is_spam FROM comments WHERE id = ?').get(pId)
+        : null;
+    if (isAuthor) {
+        // The owner doesn't need an email about their own comment.
+    } else if (parent?.is_author) {
+        if (domain.notify_on_reply) sendCommentNotification(domain, newComment, { isReply: true }).catch(e => console.error('Notify error:', e));
+    } else if (domain.notify_on_comment) {
+        sendCommentNotification(domain, newComment, { isReply: false }).catch(e => console.error('Notify error:', e));
+    }
+    // The commenter being answered hears only about a published reply to their published comment.
+    if (isApproved && parent && !parent.is_author && parent.is_approved && !parent.is_spam && parent.email) {
+        sendReplyNotification(domain, parent).catch(e => console.error('Notify error:', e));
     }
 });
 
@@ -343,7 +334,7 @@ router.get('/config', (req, res) => {
     });
 });
 
+router.use(jsonErrors);
+
 return router;
 }
-
-export default buildCommentsRouter(defaultDb);

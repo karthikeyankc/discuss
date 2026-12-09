@@ -1,17 +1,12 @@
 import Database from 'better-sqlite3';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import argon2 from 'argon2';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const schema = fs.readFileSync(path.join(__dirname, '../../src/db/schema.sql'), 'utf8');
+import { migrate } from '../../src/db/migrate.js';
 
 export function createTestDb() {
     const db = new Database(':memory:');
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
-    db.exec(schema);
+    migrate(db);
     return db;
 }
 

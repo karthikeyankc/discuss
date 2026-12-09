@@ -6,7 +6,7 @@ This is the plan for plugins in Discuss. It's built in phases, and each phase is
 
 Most Discuss sites don't need math in comments or highlighted code, and the people who do shouldn't have to wait for core to grow them. Issue #25 asked for both. Spam filtering through Akismet and likes and reactions are the next things a comment system usually grows. Putting each one in core would make every server heavier for the people who don't want it.
 
-Two things don't change when a site turns plugins on. Reading a thread stays one database query with no plugin code in it, and the widget stays under its 20 KB budget.
+Two things don't change when a site turns plugins on. Reading a thread stays one database query with no plugin code in it, and the widget stays within its size budget.
 
 ## The phases
 
@@ -135,7 +135,7 @@ Likes and reactions come as an official engagement plugin. It's the first plugin
 
 Removing a plugin keeps its data. Deleting the data is a separate action that shows how much will be deleted.
 
-Since v0.8.0 the widget is about 10 KB, so it has roughly 10 KB of its 20 KB budget left. Issue #20 moved the widget from inline styles to classes in v0.8.0, so slots and buttons are styled with classes from the start.
+Since v0.8.0 the widget is about 10 KB, and a test holds it under 10.5 KB, so anything a plugin adds to the widget has to be paid for by trimming something else. Issue #20 moved the widget from inline styles to classes in v0.8.0, so slots and buttons are styled with classes from the start.
 
 ## Phase 3, the index and installing from the dashboard
 

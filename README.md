@@ -3,7 +3,7 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-331%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-341%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-139%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
@@ -963,7 +963,7 @@ sudo systemctl start discuss
 sudo systemctl status discuss
 ```
 
-Schema migrations run automatically on startup. No manual SQL is needed.
+Schema migrations run automatically on startup. No manual SQL is needed. If one fails, Discuss stops with a FATAL line and leaves the database as it was.
 
 discuss folds the `-wal` file into `discuss.db` when it stops and when it starts. Versions up to v0.5.8 don't, so on those, or to back up without stopping discuss, use SQLite's own copy, which includes the `-wal` file.
 
@@ -972,6 +972,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 ```
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
+
+### v0.8.1
+
+**Fix:** comments on a site's home page are no longer skipped when importing from Disqus or WordPress. Import the same file again to add them. API errors now come back as JSON, so the widget and the dashboard show the real message.
+
+**Check:** the database upgrade on start is now all or nothing. If Discuss stops with a FATAL line, the database is unchanged. See the [upgrading guide](docs/upgrading.md#upgrading-to-v081).
 
 ### v0.8.0
 

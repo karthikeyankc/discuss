@@ -1,17 +1,13 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'crypto';
-import express from 'express';
-import cookieParser from 'cookie-parser';
 import { fileURLToPath } from 'url';
 import { createTestDb, seedTestDb } from './helpers/db.js';
 
 process.env.JWT_SECRET = 'test-secret-for-security-tests';
 process.env.NODE_ENV = 'test';
 
-const { buildCommentsRouter } = await import('../src/routes/api/comments.js');
-const { buildAdminRouter } = await import('../src/routes/api/admin.js');
-const { generateToken } = await import('../src/middleware/auth.js');
+const { startApp } = await import('./helpers/http.js');
 const { _setTransportForTest, _resetMailLimitsForTest } = await import('../src/lib/mailer.js');
 const { threadLink, normaliseThreadKey } = await import('../src/lib/thread-link.js');
 const { isSingleEmail } = await import('../src/lib/email-address.js');
@@ -24,24 +20,13 @@ _setTransportForTest(() => ({ sendMail: async opts => { sent.push(opts); return 
 after(() => setPluginHost(null));
 
 async function serve({ limits } = {}) {
-    const db = createTestDb();
-    const { adminId, domainId } = await seedTestDb(db);
-    const app = express();
-    app.use(express.json());
-    app.use(cookieParser());
-    app.use('/api/comments', buildCommentsRouter(db, { limits }));
-    app.use('/api/admin', buildAdminRouter(db));
-    const server = await new Promise(resolve => { const s = app.listen(0, () => resolve(s)); });
-    const base = `http://127.0.0.1:${server.address().port}/api`;
-    const cookie = `admin_token=${generateToken(adminId)}`;
-    const json = { 'Content-Type': 'application/json' };
-    const visitor = { ...json, Origin: 'https://example.com' };
-    const admin = { ...json, Cookie: cookie, 'Sec-Fetch-Site': 'same-origin' };
-    const call = async (method, path, body, headers = visitor) => {
-        const res = await fetch(base + path, { method, headers, body: body && JSON.stringify(body) });
-        return { status: res.status, body: await res.json().catch(() => null), headers: res.headers };
+    const app = await startApp({ limits: limits !== false });
+    const port = new URL(app.origin).port;
+    return {
+        ...app,
+        call: (method, path, body, headers) => app.call(method, '/api' + path, body, headers),
+        server: { close: () => { app.close(); }, address: () => ({ port }) },
     };
-    return { db, adminId, domainId, server, call, admin, visitor, cookie };
 }
 
 const post = (extra = {}) => ({ name: 'Ann', content: 'Hello', post_url: '/p', ...extra });

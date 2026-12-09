@@ -1,5 +1,14 @@
 # Upgrading
 
+## Upgrading to v0.8.1
+
+Nothing to do for most installs. Back up the database as usual before you restart.
+
+- **If Discuss won't start** after the upgrade and the log has a FATAL line about upgrading the database, the database hasn't been changed. Fix what the line names, such as disk space or file permissions, and start again.
+- **Imported home page comments.** If you imported from Disqus or WordPress, comments on your home page were skipped. Import the same file again from the dashboard's Import tab to add them. Comments already imported are skipped.
+
+---
+
 ## Upgrading to v0.8.0
 
 This release restyles the widget with plain CSS and moves the brand palette from JavaScript into `client.css`. The widget looks the same with the default colours, and nothing changes in the database.

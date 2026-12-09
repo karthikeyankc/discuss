@@ -1,6 +1,7 @@
 import { Readable } from 'stream';
 import { prepareComment } from '../comment-pipeline.js';
 import { getGravatarUrl } from '../gravatar.js';
+import { normaliseThreadKey } from '../thread-link.js';
 import { parseDisqus } from './disqus.js';
 import { parseWordPress } from './wordpress.js';
 
@@ -36,11 +37,12 @@ async function* pieces(buffer, size = 64 * 1024) {
 }
 
 // The thread a comment belongs to, as Discuss stores it: the page's path with
-// trailing slashes removed. Comments for another domain's copy of the same page
-// land on the same thread, which is what moving a blog to a new domain needs.
+// trailing slashes removed, and "/" for the home page. Comments for another
+// domain's copy of the same page land on the same thread, which is what moving
+// a blog to a new domain needs.
 export function threadPath(url) {
     try {
-        return new URL(url).pathname.replace(/\/+$/, '');
+        return normaliseThreadKey(new URL(url).pathname);
     } catch {
         return '';
     }

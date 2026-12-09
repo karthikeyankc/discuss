@@ -28,6 +28,9 @@ test('detectFormat tells Disqus and WordPress exports apart', () => {
 test('threadPath keeps only the path, without trailing slashes', () => {
     assert.equal(threadPath('https://old.example.org/posts/a/?utm=x#c1'), '/posts/a');
     assert.equal(threadPath('not a url'), '');
+    // The home page is "/", as the widget stores it, so its comments aren't skipped.
+    assert.equal(threadPath('https://old.example.org/'), '/');
+    assert.equal(threadPath('https://old.example.org'), '/');
 });
 
 test('a dry run reports what it would import and writes nothing', async () => {
