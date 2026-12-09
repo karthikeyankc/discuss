@@ -47,7 +47,7 @@ Isso is maintained. It released 0.14.0 on 26 March 2026, and its last commit was
 | Where comments live | Your server | Disqus | GitHub Discussions | Your server | Your server | Your server | Your server | Hyvor |
 | What it needs to run | Node.js and a SQLite file | Nothing, hosted | Nothing, GitHub app | Python and a SQLite file | One Go binary and a BoltDB file | Go and PostgreSQL for production | Go and SQLite, or MySQL or PostgreSQL | Nothing, hosted |
 | "Powered by" in the widget | None | Yes | Yes | None found | Yes | Yes | Yes, in `Artalk.js` 2.10.1 | On the cheapest plan |
-| Widget size, gzipped | 12.0 KB | 315 KB, 466 KB with recommendations | About 100 KB, 300 KB with math | 20.2 KB | 56.4 KB | 72.1 KB | 66.1 KB | 125 KB or more |
+| Widget size, gzipped | 10.5 KB | 315 KB, 466 KB with recommendations | About 100 KB, 300 KB with math | 20.2 KB | 56.4 KB | 72.1 KB | 66.1 KB | 125 KB or more |
 | Renders in your page | Yes | No, iframe | No, iframe | Yes | No, iframe | Yes | Yes | **Unverified** |
 | Ads or tracking | None | Ads on the free plan | None | None | None | None | None | None (**unverified**) |
 | Moderation | Dashboard with inbox, approve, pin, edit, search, blocked words | Dashboard | Through GitHub | Queue and a basic admin page | In the widget | Full admin UI, roles, rules | Admin dashboard | Dashboard |
@@ -65,7 +65,7 @@ Inactive projects, for a footnote. Utterances (last commit 15 Aug 2024, needs a 
 
 | System | Files counted | Gzipped |
 |---|---|---|
-| Discuss | `client.js` 6.7 KB, `client.css` 5.3 KB, as of v0.6.6. | 12.0 KB |
+| Discuss | `client.js` 5.1 KB, `client.css` 5.4 KB, as of v0.8.0. | 10.5 KB |
 | Isso | `embed.min.js` 18.6 KB, `isso.css` 1.6 KB. | 20.2 KB |
 | Remark42 | `embed.mjs`, the iframe page, `remark.mjs` 43.3 KB, and two stylesheets. | 56.4 KB |
 | Artalk | `Artalk.js` 59.4 KB, `Artalk.css` 6.8 KB, from unpkg. | 66.1 KB |
