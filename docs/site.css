@@ -31,7 +31,7 @@
 
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --page: 1120px;
+  --page: 1320px;
 }
 @supports (corner-shape: squircle) {
   :root { --r-xs: 6px; --r-sm: 9px; --r-md: 15px; --r-lg: 21px; }
@@ -87,7 +87,6 @@ p { margin: 0; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 200; background: var(--bg); padding: 0.5rem 0.75rem; }
 
 .wrap { max-width: var(--page); margin: 0 auto; padding: 0 1.5rem; }
-.wrap-wide { max-width: 1320px; }
 .lede { font-size: 1.1875rem; line-height: 1.55; color: var(--muted); max-width: 40rem; margin-top: 1.25rem; }
 
 /* Header */
@@ -185,18 +184,42 @@ p { margin: 0; }
 .principle h3 { margin-top: 1.25rem; }
 .principle p { margin-top: 0.5rem; color: var(--muted); max-width: 30rem; }
 
+/* Bands. Every other section takes a soft tint of one bento hue. Setting --bg
+   keeps sticky table cells and other filled boxes matching the band. */
+.band { --bg: oklch(0.975 0.016 var(--hue)); --surface: oklch(0.95 0.025 var(--hue)); --rule: oklch(0.9 0.025 var(--hue)); background: var(--bg); }
+.dark .band { --bg: oklch(0.185 0.02 var(--hue)); --surface: oklch(0.22 0.025 var(--hue)); --rule: oklch(0.29 0.025 var(--hue)); }
+.section.band, .band + .section, .band + .closing, .section + .band { border-top-color: transparent; }
+
 /* Live */
-.live { background: var(--surface); }
-.live-grid { display: grid; grid-template-columns: 1fr; gap: 3rem; }
-@media (min-width: 960px) { .live-grid { grid-template-columns: 4fr 7fr; gap: 4rem; } .live-intro { position: sticky; top: 6rem; align-self: start; } }
+.live-intro { max-width: 44rem; }
 .live-intro p { color: var(--muted); margin-top: 1.25rem; }
-.live .live-intro { max-width: 44rem; }
-.threads { list-style: none; margin: 1rem 0 0; padding: 0; border-top: 1px solid var(--rule-strong); }
-.threads li { border-bottom: 1px solid var(--rule-strong); }
-.threads a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; color: var(--text); text-decoration: none; font-size: 0.9375rem; }
-.threads a:hover { color: var(--accent); }
-.threads a span:last-child { color: var(--muted); flex-shrink: 0; }
-.live-intro .threads-label { margin-top: 2.5rem; font-size: 0.9375rem; }
+.threads { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .threads { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1040px) { .threads { grid-template-columns: repeat(4, 1fr); } }
+.thread-card {
+  --card-bg: oklch(0.955 0.03 var(--hue));
+  --card-ink: oklch(0.24 0.04 var(--hue));
+  --card-text: oklch(0.4 0.06 var(--hue));
+  --card-swatch: oklch(0.55 0.17 var(--hue));
+}
+.dark .thread-card {
+  --card-bg: oklch(0.255 0.035 var(--hue));
+  --card-ink: oklch(0.97 0.01 var(--hue));
+  --card-text: oklch(0.84 0.04 var(--hue));
+  --card-swatch: oklch(0.72 0.14 var(--hue));
+}
+.thread-card a {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; height: 100%;
+  padding: 1.5rem; border-radius: 20px; background: var(--card-bg); text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.thread-card a:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px oklch(0.3 0.06 var(--hue) / 0.35); }
+.thread-card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .thread-card a { transition: none; } .thread-card a:hover { transform: none; } }
+.thread-q { font-size: 1.125rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; color: var(--card-ink); text-wrap: balance; }
+.thread-q::after { content: " →"; font-weight: 400; }
+.thread-setup { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; color: var(--card-text); }
+.swatch { flex-shrink: 0; width: 0.9rem; height: 0.9rem; border-radius: 4px; background: var(--card-swatch); }
 #discuss-comments { min-height: 24rem; }
 
 /* Features, as a bento grid. Each tile has its own flat tint, and its screenshot
@@ -344,10 +367,10 @@ table.compare:not(.collapsed), html:not(.js) table.compare { min-width: 1500px; 
   transform: translateY(-70%) rotate(45deg); transition: transform 0.15s;
 }
 .faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
-.faq details p { padding: 0 2.5rem 1.5rem 0; color: var(--muted); }
+.faq details p { max-width: 48rem; padding: 0 2.5rem 1.5rem 0; color: var(--muted); }
 
 /* Closing */
-.closing { padding: 7rem 0; border-top: 1px solid var(--rule); background: var(--surface); }
+.closing { padding: 7rem 0; border-top: 1px solid var(--rule); }
 .closing h2 { max-width: 16ch; }
 .closing .maker { margin-top: 3rem; max-width: 40rem; font-size: 0.9375rem; color: var(--muted); }
 

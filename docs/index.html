@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Self-hosted comments without ads or GitHub logins | Discuss</title>
-  <meta name="description" content="Discuss is a free, open-source comment system for Hugo, Astro, Jekyll, and any site. A 10 KB widget, no ads, no sign-up to comment, and it runs on your own server.">
+  <title>Discuss Comment System | Ultra-lightweight and fast self-hosted comments</title>
+  <meta name="description" content="Discuss is a free, open-source, self-hosted comment system for Hugo, Astro, Jekyll, and any site. A 10 KB widget with no ads, and no GitHub login to comment.">
   <link rel="canonical" href="https://karthikeyankc.github.io/discuss/">
   <meta name="google-site-verification" content="I4idNPbBQwSc58kGUF7-mtoghYk1fVZjSuNBeEK7W-M" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -15,8 +15,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://karthikeyankc.github.io/discuss/">
   <meta property="og:site_name" content="Discuss Comment System">
-  <meta property="og:title" content="Self-hosted comments without ads or GitHub logins | Discuss">
-  <meta property="og:description" content="Discuss is a free, open-source comment system for Hugo, Astro, Jekyll, and any site. A 10 KB widget, no ads, no sign-up to comment, and it runs on your own server.">
+  <meta property="og:title" content="Discuss Comment System | Ultra-lightweight and fast self-hosted comments">
+  <meta property="og:description" content="Discuss is a free, open-source, self-hosted comment system for Hugo, Astro, Jekyll, and any site. A 10 KB widget with no ads, and no GitHub login to comment.">
   <meta property="og:image" content="https://karthikeyankc.github.io/discuss/features/inbox.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -120,10 +120,10 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <h1>Self-hosted comments without ads or <span class="nowrap">GitHub logins</span></h1>
+        <h1>Ultra-lightweight and fast <span class="nowrap">self-hosted</span> comment system</h1>
         <div class="hero-grid">
           <div>
-            <p class="lede">Discuss is an open-source comment system you run on your own server. Paste three lines into your Hugo, Astro, Jekyll, or plain HTML site, and readers can comment with just a name. The widget adds 10&nbsp;KB to the page, and you moderate every site from one dashboard.</p>
+            <p class="lede">Discuss is an open-source comment system you run on your own server. Paste three lines into your Hugo, Astro, Jekyll, or plain HTML site, and readers can comment with just a name, with no GitHub account needed. The widget adds 10&nbsp;KB to the page, and you moderate every site from one dashboard.</p>
             <div class="actions">
               <a class="button" href="https://github.com/karthikeyankc/discuss#quick-start">Get started</a>
               <a class="text-link" href="#try" data-demo-tab="preview">Try it live <span aria-hidden="true">→</span></a>
@@ -168,7 +168,7 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="why-title">
+    <section class="section band" style="--hue: 200" aria-labelledby="why-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="why-title">What makes it light?</h2>
@@ -218,19 +218,18 @@
         <div class="live-intro">
           <h2 id="live-title">More demo threads</h2>
           <p>The thread at the top of this page runs on Discuss itself, so it's exactly what your readers would see. Each of these uses a different setup, and has more comments to read.</p>
-          <ul class="threads">
-            <li><a href="/discuss/unpopular-opinion.html"><span>What's your unpopular tech opinion?</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/discuss/tool-you-resisted.html"><span>What tool did you resist the longest, and then love?</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/discuss/overengineered.html"><span>What's the most overengineered thing you've seen?</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/discuss/side-project-time.html"><span>How do you structure your side project time?</span><span aria-hidden="true">→</span></a></li>
-          </ul>
         </div>
-
+        <ul class="threads">
+          <li class="thread-card" style="--hue: 258"><a href="/discuss/unpopular-opinion.html"><span class="thread-q">What's your unpopular tech opinion?</span><span class="thread-setup"><span class="swatch" aria-hidden="true"></span>The default embed, with no options</span></a></li>
+          <li class="thread-card" style="--hue: 150"><a href="/discuss/tool-you-resisted.html"><span class="thread-q">What tool did you resist the longest, and then love?</span><span class="thread-setup"><span class="swatch" aria-hidden="true"></span>A green accent colour</span></a></li>
+          <li class="thread-card" style="--hue: 300"><a href="/discuss/overengineered.html"><span class="thread-q">What's the most overengineered thing you've seen?</span><span class="thread-setup"><span class="swatch" aria-hidden="true"></span>Violet, with its own title and placeholder</span></a></li>
+          <li class="thread-card" style="--hue: 25"><a href="/discuss/side-project-time.html"><span class="thread-q">How do you structure your side project time?</span><span class="thread-setup"><span class="swatch" aria-hidden="true"></span>A colour from a CSS variable, red or teal</span></a></li>
+        </ul>
       </div>
     </section>
 
     <section class="section" aria-labelledby="features-title">
-      <div class="wrap wrap-wide">
+      <div class="wrap">
         <div class="section-head">
           <h2 id="features-title">What can it do?</h2>
         </div>
@@ -267,7 +266,7 @@
           </article>
           <article class="tile tile-markdown">
             <h3>Formatting with Markdown</h3>
-            <p>Lists, links, quotes, and code. Every comment is turned into sanitised HTML before it's saved, so none can run scripts on your page.</p>
+            <p>Lists, links, quotes, code, and images from a link. Every comment is turned into sanitised HTML before it's saved, so none can run scripts on your page.</p>
             <div class="tile-shot"><img src="features/markdown.webp" width="880" height="788" loading="lazy" decoding="async" alt="A comment written in Markdown, with a numbered list, bold text, inline code, a quote, and a code block."></div>
           </article>
           <article class="tile tile-import">
@@ -306,8 +305,8 @@
       </div>
     </section>
 
-    <section class="section" id="compare" aria-labelledby="compare-title">
-      <div class="wrap wrap-wide">
+    <section class="section band" style="--hue: 258" id="compare" aria-labelledby="compare-title">
+      <div class="wrap">
         <div class="section-head">
           <h2 id="compare-title">How does it compare?</h2>
           <p class="lede">Most comment tools make you pick a trade-off. Disqus is free if your readers put up with its ads. giscus and utterances have no ads, but every commenter needs a GitHub account. The self-hosted ones have neither, and you run a server instead. Discuss is one of those, and it tries to make the server the easy part.</p>
@@ -533,7 +532,7 @@
       </div>
     </section>
 
-    <section class="section" id="faq" aria-labelledby="faq-title">
+    <section class="section band" style="--hue: 150" id="faq" aria-labelledby="faq-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="faq-title">Frequently asked questions</h2>
@@ -591,7 +590,7 @@
       </div>
     </section>
 
-    <section class="closing" aria-labelledby="closing-title">
+    <section class="closing band" style="--hue: 300" aria-labelledby="closing-title">
       <div class="wrap">
         <h2 id="closing-title">Set up Discuss on your own server.</h2>
         <p class="lede">Install it anywhere Node.js 22 runs, add your domain in the dashboard, and paste the embed code into your pages.</p>
