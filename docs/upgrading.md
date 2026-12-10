@@ -1,5 +1,14 @@
 # Upgrading
 
+## Upgrading to v0.8.2
+
+Nothing to do for most installs. Back up the database as usual before you restart.
+
+- **Images in comments.** Comments can now show images from `https://` links. If your site sends its own Content Security Policy, add the hosts your commenters link to, or `https:`, to its `img-src`, or the images won't load. The dashboard already allows them. Comments posted before the upgrade show their images once they're edited.
+- **Remembered commenters.** The widget keeps a commenter's name and email in their browser, in `localStorage` for your site, and fills them in next time. If your privacy policy doesn't cover that, pass `remember: false` to `new DiscussWidget`.
+
+---
+
 ## Upgrading to v0.8.1
 
 Nothing to do for most installs. Back up the database as usual before you restart.

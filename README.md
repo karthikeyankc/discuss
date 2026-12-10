@@ -974,6 +974,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.8.2
+
+**New:** comments can show images from `https://` links, written in Markdown. Returning commenters find their name and email already filled in, kept only in their own browser.
+
+**Check:** if your site sends its own Content Security Policy, its `img-src` has to allow the images commenters link to. To stop the widget remembering commenters, pass `remember: false` to `new DiscussWidget`. See the [upgrading guide](docs/upgrading.md#upgrading-to-v082).
+
 ### v0.8.1
 
 **Fix:** comments on a site's home page are no longer skipped when importing from Disqus or WordPress. Import the same file again to add them. API errors now come back as JSON, so the widget and the dashboard show the real message.
