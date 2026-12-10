@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Math plugin** (issue #25): an official plugin that renders TeX in comments, `$…$` inline and `$$…$$` as a block, with Temml. It renders to MathML when a comment is saved, so readers download no script and no font, and each piece keeps its TeX as an annotation. TeX that doesn't parse is shown as written, marked in red, with the reason on hover. Install it under Site Settings, then Plugins. See `plugins/math/README.md`.
+
 ## [0.8.1] - 2026-12-09
 
 ### Changed

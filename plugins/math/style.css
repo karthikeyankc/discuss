@@ -1,0 +1,51 @@
+/* Math rendered by Temml as MathML. Browsers draw MathML themselves, so these rules
+   only pick a math font and restore what Temml would otherwise do with inline styles. */
+.discuss-math-inline, .discuss-math-block {
+  font-family: "Cambria Math", "STIX Two Math", "Noto Sans Math", math;
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  direction: ltr;
+  font-feature-settings: "dtls" off;
+}
+
+/* Wide display math scrolls inside the comment instead of widening it. */
+.discuss-math-block {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0;
+}
+
+.discuss-math-mathcal { font-feature-settings: "ss01"; }
+
+/* The widget's reset zeroes every element's padding, which is the only gap
+   between matrix columns once Temml's inline styles are gone. Put back the
+   browser's own MathML default. */
+.discuss-math-inline mtd, .discuss-math-block mtd { padding: 0.5ex 0.4em; }
+
+.discuss-math-tml-right { text-align: right; }
+.discuss-math-tml-left { text-align: left; }
+
+.discuss-math-fbox, .discuss-math-tml-fbox {
+  padding: 3pt;
+  border: 1px solid;
+}
+
+.discuss-math-tml-overline {
+  padding-top: 0.1em;
+  border-top: 0.065em solid;
+}
+.discuss-math-tml-underline {
+  padding-bottom: 0.1em;
+  border-bottom: 0.065em solid;
+}
+
+/* TeX that didn't parse, shown as written. The reason is in its title. */
+.discuss-math-error {
+  color: light-dark(#b22222, #ff7b72);
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+  cursor: help;
+}

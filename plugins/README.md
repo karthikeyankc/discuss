@@ -9,3 +9,4 @@ How plugins work, and how to write one, is in [docs/plugins.md](../docs/plugins.
 | Plugin | What it does | Licence |
 |---|---|---|
 | [`akismet`](akismet) | Checks new and edited comments with Akismet, files spam in the dashboard's Spam view, and reports moderators' decisions back to Akismet. | AGPL-3.0 |
+| [`math`](math) | Renders TeX math in comments to MathML, written `$…$` inline and `$$…$$` as a block. | AGPL-3.0 |

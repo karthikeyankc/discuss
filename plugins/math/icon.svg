@@ -1,0 +1,59 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <defs>
+    <linearGradient id="background-grad" x1="45" y1="947" x2="1010" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#003c24" />
+      <stop offset=".49" stop-color="#00573c" />
+      <stop offset="1" stop-color="#00b294" />
+    </linearGradient>
+    <radialGradient id="background-depth" cx="456" cy="489" r="684" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#002b1b" stop-opacity=".7" />
+      <stop offset=".63" stop-color="#003d27" stop-opacity=".34" />
+      <stop offset="1" stop-color="#00432b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="upper-sweep-grad" x1="25" y1="227" x2="503" y2="-66" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#004a2c" />
+      <stop offset="1" stop-color="#0daf76" />
+    </linearGradient>
+    <linearGradient id="lower-sweep-grad" x1="657" y1="992" x2="1053" y2="778" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#003b2b" />
+      <stop offset="1" stop-color="#007e6d" />
+    </linearGradient>
+    <linearGradient id="mark-grad" x1="335" y1="295" x2="891" y2="747" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbf9ec" />
+      <stop offset=".43" stop-color="#fff3cb" />
+      <stop offset=".7" stop-color="#ffe189" />
+      <stop offset="1" stop-color="#ffac27" />
+    </linearGradient>
+    <linearGradient id="lower-bar-grad" x1="304" y1="678" x2="844" y2="705" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7cbd8b" />
+      <stop offset=".19" stop-color="#e2e9ad" />
+      <stop offset=".4" stop-color="#fff0bb" />
+      <stop offset=".72" stop-color="#ffdf82" />
+      <stop offset="1" stop-color="#ffb533" />
+    </linearGradient>
+    <linearGradient id="x-grad" x1="554" y1="363" x2="727" y2="610" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbf8e8" />
+      <stop offset="1" stop-color="#ffedbd" />
+    </linearGradient>
+  </defs>
+  <g id="tile">
+    <rect width="1024" height="1024" fill="url(#background-grad)" />
+    <rect width="1024" height="1024" fill="url(#background-depth)" />
+    <path d="M0 0H521C431 148 310 185 175 272C76 336 23 410 0 509Z" fill="url(#upper-sweep-grad)" />
+    <path d="M484 1024C550 952 651 931 754 887C859 841 947 776 1024 705V1024Z" fill="url(#lower-sweep-grad)" />
+  </g>
+  <g id="soft-depth" fill="none" stroke="#001e15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M86 466L166 466L275 690L420 272H875Q943 272 943 338V578Q943 650 850 667L830 788L711 692H327" stroke-width="88" opacity=".055" transform="translate(0 23)" />
+    <path d="M86 466L166 466L275 690L420 272H875Q943 272 943 338V578Q943 650 850 667L830 788L711 692H327" stroke-width="73" opacity=".075" transform="translate(0 19)" />
+    <path d="M86 466L166 466L275 690L420 272H875Q943 272 943 338V578Q943 650 850 667L830 788L711 692H327" stroke-width="62" opacity=".11" transform="translate(0 13)" />
+    <path d="M491 574C543 628 629 485 702 419C744 378 779 387 790 408M534 421C574 373 609 377 629 432L683 557Q712 613 776 566" stroke-width="61" opacity=".08" transform="translate(0 23)" />
+    <path d="M491 574C543 628 629 485 702 419C744 378 779 387 790 408M534 421C574 373 609 377 629 432L683 557Q712 613 776 566" stroke-width="48" opacity=".12" transform="translate(0 17)" />
+  </g>
+  <g id="radical-speech">
+    <path d="M318 654H720C728 654 733 657 740 663L810 721L836 757L831 806L710 711C705 707 702 706 695 706H299Z" fill="url(#lower-bar-grad)" />
+    <path d="M97 412L196 413C204 413 209 417 213 426L273 550L385 247C389 235 397 228 410 228H881C934 228 973 267 973 326V568C973 631 938 670 874 682C869 683 867 684 867 689L847 794C845 807 836 811 826 803L789 772L809 721L821 650C822 641 827 637 836 635L850 632C885 624 902 602 902 568V344C902 312 885 294 852 294L460 295C454 295 450 298 448 304L307 695C301 712 291 718 275 718C260 719 248 711 241 698L136 490C134 485 131 483 126 483H76C60 483 50 473 51 456C52 433 71 412 97 412Z" fill="url(#mark-grad)" />
+  </g>
+  <g id="equation">
+    <path d="M508 413C526 385 559 365 590 362C620 358 642 367 655 393C662 405 667 419 673 433C693 408 710 388 729 375C745 364 763 359 778 362C802 364 818 379 819 398C820 420 805 437 783 437C768 438 758 431 748 421C741 414 734 416 725 421C711 430 697 449 684 465L710 528C718 548 725 557 738 557C752 558 766 547 777 535C779 532 782 531 786 533L798 536C802 537 803 540 800 545C779 576 743 598 708 602C678 606 657 594 645 571C637 556 630 535 623 516C604 539 583 566 557 584C537 598 518 604 498 602C471 601 457 586 457 567C457 545 473 528 494 528C510 527 519 535 530 546C535 552 543 549 550 545C572 533 591 508 611 486L587 427C579 408 573 402 563 402C549 402 538 412 530 421C527 425 524 423 520 422L510 420C506 419 506 417 508 413Z" fill="url(#x-grad)" />
+  </g>
+</svg>

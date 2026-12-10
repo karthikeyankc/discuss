@@ -1,0 +1,37 @@
+{
+  "name": "math",
+  "title": "Math",
+  "version": "1.0.0",
+  "api": 0,
+  "license": "AGPL-3.0-only",
+  "description": "Renders TeX math in comments, written $…$ inline and $$…$$ as a block, to MathML that browsers show without scripts.",
+  "author": {
+    "name": "Tim DuBois",
+    "url": "https://github.com/Libbum"
+  },
+  "homepage": "https://github.com/karthikeyankc/discuss/tree/main/plugins/math",
+  "icon": "icon.svg",
+  "banner": "banner.webp",
+  "style": "style.css",
+  "declares": {
+    "hooks": ["renderMath"],
+    "tags": [
+      "span", "math", "semantics", "annotation", "mrow", "mi", "mn", "mo", "ms", "mtext", "mspace",
+      "msup", "msub", "msubsup", "mfrac", "msqrt", "mroot", "mover", "munder", "munderover",
+      "mtable", "mtr", "mtd", "mstyle", "mpadded", "mphantom", "menclose", "merror",
+      "mmultiscripts", "mprescripts", "none"
+    ],
+    "attributes": {
+      "*": [
+        "class", "display", "mathvariant", "stretchy", "lspace", "rspace", "fence", "separator",
+        "accent", "accentunder", "columnalign", "rowalign", "columnspacing", "rowspacing",
+        "displaystyle", "scriptlevel", "linethickness", "width", "height", "depth", "voffset",
+        "notation", "form", "largeop", "movablelimits", "symmetric", "minsize", "maxsize"
+      ],
+      "annotation": ["encoding"],
+      "span": ["class", "title"]
+    },
+    "classes": ["*"]
+  },
+  "settings": []
+}
