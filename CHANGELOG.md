@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - **Turning a render plugin off** said the site's comments were being re-rendered with it. It now says without.
+- **The test page** (`public/test.html`) links `client.css`, so the widget on it is styled again since its styles moved out of the script in 0.8.0.
 
 ## [0.8.1] - 2026-12-09
 
