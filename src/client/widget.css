@@ -160,6 +160,13 @@
 }
 :where(#discuss-comments) .discuss-comment-body p { margin: 0 0 0.5em; }
 :where(#discuss-comments) .discuss-comment-body p:last-child { margin-bottom: 0; }
+:where(#discuss-comments) .discuss-comment-body img {
+    max-width: 100%;
+    max-height: 32rem;
+    height: auto;
+    vertical-align: middle;
+    border-radius: var(--radius-md);
+}
 :where(#discuss-comments) .discuss-comment-body blockquote {
     border-left: 3px solid var(--border-subtle);
     padding-left: 1rem;

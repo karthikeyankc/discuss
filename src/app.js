@@ -32,7 +32,7 @@ export function createApp(db, { limits } = {}) {
         res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         res.setHeader('Referrer-Policy', 'no-referrer');
         res.setHeader('Content-Security-Policy',
-            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://www.gravatar.com data:; font-src 'self'; connect-src 'self' https://api.github.com; frame-ancestors 'none'"
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self' https://api.github.com; frame-ancestors 'none'"
         );
         res.setHeader('X-App-Version', APP_VERSION);
         res.removeHeader('X-Powered-By');

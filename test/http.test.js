@@ -22,6 +22,8 @@ test('the app serves its security headers and its version', async () => {
         assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
         assert.equal(home.headers.get('x-frame-options'), 'DENY');
         assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+        // Comments can show images from other sites, so moderators see what readers see.
+        assert.match(home.headers.get('content-security-policy'), /img-src 'self' https: data:;/);
         assert.equal(home.headers.get('x-powered-by'), null);
 
         const res = await app.call('GET', '/api/version');

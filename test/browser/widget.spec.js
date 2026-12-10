@@ -144,6 +144,27 @@ test.describe('rendering', () => {
 // Form
 // ------------------------------------------------------------------
 
+test.describe('images', () => {
+    test('an image in a comment fits inside the comment', async ({ page }) => {
+        await page.route('https://images.example/**', (route) => route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="300"><rect width="3000" height="300" fill="teal"/></svg>',
+        }));
+        await mockApi(page, { comments: [sampleComment({
+            content: '<p><img alt="A wide photo" src="https://images.example/wide.svg" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></p>',
+        })] });
+        await page.goto(BASE);
+        await initWidget(page);
+
+        const img = page.getByRole('img', { name: 'A wide photo' });
+        await expect(img).toBeVisible();
+        await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(3000);
+        const [imgBox, bodyBox] = await Promise.all([img.boundingBox(), page.locator('.discuss-comment-body').boundingBox()]);
+        expect(imgBox.width).toBeLessThanOrEqual(bodyBox.width);
+        expect(imgBox.height).toBeCloseTo(imgBox.width / 10, 0);
+    });
+});
+
 test.describe('form', () => {
     test.beforeEach(async ({ page }) => {
         await mockApi(page);

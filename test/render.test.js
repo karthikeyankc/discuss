@@ -66,9 +66,46 @@ test('strips iframe', () => {
     assert.doesNotMatch(out, /<iframe/);
 });
 
-test('strips img tags', () => {
+test('drops an img with a relative address, and its event handlers', () => {
     const out = renderMarkdown('<img src="x" onerror="alert(1)">');
     assert.doesNotMatch(out, /<img/);
+    assert.doesNotMatch(out, /onerror/);
+});
+
+// --- Images, by link only ---
+
+test('shows an image from an https:// address, lazily and without a referrer', () => {
+    const out = renderMarkdown('![A cat](https://images.example/cat.png "Asleep")');
+    assert.match(out, /<img [^>]*src="https:\/\/images\.example\/cat\.png"/);
+    assert.match(out, /alt="A cat"/);
+    assert.match(out, /title="Asleep"/);
+    assert.match(out, /loading="lazy"/);
+    assert.match(out, /referrerpolicy="no-referrer"/);
+});
+
+test('an image can be a link', () => {
+    const out = renderMarkdown('[![A cat](https://images.example/cat.png)](https://example.com/cats)');
+    assert.match(out, /<a href="https:\/\/example\.com\/cats" rel="nofollow noopener" target="_blank"><img [^>]*src="https:\/\/images\.example\/cat\.png"/);
+});
+
+test('an image that is not on https:// keeps only its alt text', () => {
+    for (const src of ['http://images.example/cat.png', '//images.example/cat.png', '/logout', 'data:image/png;base64,AAAA', 'javascript:alert(1)']) {
+        const out = renderMarkdown(`<img src="${src}" alt="A cat">`);
+        assert.doesNotMatch(out, /<img/, src);
+        assert.match(out, /A cat/, src);
+    }
+});
+
+test('the alt text of a dropped image is escaped', () => {
+    const out = renderMarkdown('<img src="http://x" alt="<script>alert(1)</script>">');
+    assert.doesNotMatch(out, /<script/);
+    assert.match(out, /&lt;script&gt;/);
+});
+
+test('an image keeps none of the attributes a commenter adds', () => {
+    const out = renderMarkdown('<img src="https://images.example/a.png" srcset="http://evil.example/a.png 2x" style="position:fixed" width="9999" onload="alert(1)">');
+    assert.match(out, /<img [^>]*src="https:\/\/images\.example\/a\.png"/);
+    assert.doesNotMatch(out, /srcset|style|width|onload/);
 });
 
 test('strips javascript: href — rendered as plain text, not a live link', () => {

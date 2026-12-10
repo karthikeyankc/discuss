@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Returning commenters keep their name and email**: after a comment is posted, the widget keeps the name and email in the visitor's browser, in `localStorage` for the site, and fills them in on the next comment, on any page of the site and in reply forms. They never leave the browser except with the next comment. Pass `remember: false` to `new DiscussWidget` to turn it off.
+- **Images in comments, from links**: a commenter can show an image with Markdown, `![A description](https://example.com/photo.jpg)`, and wrap it in a link. Discuss doesn't upload or host images. Only full `https://` addresses are shown, so a relative or insecure address can't reach your own site or mix insecure content into the page. Anything else shows its description instead. Images load lazily and without a referrer, and fit the width of the comment. The dashboard now loads images from any `https://` address, so moderators see the same comment readers do. Comments posted earlier with an image show it once they're edited. If your site sends a Content Security Policy, its `img-src` has to allow the addresses commenters use, such as `https:`.
 
 ### Changed
 - **A size budget for the core widget of 10.75 KB**: the widget grows to about 10.6 KB gzipped with this release. The budget test now fails past 11,008 bytes. Plugin stylesheets load separately and don't count.

@@ -3,8 +3,8 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-341%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-141%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/unit_tests-346%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-142%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -58,7 +58,7 @@
 |---|---|
 | **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 5.2 KB gzip and `client.css` is 5.4 KB gzip, about 10.6 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
-| **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
+| **Markdown** | Bold, italic, code blocks, lists, blockquotes, and images from `https://` links. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
 | **Spam protection** | Honeypot field catches bots silently. Blocked words hold matching comments for review, and a site can hold every comment. The official Akismet plugin files spam in its own view and tells Akismet when you disagree with it. All of it is set per domain. |
 | **Email notifications** | Get notified when a new comment arrives or when someone replies. Visitors who left an email get a short notice when someone replies to them, with a link to the thread. SMTP passwords are stored encrypted (AES-256-GCM). |

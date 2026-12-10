@@ -14,11 +14,13 @@ const ALLOWED_TAGS = [
     'ul', 'ol', 'li',
     'code', 'pre',
     'blockquote',
+    'img',
 ];
 
 const ALLOWED_ATTRIBUTES = {
     'a':    ['href', 'title', 'rel', 'target'],
     'abbr': ['title'],
+    'img':  ['src', 'alt', 'title', 'loading', 'decoding', 'referrerpolicy'],
     'code': ['class'],
     '*':    ['lang'],
 };
@@ -28,7 +30,27 @@ const SANITIZE = {
     allowedAttributes: ALLOWED_ATTRIBUTES,
     // A fenced block's language, so a site's CSS or a code plugin can use it.
     allowedClasses: { code: ['language-*'] },
+    // Images are links to other sites, over HTTPS only, so a page served over
+    // HTTPS never mixes in insecure content. Discuss doesn't host them. A relative
+    // address would point at the page's own site, so it must be a full https://
+    // URL.
+    allowedSchemesByTag: { img: ['https'] },
+    allowProtocolRelative: false,
     transformTags: {
+        img(tagName, { src, ...attribs }) {
+            // An image that can't be shown keeps its alt text.
+            if (!isHttpsUrl(src)) return { tagName: 'span', attribs: {}, text: attribs.alt || '' };
+            return {
+                tagName: 'img',
+                attribs: {
+                    ...attribs,
+                    src,
+                    loading: 'lazy',
+                    decoding: 'async',
+                    referrerpolicy: 'no-referrer',
+                },
+            };
+        },
         a(tagName, attribs) {
             return {
                 tagName: 'a',
@@ -41,6 +63,14 @@ const SANITIZE = {
         },
     },
 };
+
+function isHttpsUrl(value) {
+    try {
+        return new URL(value).protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
 
 const plain = new MarkdownIt(OPTIONS);
 
