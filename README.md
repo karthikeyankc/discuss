@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
     <img src="https://img.shields.io/badge/unit_tests-341%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-139%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/browser_tests-141%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -56,7 +56,7 @@
 
 | Feature | Description |
 |---|---|
-| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 5.1 KB gzip and `client.css` is 5.4 KB gzip, about 10.5 KB in total, and Discuss serves both compressed. |
+| **Ultra-lightweight embed** | A `<link>` and a `<script>`. No npm, no bundler, nothing to install on the host page. `client.js` is 5.2 KB gzip and `client.css` is 5.4 KB gzip, about 10.6 KB in total, and Discuss serves both compressed. |
 | **SQLite, no database server** | Everything lives in a single file on your machine. Nothing to provision, nothing to pay for, trivial to back up. |
 | **Markdown** | Bold, italic, code blocks, lists, and blockquotes. Rendered server-side and sanitised. |
 | **Nested replies** | Threaded conversations up to three levels deep, with collapsible thread lines. |
@@ -132,7 +132,7 @@ If you want full control over the look, skip the `<link>` tag entirely:
 <script async src="https://discuss.example.com/client.js"></script>
 ```
 
-The widget loads with no styles at all. Every element has a named class, so you have full control. See [Customisation](#customisation) for the list of CSS custom properties and an example stylesheet.
+The widget loads with no styles at all. Every element has a named class, so you have full control. Your stylesheet needs `.discuss-hidden { display: none; }` to hide closed reply forms, and a rule for `.discuss-collapsed` if you want folding a thread to hide its replies. See [Customisation](#customisation) for the list of CSS custom properties and an example stylesheet.
 
 ### Stable thread keys
 
@@ -179,6 +179,7 @@ The snippet from your admin dashboard handles everything automatically for most 
 | `icons.name` | built-in person icon | Icon inside the name input. Pass any SVG string, or `''` to hide it |
 | `icons.email` | built-in envelope icon | Icon inside the email input. Pass any SVG string, or `''` to hide it |
 | `icons.submit` | built-in send icon | Icon inside the submit button. Pass any SVG string, or `''` to hide it |
+| `remember` | `true` | Fill in a returning commenter's name and email. After a comment is posted, both are kept in the visitor's browser, in `localStorage` for your site, and never sent anywhere until the next comment. Pass `false` to turn it off, for example if your privacy policy doesn't cover it. |
 
 See [Colours, title, and icons](#colours-title-and-icons) for examples of customising the form's appearance.
 

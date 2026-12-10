@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Returning commenters keep their name and email**: after a comment is posted, the widget keeps the name and email in the visitor's browser, in `localStorage` for the site, and fills them in on the next comment, on any page of the site and in reply forms. They never leave the browser except with the next comment. Pass `remember: false` to `new DiscussWidget` to turn it off.
+
+### Changed
+- **A size budget for the core widget of 10.75 KB**: the widget grows to about 10.6 KB gzipped with this release. The budget test now fails past 11,008 bytes. Plugin stylesheets load separately and don't count.
+
 ## [0.8.1] - 2026-12-09
 
 ### Changed

@@ -364,7 +364,7 @@ test.describe('styles and events (issue #20)', () => {
         await page.getByRole('button', { name: /post/i }).click();
         // Both listeners would fire on the same click, so a second post would already be sent
         // by the time the form resets after the first one succeeds.
-        await expect(page.locator('form[data-parent="0"]').getByPlaceholder('Name')).toHaveValue('');
+        await expect(page.locator('form[data-parent="0"] textarea')).toHaveValue('');
         expect(posts).toBe(1);
     });
 
@@ -431,9 +431,11 @@ test.describe('form submission', () => {
         await page.getByRole('textbox', { name: /thoughts/i }).fill('Posted!');
         await page.getByRole('button', { name: /post/i }).click();
 
-        // Main form resets after success (form[data-parent="0"] scopes away from hidden reply forms)
-        await expect(page.locator('form[data-parent="0"]').getByPlaceholder('Name'))
-            .toHaveValue('', { timeout: 3000 });
+        // The comment box empties after success and the name is kept for next time
+        // (form[data-parent="0"] scopes away from hidden reply forms).
+        const form = page.locator('form[data-parent="0"]');
+        await expect(form.locator('textarea')).toHaveValue('', { timeout: 3000 });
+        await expect(form.getByPlaceholder('Name')).toHaveValue('Tester');
         // init() re-fetches and renders the posted comment
         await expect(page.getByText('Posted!')).toBeVisible({ timeout: 3000 });
     });
@@ -743,5 +745,53 @@ test.describe('avatars', () => {
         await page.waitForSelector('#discuss-comments .discuss-comment-body');
         await expect(page.locator('#comment-1 .discuss-avatar img')).toHaveCount(0);
         await expect(page.locator('#comment-2 .discuss-avatar img')).toHaveCount(1);
+    });
+});
+
+// ------------------------------------------------------------------
+// Remembering the commenter
+// ------------------------------------------------------------------
+
+test.describe('remembering the commenter', () => {
+    async function post(page, name, email) {
+        await page.getByPlaceholder('Name').fill(name);
+        await page.getByPlaceholder('Email (optional)').fill(email);
+        await page.getByRole('textbox', { name: /thoughts/i }).fill('Hello.');
+        await Promise.all([
+            page.waitForResponse(r => r.request().method() === 'POST'),
+            page.getByRole('button', { name: 'Post' }).click(),
+        ]);
+    }
+
+    test('the name and email are filled in on the next visit, and in a reply', async ({ page }) => {
+        await mockApi(page, { comments: [sampleComment()] });
+        await page.goto(BASE);
+        await initWidget(page);
+        await page.waitForSelector('#discuss-comments form');
+        await post(page, 'Ann "<b>"', 'ann@example.com');
+        await expect.poll(() => page.evaluate(() => localStorage.getItem('discuss-commenter')))
+            .toBe(JSON.stringify({ name: 'Ann "<b>"', email: 'ann@example.com' }));
+
+        await page.goto(BASE);
+        await initWidget(page);
+        const form = page.locator('#discuss-comments form').first();
+        await expect(form.getByPlaceholder('Name')).toHaveValue('Ann "<b>"');
+        await expect(form.getByPlaceholder('Email (optional)')).toHaveValue('ann@example.com');
+        await expect(page.locator('#discuss-comments b')).toHaveCount(0);
+
+        await page.getByRole('button', { name: /reply/i }).first().click();
+        const reply = page.locator('#discuss-comments form[data-parent="1"]');
+        await expect(reply.getByPlaceholder('Name')).toHaveValue('Ann "<b>"');
+    });
+
+    test('a site can turn it off', async ({ page }) => {
+        await mockApi(page);
+        await page.goto(BASE);
+        await initWidget(page, { remember: false });
+        await page.waitForSelector('#discuss-comments form');
+        await post(page, 'Ann', 'ann@example.com');
+        await expect(page.locator('#discuss-comments .discuss-status')).toHaveCount(0);
+        await expect(page.getByPlaceholder('Name')).toHaveValue('');
+        expect(await page.evaluate(() => localStorage.getItem('discuss-commenter'))).toBeNull();
     });
 });

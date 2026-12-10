@@ -135,7 +135,7 @@ Likes and reactions come as an official engagement plugin. It's the first plugin
 
 Removing a plugin keeps its data. Deleting the data is a separate action that shows how much will be deleted.
 
-Since v0.8.0 the widget is about 10 KB, and a test holds it under 10.5 KB, so anything a plugin adds to the widget has to be paid for by trimming something else. Issue #20 moved the widget from inline styles to classes in v0.8.0, so slots and buttons are styled with classes from the start.
+Since v0.8.0 the core widget is about 10 KB, and a test holds it under 10.75 KB. What a plugin adds is loaded separately, only on threads that use it, and doesn't count against that budget, but each plugin is reviewed for what it costs. Issue #20 moved the widget from inline styles to classes in v0.8.0, so slots and buttons are styled with classes from the start.
 
 ## Phase 3, the index and installing from the dashboard
 

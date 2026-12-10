@@ -31,6 +31,10 @@ export class DiscussWidget {
             submit: options.icons?.submit !== undefined ? options.icons.submit : ICONS.send,
         };
 
+        // A commenter's name and email stay in this browser, for this site only.
+        this.remember = options.remember !== false;
+        try { this.me = this.remember && JSON.parse(localStorage.getItem('discuss-commenter')) || {}; } catch { this.me = {}; }
+
         this.editTokens = new Map();
         this._rawContent = new Map();
 
@@ -440,11 +444,11 @@ export class DiscussWidget {
                         <div class="discuss-form-inputs">
                             <div class="discuss-form-input-wrapper${this.icons.name === '' ? ' discuss-input-no-icon' : ''}">
                                 ${this.icons.name}
-                                <input type="text" name="name" class="discuss-form-input" placeholder="Name" required>
+                                <input type="text" name="name" class="discuss-form-input" placeholder="Name" value="${escapeHtml(this.me.name || '')}" required>
                             </div>
                             <div class="discuss-form-input-wrapper${this.icons.email === '' ? ' discuss-input-no-icon' : ''}">
                                 ${this.icons.email}
-                                <input type="email" name="email" class="discuss-form-input" placeholder="Email (optional)">
+                                <input type="email" name="email" class="discuss-form-input" placeholder="Email (optional)" value="${escapeHtml(this.me.email || '')}">
                             </div>
                         </div>
 
@@ -491,6 +495,10 @@ export class DiscussWidget {
                 const data = await res.json();
                 if (data.editToken) this.editTokens.set(data.id, data.editToken);
                 if (data.status === 'pending') this.notice = HELD;
+                if (this.remember) {
+                    this.me = { name: payload.name, email: payload.email };
+                    try { localStorage.setItem('discuss-commenter', JSON.stringify(this.me)); } catch {}
+                }
                 form.reset();
                 if (parseInt(parentId, 10) !== 0) {
                     const wrapper = document.getElementById(`discuss-reply-form-${parentId}`);

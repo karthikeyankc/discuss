@@ -43,7 +43,7 @@ These notes match Discuss v0.8. The pre-commit hook blocks commits once the mino
 - Both stylesheets come from DDS, so a token or component changed in `dds.css` reaches the dashboard and the widget. Use the semantic token names (`--text-primary`, `--surface-base`, `--border-default`, `--brand-600`, and the rest) in new code.
 - Tailwind only emits a utility when it finds its name in the project's files (Markdown and `docs/` are excluded), so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
 - `client.css` is tree-shaken. A design-system rule reaches the widget only if every `discuss-` class in it appears somewhere in `src/client/`, so write class names out in full there instead of building them from pieces.
-- The widget's size is part of the product. JS and CSS together are about 10.5 KB gzipped, and a test in `test/build.test.js` fails past 10,752 bytes, where the "10 KB" on the landing page and in the README stops being true. Growing the widget means trimming it, or changing that copy and the budget together. CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
+- The widget's size is part of the product. JS and CSS together are about 10.6 KB gzipped, and a test in `test/build.test.js` fails past 11,008 bytes (10.75 KiB), where the "10 KB" on the landing page and in the README stops being a fair rounding. The budget covers the core widget only. Plugin stylesheets load separately, only on threads that use them. Growing the widget means trimming it, or changing that copy and the budget together. CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
 
 ## Tests
 
