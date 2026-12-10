@@ -666,6 +666,12 @@ test.describe('plugin settings', () => {
         await expect(page.getByText(/being re-rendered with Math/).last()).toBeVisible();
         expect(put).toEqual({ enabled: true, settings: { delimiters: 'brackets' } });
 
+        await page.getByText('On for this site').click();
+        await expect(page.getByLabel('On for this site')).not.toBeChecked();
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        await expect(page.getByText(/being re-rendered without Math/).last()).toBeVisible();
+        expect(put.enabled).toBe(false);
+
         await page.reload();
         await expect(page.getByRole('heading', { name: 'Math' })).toBeVisible();
         await expect(page).toHaveURL(/\/settings\/plugins\/math$/);

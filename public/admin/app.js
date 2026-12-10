@@ -1170,8 +1170,9 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
         return this.plugins?.find(x => x.name === name)?.title || name;
     },
 
-    _rerenderNote(data, name) {
-        return data.rerendering ? ` This site's comments are being re-rendered with ${name}.` : '';
+    _rerenderNote(data, name, enabled = true) {
+        if (!data.rerendering) return '';
+        return ` This site's comments are being re-rendered ${enabled ? 'with' : 'without'} ${name}.`;
     },
 
     async installPlugin(name, btn) {
@@ -1216,7 +1217,7 @@ ${c.is_spam ? '' : `                        <button class="discuss-action-btn" o
         try {
             const data = await this._pluginRequest(name, 'PUT', { enabled, settings });
             this.renderPluginPage(this.plugins.find(x => x.name === name));
-            this.showToast(`Saved.${this._rerenderNote(data, this._pluginTitle(name))}`);
+            this.showToast(`Saved.${this._rerenderNote(data, this._pluginTitle(name), enabled)}`);
         } catch (err) {
             this.showToast(err.message, 'error');
             btn.disabled = false;
