@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discuss Comment System | Ultra-lightweight and fast self-hosted comments</title>
-  <meta name="description" content="Discuss is an ultra-lightweight, 10 KB open-source comment system with an admin dashboard, moderation, spam controls, and plugins. A private Disqus alternative.">
+  <title>Self-hosted comments without ads or GitHub logins | Discuss</title>
+  <meta name="description" content="Discuss is a free, open-source comment system for Hugo, Astro, Jekyll, and any site. A 10 KB widget, no ads, no sign-up to comment, and it runs on your own server.">
   <link rel="canonical" href="https://karthikeyankc.github.io/discuss/">
   <meta name="google-site-verification" content="I4idNPbBQwSc58kGUF7-mtoghYk1fVZjSuNBeEK7W-M" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -15,8 +15,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://karthikeyankc.github.io/discuss/">
   <meta property="og:site_name" content="Discuss Comment System">
-  <meta property="og:title" content="Discuss Comment System | Ultra-lightweight and fast self-hosted comments">
-  <meta property="og:description" content="Discuss is an ultra-lightweight, 10 KB open-source comment system with an admin dashboard, moderation, spam controls, and plugins. A private Disqus alternative.">
+  <meta property="og:title" content="Self-hosted comments without ads or GitHub logins | Discuss">
+  <meta property="og:description" content="Discuss is a free, open-source comment system for Hugo, Astro, Jekyll, and any site. A 10 KB widget, no ads, no sign-up to comment, and it runs on your own server.">
   <meta property="og:image" content="https://karthikeyankc.github.io/discuss/features/inbox.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -76,7 +76,12 @@
     "mainEntity": [
       { "@type": "Question", "name": "Is Discuss really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It's open source, and there's no paid tier. You only pay for the server it runs on, and a small one is plenty." } },
       { "@type": "Question", "name": "Will Discuss work with my site?", "acceptedAnswer": { "@type": "Answer", "text": "If your pages can load a script, yes. Hugo, Jekyll, Astro, Eleventy, Next.js, WordPress, and hand-written HTML all work the same way, and it doesn't depend on GitHub or any other platform." } },
+      { "@type": "Question", "name": "How do I add Discuss to Hugo, Astro, or Jekyll?", "acceptedAnswer": { "@type": "Answer", "text": "Paste the embed code into the template that shows a post, such as a Hugo partial, an Astro layout, a Jekyll include, or an Eleventy layout. Each page gets its own thread. If your site changes pages without a full reload, as Astro does with view transitions and Next.js does with its router, call new DiscussWidget() after each navigation so the thread follows the page." } },
       { "@type": "Question", "name": "What do I need to run Discuss?", "acceptedAnswer": { "@type": "Answer", "text": "Node.js 22 or later on a server that keeps its files between restarts, like a small VPS. Your site can stay wherever it's hosted now." } },
+      { "@type": "Question", "name": "Does Discuss need Docker?", "acceptedAnswer": { "@type": "Answer", "text": "No. Discuss is one Node.js app and one SQLite file, so you install it with npm on any small server and run it like any other app. There's no Docker image yet, if you'd rather use one." } },
+      { "@type": "Question", "name": "Can one Discuss install serve several sites?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Add each site as a domain in the dashboard. Each one gets its own settings, plugins, and spam rules, and one site can never read another's comments." } },
+      { "@type": "Question", "name": "What happens to the comments if I change a post's URL?", "acceptedAnswer": { "@type": "Answer", "text": "Each thread is keyed by the page's path, so a renamed post starts with an empty thread, and its old comments stay in the database. To keep them, give each post a key that won't change, such as its ID, with data-url on the comments container." } },
+      { "@type": "Question", "name": "Can readers edit their comments?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, for 15 minutes after posting, without an account. The Edit button stays on their comment as long as they're on the page." } },
       { "@type": "Question", "name": "Can I import comments from Disqus or WordPress?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Export your comments from Disqus or WordPress, then upload the file in the dashboard's Import tab. Replies, dates, and pages come across, and spam stays behind. The README has the steps." } },
       { "@type": "Question", "name": "Can I build my own front end for Discuss?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The widget is one client of a JSON API, and your front end can use the same API." } },
       { "@type": "Question", "name": "Is Discuss related to Disqus?", "acceptedAnswer": { "@type": "Answer", "text": "No. Discuss is an independent open-source project by Karthikeyan KC, and the two names only sound alike. If you're moving away from Disqus, the comparison on this page shows how they differ." } },
@@ -115,10 +120,10 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <h1>Ultra-lightweight and fast <span class="nowrap">self-hosted</span> comment system</h1>
+        <h1>Self-hosted comments without ads or <span class="nowrap">GitHub logins</span></h1>
         <div class="hero-grid">
           <div>
-            <p class="lede">The Discuss comment system gives you a customisable 10&nbsp;KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. It works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site, and runs as one Node.js app with a single SQLite file.</p>
+            <p class="lede">Discuss is an open-source comment system you run on your own server. Paste three lines into your Hugo, Astro, Jekyll, or plain HTML site, and readers can comment with just a name. The widget adds 10&nbsp;KB to the page, and you moderate every site from one dashboard.</p>
             <div class="actions">
               <a class="button" href="https://github.com/karthikeyankc/discuss#quick-start">Get started</a>
               <a class="text-link" href="#try" data-demo-tab="preview">Try it live <span aria-hidden="true">→</span></a>
@@ -173,10 +178,11 @@
             <div>
               <p class="figure">10 KB</p>
               <h3>Added to each page.</h3>
-              <p>That's the script and the styles together, compressed. By comparison, Disqus, the hosted comment service and a different product from Discuss, loads about 315 KB before you see a single comment. CI reports the widget's size on every pull request, so any growth shows up in review.</p>
+              <p>That's about 5 KB of script and 5 KB of styles, compressed, or just the 5 KB of script if you write your own styles. Plugins bring their own styles, and only to threads that use them. By comparison, Disqus, the hosted comment service and a different product from Discuss, loads about 315 KB before you see a single comment. CI reports the widget's size on every pull request, so any growth shows up in review.</p>
             </div>
             <figure class="weights">
               <ol aria-label="What each comment system adds to a page, compressed">
+                <li class="ours"><span>Discuss <span class="aside">(unstyled)</span></span><span class="bar" style="--w: 1.7%" aria-hidden="true"></span><span class="kb">5 KB</span></li>
                 <li class="ours"><span>Discuss</span><span class="bar" style="--w: 3.3%" aria-hidden="true"></span><span class="kb">10 KB</span></li>
                 <li><span>Isso</span><span class="bar" style="--w: 6.4%" aria-hidden="true"></span><span class="kb">20 KB</span></li>
                 <li><span>Remark42</span><span class="bar" style="--w: 17.9%" aria-hidden="true"></span><span class="kb">56 KB</span></li>
@@ -191,7 +197,7 @@
           <div class="principle">
             <p class="figure">1 file</p>
             <h3>Holds every comment.</h3>
-            <p>Discuss runs as one Node.js process with one SQLite file. You don't install a database server, and backing up means copying that one file.</p>
+            <p>Discuss runs as one Node.js process with one SQLite file. There's no Docker and no database server to look after, and backing up means copying that one file.</p>
           </div>
           <div class="principle">
             <p class="figure">0 sign-ups</p>
@@ -224,97 +230,55 @@
     </section>
 
     <section class="section" aria-labelledby="features-title">
-      <div class="wrap">
+      <div class="wrap wrap-wide">
         <div class="section-head">
           <h2 id="features-title">What can it do?</h2>
         </div>
-        <div class="features">
-          <div class="feature">
-            <h3><button type="button" aria-expanded="true" aria-controls="shot-inbox">An admin dashboard for all your sites</button></h3>
-            <p>One install is multi-site. Approve, pin, edit, and search the comments from every site you run, all in one place.</p>
-            <figure class="feature-shot" id="shot-inbox">
-              <div>
-                <div class="frame"><img src="features/inbox.jpg" width="1290" height="1110" alt="The Discuss dashboard's comments inbox, listing comments from two sites. A spam comment and a reader's question are pending review, each with Approve, Pin, Edit, and Delete buttons."></div>
-                <figcaption>The inbox, with comments from two sites and two held for review.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-threads">Threaded replies</button></h3>
-            <p>Readers can reply to any comment, and replies nest three levels deep. Beyond that, a reply stays at the third level and shows the name of the person it answers. Click a thread's line to fold it away.</p>
-            <figure class="feature-shot" id="shot-threads">
-              <div>
-                <div class="frame"><img src="features/threads.jpg" width="1290" height="1110" loading="lazy" alt="A comment thread in the widget. Maya asks about water on a route, Sam the author replies, Maya follows up, Omar answers, and Sam's last reply sits at the same depth as Omar's with a tag naming Omar. Lines on the left mark each level."></div>
-                <figcaption>A thread four replies deep. The last reply names Omar, the person it answers.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-look">Styled to match your site</button></h3>
-            <p>Set your font and a brand colour, and the buttons, links, and focus rings follow it. The widget switches with your site's dark mode, and you can restyle anything else with plain CSS.</p>
-            <figure class="feature-shot" id="shot-look">
-              <div>
-                <div class="frame"><img src="features/look.jpg" width="1290" height="1110" loading="lazy" alt="The Discuss widget on a dark blog page called Field Notes. The comment form and thread use the blog's serif font, and the Post button is amber to match the site."></div>
-                <figcaption>A sample blog in dark mode, with its own serif font and an amber brand colour.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-email">Email when someone replies</button></h3>
-            <p>Connect any SMTP service. You get an email for each new comment, and readers who leave an address hear back when someone replies to them.</p>
-            <figure class="feature-shot" id="shot-email">
-              <div>
-                <div class="frame"><img src="features/email.jpg" width="1290" height="1110" loading="lazy" alt="An email titled Sam replied to your comment on Field Notes. It quotes the reader's comment, shows the reply below it, and has a Continue the conversation button."></div>
-                <figcaption>The email a commenter gets when someone replies.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-spam">Spam controls, with Akismet</button></h3>
-            <p>A hidden honeypot field turns away simple bots, and comments with words from your blocked list wait for your approval. Install the Akismet plugin and spam goes to its own view, out of your threads. You can also hold every comment for review.</p>
-            <figure class="feature-shot" id="shot-spam">
-              <div>
-                <div class="frame"><img src="features/spam.jpg" width="1290" height="1110" loading="lazy" alt="The Spam tab of the dashboard's comments inbox, listing three comments from two sites that Akismet flagged. Each shows why it was flagged, such as Akismet: blatant spam, with Not spam, Edit, and Delete buttons."></div>
-                <figcaption>The Spam view, with comments Akismet flagged on two sites.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-plugins">Extensible with plugins</button></h3>
-            <p>Each site installs the plugins it wants from the dashboard, and each one gets a settings page of its own. Akismet is the first official plugin. Plugins run when a comment is saved, so they never add weight to your pages.</p>
-            <figure class="feature-shot" id="shot-plugins">
-              <div>
-                <div class="frame"><img src="features/plugins.jpg" width="1290" height="1110" loading="lazy" alt="The Akismet plugin's page in a site's settings. It shows the plugin's shield icon, Official and On badges, an On for this site checkbox, and the Akismet API key field with a note that the key is saved."></div>
-                <figcaption>The Akismet plugin, installed and turned on for one site.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-markdown">Formatting with Markdown</button></h3>
-            <p>Readers can write lists, links, quotes, and code. Discuss turns every comment into sanitised HTML before saving it, so a comment can't run scripts on your page.</p>
-            <figure class="feature-shot" id="shot-markdown">
-              <div>
-                <div class="frame"><img src="features/markdown.jpg" width="1290" height="1110" loading="lazy" alt="A comment in the widget with a numbered list, bold text, inline code, a block quote, a code block, and a link, all written in Markdown."></div>
-                <figcaption>A comment written in Markdown.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-import">Bring your old comments</button></h3>
-            <p>Upload a Disqus or WordPress export in the dashboard. Replies, dates, and pages come across, spam and pingbacks stay behind, and Discuss shows you what it will import before it writes anything.</p>
-            <figure class="feature-shot" id="shot-import">
-              <div>
-                <div class="frame"><img src="features/import.jpg" width="1290" height="1110" loading="lazy" alt="The Import tab in a site's settings, with a Disqus export chosen. A summary says the export has 6 comments and 3 are ready to import on 1 page, leaving out 2 deleted comments and 1 spam comment, with an Import 3 comments button."></div>
-                <figcaption>Checking a Disqus export before importing it.</figcaption>
-              </div>
-            </figure>
-          </div>
-          <div class="feature">
-            <h3><button type="button" aria-expanded="false" aria-controls="shot-api">A JSON API for your own front end</button></h3>
-            <p>The widget is one client of a public API. Fetch a page's comments with a single request and build whatever interface you like.</p>
-            <figure class="feature-shot" id="shot-api">
-              <div>
-                <div class="frame">
+        <div class="bento">
+          <article class="tile tile-inbox">
+            <h3>An admin dashboard for all your sites</h3>
+            <p>One install runs comments for every site you have. Approve, pin, edit, and search them all in one place.</p>
+            <div class="tile-shot"><img src="features/inbox.webp" width="1800" height="1200" decoding="async" alt="The Discuss dashboard's comments inbox, with All, Pending, and Spam tabs. Comments from two sites wait for review, each with Approve, Spam, Pin, Edit, and Delete buttons."></div>
+          </article>
+          <article class="tile tile-threads">
+            <h3>Threaded replies</h3>
+            <p>Replies nest three levels deep. Past that, a reply names the person it answers, and a click on a thread's line folds it away.</p>
+            <div class="tile-shot"><img src="features/threads.webp" width="920" height="1680" loading="lazy" decoding="async" alt="A thread in the widget. Maya asks about water on a route, Sam the author replies, Maya follows up, Omar answers, and Sam's last reply carries a tag naming Omar."></div>
+          </article>
+          <article class="tile tile-look">
+            <h3>Styled to match your site</h3>
+            <p>Set your font and a brand colour, and the buttons, links, and focus rings follow. It switches with your site's dark mode, and plain CSS restyles the rest.</p>
+            <div class="tile-shot"><img src="features/look.webp" width="1280" height="1040" loading="lazy" decoding="async" alt="The widget on a dark blog page called Field Notes, in the blog's serif font, with an amber Post button."></div>
+          </article>
+          <article class="tile tile-spam">
+            <h3>Spam controls, with Akismet</h3>
+            <p>A hidden honeypot turns away simple bots, and your blocked words hold a comment for review. With the Akismet plugin, spam goes to its own view, out of your threads.</p>
+            <div class="tile-shot"><img src="features/spam.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="The Spam tab of the dashboard's inbox, listing comments Akismet flagged on two sites, each with the reason and Not spam, Edit, and Delete buttons."></div>
+          </article>
+          <article class="tile tile-email">
+            <h3>Email when someone replies</h3>
+            <p>Connect any SMTP service. You hear about every new comment, and readers who leave an address hear about replies.</p>
+            <div class="tile-shot"><img src="features/email.webp" width="1040" height="660" loading="lazy" decoding="async" alt="An email saying someone replied to your comment on Field Notes, with a Continue the conversation button."></div>
+          </article>
+          <article class="tile tile-plugins">
+            <h3>Extensible with plugins</h3>
+            <p>Each site installs the plugins it wants from the dashboard. A plugin's styles load only on threads that use them.</p>
+            <div class="tile-shot"><img src="features/plugins.webp" width="1240" height="660" loading="lazy" decoding="async" alt="The Akismet plugin's page in a site's settings, marked Official and On, with its On for this site box ticked."></div>
+          </article>
+          <article class="tile tile-markdown">
+            <h3>Formatting with Markdown</h3>
+            <p>Lists, links, quotes, and code. Every comment is turned into sanitised HTML before it's saved, so none can run scripts on your page.</p>
+            <div class="tile-shot"><img src="features/markdown.webp" width="880" height="788" loading="lazy" decoding="async" alt="A comment written in Markdown, with a numbered list, bold text, inline code, a quote, and a code block."></div>
+          </article>
+          <article class="tile tile-import">
+            <h3>Bring your old comments</h3>
+            <p>Upload a Disqus or WordPress export. Replies, dates, and pages come across, spam stays behind, and you see what will be imported before anything is written.</p>
+            <div class="tile-shot"><img src="features/import.webp" width="1448" height="492" loading="lazy" decoding="async" alt="The Import tab with a Disqus export checked. It reports 3 comments ready to import, 2 deleted ones and 1 spam comment left out, and an Import 3 comments button."></div>
+          </article>
+          <article class="tile tile-api">
+            <h3>A JSON API for your own front end</h3>
+            <p>The widget is one client of a public API. Fetch a page's comments in one request and build whatever you like.</p>
+            <div class="tile-shot">
 <pre class="code"><span class="c"># Fetch the comments on one page</span>
 <span class="t">curl</span> <span class="s">"https://comments.example.com/api/comments\
   ?post_url=/posts/riding-in-wind"</span> \
@@ -336,11 +300,8 @@
     <span class="a">"is_author"</span>: 0
   }
 ]</pre>
-                </div>
-                <figcaption>One request returns a page's comments as JSON.</figcaption>
-              </div>
-            </figure>
-          </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -349,6 +310,7 @@
       <div class="wrap wrap-wide">
         <div class="section-head">
           <h2 id="compare-title">How does it compare?</h2>
+          <p class="lede">Most comment tools make you pick a trade-off. Disqus is free if your readers put up with its ads. giscus and utterances have no ads, but every commenter needs a GitHub account. The self-hosted ones have neither, and you run a server instead. Discuss is one of those, and it tries to make the server the easy part.</p>
         </div>
 
         <ul class="legend" aria-label="Key">
@@ -586,8 +548,28 @@
             <p>If your pages can load a script, yes. Hugo, Jekyll, Astro, Eleventy, Next.js, WordPress, and hand-written HTML all work the same way, and it doesn't depend on GitHub or any other platform.</p>
           </details>
           <details>
+            <summary>How do I add it to Hugo, Astro, or Jekyll?</summary>
+            <p>Paste the embed code into the template that shows a post, such as a Hugo partial, an Astro layout, a Jekyll include, or an Eleventy layout. Each page gets its own thread. If your site changes pages without a full reload, as Astro does with view transitions and Next.js does with its router, call <code>new DiscussWidget()</code> after each navigation so the thread follows the page.</p>
+          </details>
+          <details>
             <summary>What do I need to run it?</summary>
             <p>Node.js 22 or later on a server that keeps its files between restarts, like a small VPS. Your site can stay wherever it's hosted now.</p>
+          </details>
+          <details>
+            <summary>Do I need Docker?</summary>
+            <p>No. Discuss is one Node.js app and one SQLite file, so you install it with npm on any small server and run it like any other app. There's no Docker image yet, if you'd rather use one.</p>
+          </details>
+          <details>
+            <summary>Can one install serve several sites?</summary>
+            <p>Yes. Add each site as a domain in the dashboard. Each one gets its own settings, plugins, and spam rules, and one site can never read another's comments.</p>
+          </details>
+          <details>
+            <summary>What happens to the comments if I change a post's URL?</summary>
+            <p>Each thread is keyed by the page's path, so a renamed post starts with an empty thread, and its old comments stay in the database. To keep them, give each post a key that won't change, such as its ID, with <code>data-url</code> on the comments container.</p>
+          </details>
+          <details>
+            <summary>Can readers edit their comments?</summary>
+            <p>Yes, for 15 minutes after posting, without an account. The Edit button stays on their comment as long as they're on the page.</p>
           </details>
           <details>
             <summary>Can I import comments from Disqus or WordPress?</summary>
@@ -617,6 +599,7 @@
           <a class="button" href="https://github.com/karthikeyankc/discuss#quick-start">Read the quick start</a>
           <a class="text-link" href="https://github.com/karthikeyankc/discuss">See the code on GitHub <span aria-hidden="true">→</span></a>
         </div>
+        <p class="maker">Built and maintained by <a href="https://karthikeyankc.com">Karthikeyan KC</a>, a developer and product manager who got tired of hosted comment platforms. He made Discuss for his own site, and keeps it open for yours.</p>
       </div>
     </section>
   </main>
@@ -624,7 +607,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <div class="made">
-        <p>The Discuss comment system is made by <a href="https://karthikeyankc.com">Karthikeyan KC</a>. AGPL-3.0 server, MIT widget.</p>
+        <p>The Discuss comment system is built and maintained by <a href="https://karthikeyankc.com">Karthikeyan KC</a>. AGPL-3.0 server, MIT widget.</p>
         <div class="footer-buttons">
           <span class="follow"><a class="github-button" href="https://github.com/karthikeyankc/discuss" data-icon="octicon-star" data-show-count="true" aria-label="Star karthikeyankc/discuss on GitHub">Star</a></span>
           <span class="follow"><a class="github-button" href="https://github.com/karthikeyankc" data-show-count="true" aria-label="Follow @karthikeyankc on GitHub">Follow @karthikeyankc</a></span>
@@ -642,20 +625,5 @@
 
   <script src="site.js"></script>
   <script async defer src="https://buttons.github.io/buttons.js"></script>
-  <script>
-    // Features: one open at a time. Each title is a disclosure button for its screenshot,
-    // and a click anywhere on a feature opens it.
-    const features = [...document.querySelectorAll('.feature')];
-    function openFeature(feature) {
-      for (const f of features) {
-        const open = f === feature;
-        f.classList.toggle('is-open', open);
-        f.querySelector('button').setAttribute('aria-expanded', String(open));
-        f.querySelector('.feature-shot').hidden = !open;
-      }
-    }
-    for (const f of features) f.addEventListener('click', () => openFeature(f));
-    openFeature(features[0]);
-  </script>
 </body>
 </html>

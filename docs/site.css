@@ -175,10 +175,11 @@ p { margin: 0; }
 @media (min-width: 1000px) { .principle.wide { grid-template-columns: 1fr 2fr; gap: 3rem; } .principle.wide > div { max-width: 22rem; } }
 .weights { margin: 0; align-self: center; }
 .weights ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.weights li { display: grid; grid-template-columns: 6.5rem 1fr 4.5rem; align-items: center; gap: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
+.weights li { display: grid; grid-template-columns: 9.25rem 1fr 4.5rem; align-items: center; gap: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
 .weights .bar { height: 0.7rem; border-radius: 3px; background: var(--rule-strong); width: var(--w); min-width: 6px; }
 .weights .kb { text-align: right; font-variant-numeric: tabular-nums; }
 .weights li.ours { color: var(--ink); font-weight: 600; }
+.weights .aside { font-weight: 400; color: var(--muted); }
 .weights li.ours .bar { background: var(--accent); }
 .weights figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 1rem; }
 .principle h3 { margin-top: 1.25rem; }
@@ -198,35 +199,68 @@ p { margin: 0; }
 .live-intro .threads-label { margin-top: 2.5rem; font-size: 0.9375rem; }
 #discuss-comments { min-height: 24rem; }
 
-/* Features. Without JavaScript every screenshot shows under its feature. */
-.features { position: relative; }
-.feature { border-top: 1px solid var(--rule); padding: 1.25rem 1.25rem 1.35rem; }
-.feature:last-child { border-bottom: 1px solid var(--rule); }
-.feature h3 button {
-  all: unset; display: block; width: 100%; cursor: pointer;
-  font: inherit; color: inherit; letter-spacing: inherit;
+/* Features, as a bento grid. Each tile has its own flat tint, and its screenshot
+   sits in a bezel that runs off the bottom edge. */
+.bento { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.tile {
+  --hue: 255;
+  --tile-bg: oklch(0.955 0.03 var(--hue));
+  --tile-ink: oklch(0.24 0.04 var(--hue));
+  --tile-text: oklch(0.38 0.05 var(--hue));
+  --bezel: oklch(1 0 0 / 0.6);
+  --bezel-edge: oklch(1 0 0 / 0.9);
+  --shadow: oklch(0.3 0.06 var(--hue) / 0.22);
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 1.75rem 1.75rem 0; border-radius: 22px;
+  background: var(--tile-bg);
 }
-.feature h3 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: var(--r-xs); }
-.feature p { color: var(--muted); margin-top: 0.35rem; font-size: 1rem; }
-.feature-shot { margin: 1.5rem 0 0.25rem; }
-.frame {
-  aspect-ratio: 1290 / 1110; overflow: hidden; border-radius: var(--r-lg);
-  border: 1px solid var(--rule-strong); background: var(--bg);
+.dark .tile {
+  --tile-bg: oklch(0.255 0.035 var(--hue));
+  --tile-ink: oklch(0.97 0.01 var(--hue));
+  --tile-text: oklch(0.86 0.03 var(--hue));
+  --bezel: oklch(1 0 0 / 0.07);
+  --bezel-edge: oklch(1 0 0 / 0.14);
+  --shadow: oklch(0 0 0 / 0.5);
 }
-.frame img { width: 100%; height: 100%; display: block; object-fit: cover; filter: var(--shot-dim); }
-.frame .code { height: 100%; border-radius: 0; font-size: 0.78rem; line-height: 1.7; padding: 1.5rem; }
-.feature-shot figcaption { font-size: 0.9375rem; color: var(--muted); margin-top: 0.875rem; }
-.js .feature { cursor: pointer; transition: background-color 0.15s; }
-.js .feature:not(.is-open):hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
-.js .feature.is-open { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
-.js .feature.is-open h3 { color: var(--accent); }
-@media (min-width: 960px) {
-  .js .features { min-height: 38rem; }
-  .js .feature { width: 40%; }
-  .js .feature-shot { position: absolute; top: 0; right: 0; bottom: 0; width: calc(60% - 4rem); margin: 0; }
-  .js .feature-shot > div { position: sticky; top: 6rem; }
+.tile h3 { color: var(--tile-ink); font-size: 1.1875rem; line-height: 1.3; }
+.tile p { color: var(--tile-text); margin-top: 0.5rem; font-size: 1rem; line-height: 1.55; max-width: 36rem; }
+.tile-shot {
+  position: relative; flex: 1; min-height: var(--shot-h, 15rem); margin-top: 1.5rem;
+  padding: 7px 7px 0; border-radius: 18px 18px 0 0;
+  background: var(--bezel); border: 1px solid var(--bezel-edge); border-bottom: 0;
+  box-shadow: 0 24px 48px -18px var(--shadow), 0 2px 6px -2px var(--shadow);
 }
-@media (prefers-reduced-motion: reduce) { .js .feature { transition: none; } }
+.tile-shot img {
+  position: absolute; inset: 7px 7px 0; width: calc(100% - 14px); height: calc(100% - 7px);
+  object-fit: cover; object-position: top left; border-radius: 12px 12px 0 0;
+  background: #fff; filter: var(--shot-dim);
+}
+.tile-shot .code { position: absolute; inset: 7px 7px 0; margin: 0; overflow: hidden; border-radius: 12px 12px 0 0; font-size: 0.78rem; line-height: 1.7; padding: 1.25rem 1.5rem; }
+
+.tile-inbox { --hue: 258; --shot-h: 22rem; }
+.tile-threads { --hue: 185; --shot-h: 22rem; }
+.tile-look { --hue: 70; }
+.tile-spam { --hue: 20; }
+.tile-email { --hue: 300; }
+.tile-plugins { --hue: 150; }
+.tile-markdown { --hue: 230; }
+.tile-import { --hue: 45; }
+.tile-api { --hue: 265; --tile-bg: oklch(0.24 0.03 265); --tile-ink: oklch(0.97 0.01 265); --tile-text: oklch(0.84 0.03 265); --bezel: oklch(1 0 0 / 0.07); --bezel-edge: oklch(1 0 0 / 0.14); --shadow: oklch(0 0 0 / 0.5); }
+.tile-api .tile-shot { --shot-h: 17rem; }
+.dark .tile-api { --tile-bg: oklch(0.21 0.03 265); }
+
+@media (min-width: 720px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+  .tile-inbox, .tile-api { grid-column: 1 / -1; }
+}
+@media (min-width: 1040px) {
+  .bento { grid-template-columns: repeat(6, 1fr); gap: 1.25rem; }
+  .tile { padding: 2rem 2rem 0; }
+  .tile-inbox { grid-column: span 4; --shot-h: 26rem; }
+  .tile-threads { grid-column: span 2; --shot-h: 26rem; }
+  .tile-look, .tile-spam, .tile-import, .tile-api { grid-column: span 3; }
+  .tile-email, .tile-plugins, .tile-markdown { grid-column: span 2; }
+}
 
 /* Comparison */
 .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; list-style: none; margin: 0 0 1.25rem; padding: 0; font-size: 0.9375rem; color: var(--muted); }
@@ -315,6 +349,7 @@ table.compare:not(.collapsed), html:not(.js) table.compare { min-width: 1500px; 
 /* Closing */
 .closing { padding: 7rem 0; border-top: 1px solid var(--rule); background: var(--surface); }
 .closing h2 { max-width: 16ch; }
+.closing .maker { margin-top: 3rem; max-width: 40rem; font-size: 0.9375rem; color: var(--muted); }
 
 .site-footer { border-top: 1px solid var(--rule); padding: 2.5rem 0 3rem; font-size: 0.9375rem; color: var(--muted); }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
