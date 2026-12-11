@@ -3,7 +3,7 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-356%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-366%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-142%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
@@ -65,7 +65,7 @@
 | **Spam protection** | Honeypot field catches bots silently. Blocked words hold matching comments for review, and a site can hold every comment. The official Akismet plugin files spam in its own view and tells Akismet when you disagree with it. All of it is set per domain. |
 | **Email notifications** | Get notified when a new comment arrives or when someone replies. Visitors who left an email get a short notice when someone replies to them, with a link to the thread. SMTP passwords are stored encrypted (AES-256-GCM). |
 | **Admin dashboard** | Approve, hold, pin, edit, and delete comments, with Pending and Spam views. Search across all threads, and run several sites from one install. Everything is at `/admin`. |
-| **Plugins** | Each site installs the plugins it wants from the dashboard, and each gets a settings page of its own. Plugins run when a comment is saved, so they add nothing to the widget. Akismet is the first official plugin. See [Plugins](#plugins). |
+| **Plugins** | Each site installs the plugins it wants from the dashboard, and each gets a settings page of its own. Plugins run when a comment is saved, so they add nothing to the widget. The official plugins check comments with Akismet and render TeX math. See [Plugins](#plugins). |
 | **Rate limits** | Each visitor can post 5 comments a minute and 30 an hour, and names, thread keys, and comment sizes have limits. |
 | **Full customisation** | Every colour, border, and surface is a CSS variable. Swap the widget's icons with your own SVGs, or hide them. Override the form title. Skip `client.css` entirely and write your own styles from scratch. |
 | **Gravatar with initials fallback** | Shows a commenter's Gravatar if they have one. Falls back to a clean initial avatar if they don't. |
@@ -715,6 +715,10 @@ The Akismet plugin checks every new and edited comment with [Akismet](https://ak
 To turn it on, set `ENCRYPTION_KEY` so the API key can be stored encrypted, then open Site Settings, then Plugins, install Akismet, enter your API key, and turn it on. Akismet's own terms decide whether your site needs a paid plan.
 
 Akismet is run by Automattic, and the plugin sends it each comment with the commenter's name, email, IP address, and browser. Say so in your site's privacy policy. Discuss keeps the IP address, browser, and referrer only while a moderator might still need them, and deletes them once a comment is published or deleted, or after 30 days.
+
+### Math
+
+The Math plugin renders TeX in comments, `$…$` inline and `$$…$$` as a block, with [Temml](https://temml.org). It renders when a comment is saved, into MathML that browsers draw themselves, so readers download no script and no font. "It costs $5 and $10" stays text, and TeX that doesn't parse is shown as written, marked in red. To turn it on, open Site Settings, then Plugins, and install Math. What it supports is in [its README](plugins/math/README.md).
 
 ---
 

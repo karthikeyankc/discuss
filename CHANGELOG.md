@@ -10,9 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **One-command install**: `install.sh`, attached to each release, sets up Discuss on a fresh Debian or Ubuntu server, on Intel or ARM. It installs Node.js from nodejs.org after checking its checksum, runs Discuss as its own user under a locked-down systemd service, generates `JWT_SECRET` and `ENCRYPTION_KEY`, and, given `DOMAIN`, serves it over HTTPS with Caddy. If another web server already uses port 80 or 443, it stops before changing anything and says to run it without `DOMAIN`, behind that server. It opens ports 80 and 443 in the server's own firewall, adds a swap file on servers with under 2 GB of memory, and asks for the admin account. Running it again upgrades to the latest release after copying the database. It works over SSH or as a cloud server's startup script. See "One-command install" in the README.
 - **The first admin from the environment**: when there's no admin yet, Discuss creates one at start from `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`, for hosts where nobody can type into `npm run setup`. A missing or weak value stops the start with a FATAL line naming it. Once an admin exists, the variables do nothing.
 - **Coolify instructions**: the README's Deployment section now covers deploying on Coolify from this repository, with the start command, the volume for the database, and the settings it needs. Nothing changes for existing installs.
+- **Math plugin** (issue #25): an official plugin that renders TeX in comments, `$…$` inline and `$$…$$` as a block, with Temml. It renders to MathML when a comment is saved, so readers download no script and no font, and each piece keeps its TeX as an annotation. TeX that doesn't parse is shown as written, marked in red, with the reason on hover. Install it under Site Settings, then Plugins. See `plugins/math/README.md`.
 
 ### Fixed
 - **Display math right after a line of text**: a `$$` line straight after a sentence, with no blank line between, stayed as plain text. It now starts a math block the way a code fence does, and `$$ x $$` with spaces inside renders too. Comments saved before this are rendered again the first time Discuss starts after the upgrade, on sites with a plugin turned on.
+- **Turning a render plugin off** said the site's comments were being re-rendered with it. It now says without.
+- **The test page** (`public/test.html`) links `client.css`, so the widget on it is styled again since its styles moved out of the script in 0.8.0.
 
 ## [0.8.2] - 2026-12-10
 
