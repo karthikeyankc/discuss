@@ -13,6 +13,16 @@ import { loadPlugins } from './lib/plugins/registry.js';
 import { createPluginHost, setPluginHost } from './lib/plugins/host.js';
 import { resumeRerenders } from './lib/plugins/rerender.js';
 import { sweepRequestData } from './lib/moderation.js';
+import { createFirstAdmin } from './lib/first-admin.js';
+
+const firstAdmin = await createFirstAdmin(db, process.env);
+if (firstAdmin.problem) {
+    console.error(`FATAL: ${firstAdmin.problem}`);
+    process.exit(1);
+}
+if (firstAdmin.created) {
+    console.log(`Created the admin ${firstAdmin.created}. You can remove ADMIN_PASSWORD from the environment now.`);
+}
 
 // Plugins load before the server takes requests, so the first comment already uses them.
 const pluginHost = createPluginHost(db, await loadPlugins());
