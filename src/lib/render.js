@@ -133,7 +133,9 @@ export function plainPiece(piece) {
 
 // TeX math: $…$ inline and $$…$$ for display. An opening $ can't be followed by a
 // space, a closing $ can't come after a space or before a digit, and \$ is a
-// plain dollar sign, so "it costs $5 and $10" stays text. The rule runs before
+// plain dollar sign, so "it costs $5 and $10" stays text. Those rules are for
+// prices, so $$ may have spaces inside, and a $$ line ends a paragraph the way a
+// code fence does. The rule runs before
 // Markdown's escapes and emphasis, so \{ and a_1 * b_2 reach the plugin intact.
 function addMath(md) {
     md.inline.ruler.before('escape', 'math_inline', (state, silent) => {
@@ -143,7 +145,7 @@ function addMath(md) {
         const display = src[start + 1] === '$';
         const open = display ? 2 : 1;
         const first = src[start + open];
-        if (first === undefined || /\s/.test(first)) return false;
+        if (first === undefined || (!display && /\s/.test(first))) return false;
 
         // Once a search finds no closer from some point on, no later $ can have
         // one either, so a comment full of lone $ signs stays a single pass.
@@ -164,7 +166,7 @@ function addMath(md) {
         }
         if (!silent) {
             const token = state.push('math_inline', '', 0);
-            token.content = src.slice(start + open, end);
+            token.content = display ? src.slice(start + open, end).trim() : src.slice(start + open, end);
             token.meta = { display };
         }
         state.pos = end + open;
@@ -194,7 +196,7 @@ function addMath(md) {
         token.map = [startLine, line + 1];
         state.line = line + 1;
         return true;
-    });
+    }, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
 
     md.renderer.rules.math_inline = (tokens, idx, _options, env) =>
         env.slot({ kind: 'math', tex: tokens[idx].content, display: tokens[idx].meta.display });

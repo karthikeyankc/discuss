@@ -16,7 +16,7 @@ export function setPluginHost(host) { current = host; }
 export function getPluginHost() { return current; }
 
 // Bumped when core's own rendering changes, so every comment is re-rendered.
-export const CORE_RENDER_VERSION = 1;
+export const CORE_RENDER_VERSION = 2;
 const BASE_RENDER_KEY = `c${CORE_RENDER_VERSION}`;
 
 export class PluginError extends Error {}

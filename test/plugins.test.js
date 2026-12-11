@@ -67,7 +67,7 @@ test('a site uses a render plugin only after turning it on, and its key records 
     host.configure(site.id, 'math-test', { enabled: true });
     const active = host.forSite(site);
     assert.equal(active.renderMath.plugin.name, 'math-test');
-    assert.match(active.renderKey, /^c1\|math-test@1\.0\.0:[0-9a-f]{8}$/);
+    assert.match(active.renderKey, /^c2\|math-test@1\.0\.0:[0-9a-f]{8}$/);
 });
 
 test('only one plugin per site can render math', async () => {
@@ -98,6 +98,27 @@ test('math goes to the plugin and comes back as sanitised MathML', async () => {
     const { content } = await renderForSite(site, 'Inline $a_1 * b_2$ and display:\n\n$$\n\\frac{1}{2}\n$$');
     assert.match(content, /<math><mi>a_1 \* b_2<\/mi><\/math>/);
     assert.match(content, /<math display="block"><mi>\\frac\{1\}\{2\}<\/mi><\/math>/);
+});
+
+test('display math right after a line of text, or with spaces inside, still renders', async () => {
+    const { site, host } = await setup();
+    host.configure(site.id, 'math-test', { enabled: true });
+    const { content } = await renderForSite(site, 'The quadratic formula:\n$$\nx = \\frac{-b}{2a}\n$$\nAnd inline $$ y $$ too.');
+    assert.match(content, /<p>The quadratic formula:<\/p>\n<p><math display="block"><mi>x = \\frac\{-b\}\{2a\}<\/mi><\/math><\/p>/);
+    assert.match(content, /And inline <math display="block"><mi>y<\/mi><\/math> too\./);
+});
+
+test('comments saved before display math could follow a line of text render again after an upgrade', async () => {
+    const { db, site, host } = await setup();
+    host.configure(site.id, 'math-test', { enabled: true });
+    const raw = 'The quadratic formula:\n$$\nx = 1\n$$';
+    const oldKey = host.forSite(site).renderKey.replace(/^c\d+/, 'c1');
+    const now = Date.now();
+    const id = db.prepare('INSERT INTO comments (name, email, content, content_raw, render_key, created_at, updated_at, post_url, domain_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run('A', '', '<p>The quadratic formula:\n$$\nx = 1\n$$</p>\n', raw, oldKey, now, now, '/p', site.id).lastInsertRowid;
+
+    assert.equal(await rerenderOnce(db, site, { pauseMs: 0 }), 1);
+    assert.match(db.prepare('SELECT content FROM comments WHERE id = ?').get(id).content, /<math display="block">/);
 });
 
 test('dollar signs that are prices stay text', async () => {
