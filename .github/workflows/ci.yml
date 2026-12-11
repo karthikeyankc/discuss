@@ -103,6 +103,9 @@ jobs:
           echo "js_gz=$(git show origin/${{ github.base_ref }}:public/client.js | gzip -c | wc -c)" >> $GITHUB_OUTPUT
           echo "css_gz=$(git show origin/${{ github.base_ref }}:public/client.css | gzip -c | wc -c)" >> $GITHUB_OUTPUT
       - name: Post bundle size comment
+        # A pull request from a fork gets a read-only token, so it can't comment.
+        # The budget test in test/build.test.js still checks its size.
+        if: github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@v7
         with:
           script: |
