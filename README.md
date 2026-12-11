@@ -1062,6 +1062,12 @@ sqlite3 discuss.db ".backup discuss.db.bak"
 
 If you set `DB_PATH`, use that path in place of `discuss.db`.
 
+### v0.8.3
+
+**New:** an official math plugin, contributed by @Libbum, renders TeX in comments as MathML. A one-command installer sets up Discuss on a fresh Debian or Ubuntu server, and Discuss can create the first admin from `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+
+**Fix:** display math on the line straight after a sentence renders as math. Comments saved before the upgrade are rendered again the first time Discuss starts. See the [upgrading guide](docs/upgrading.md#upgrading-to-v083).
+
 ### v0.8.2
 
 **New:** comments can show images from `https://` links, written in Markdown. Returning commenters find their name and email already filled in, kept only in their own browser.

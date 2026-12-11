@@ -1,6 +1,6 @@
 {
   "name": "discuss",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Discuss is an ultra-lightweight, 10 KB open-source comment system with an admin dashboard, moderation, spam controls, and plugins. A private Disqus alternative.",
   "main": "src/server.js",
   "type": "module",

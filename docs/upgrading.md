@@ -1,5 +1,15 @@
 # Upgrading
 
+## Upgrading to v0.8.3
+
+Nothing to do for most installs. Back up the database as usual before you restart.
+
+- **Comments render again once.** The first time Discuss starts after the upgrade, it renders the comments of every site with a plugin installed again, in small batches in the background. That fixes display math written straight after a line of text. Nothing else in those comments changes.
+- **Math plugin.** The new official math plugin renders TeX in comments. Install it under Site Settings, then Plugins. Its library comes inside the plugin, so `npm ci` installs nothing new.
+- **First admin from the environment.** If you set `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`, Discuss creates that admin at start, but only while there's no admin yet. Remove `ADMIN_PASSWORD` once you've signed in.
+
+---
+
 ## Upgrading to v0.8.2
 
 Nothing to do for most installs. Back up the database as usual before you restart.
