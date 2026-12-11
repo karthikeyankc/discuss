@@ -21,6 +21,8 @@ These notes match Discuss v0.8. The pre-commit hook blocks commits once the mino
 | `src/lib/import/` | Reading Disqus and WordPress exports, and importing their comments into a site. The dashboard's Import tab calls it. |
 | `src/lib/plugins/` | The plugin system: loading and checking plugins (`registry.js`), running them per site (`host.js`), sanitising their output (`sanitize.js`), and re-rendering comments (`rerender.js`). |
 | `src/lib/email-address.js`, `src/lib/thread-link.js`, `src/lib/comment-input.js`, `src/lib/origins.js` | Checks on what visitors send: one email address, safe links from thread keys, bounds on names and keys, and which origins the admin cookie counts from. |
+| `src/lib/first-admin.js` | Creating the first admin from `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when Discuss starts with none. |
+| `scripts/install.sh` | The one-command installer for Debian and Ubuntu servers. Each release attaches it, so the README's `releases/latest/download/install.sh` link always serves the released version. |
 | `src/lib/moderation.js` | Telling plugins about a moderator's decision, and keeping and deleting the request details spam plugins need. |
 | `plugins/` | Official plugins, one folder each. `docs/plugins.md` explains how to write one. |
 | `src/lib/gravatar.js` | The Gravatar address for an email, used by new, edited, and imported comments. |
@@ -100,3 +102,6 @@ Docs, the changelog, and commit messages use British spelling and no em dashes.
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md`, including the breaking-changes section when a behaviour changes.
 - `npm install` installs `scripts/pre-commit.sh` as a git hook. It runs the unit tests and checks the README badges, the CHANGELOG entry, the version named at the top of this file, and the version against the latest tag. Fix what it reports instead of skipping it with `--no-verify`.
 - Releases belong to the maintainer. Confirm the version number with them before running `npm version`. A release's title is the version alone, such as `v0.5.10`.
+- Before a release, check each library bundled in a plugin's `vendor/` folder against its releases page, since `npm audit` and Dependabot don't see it. The plugin's README names the version and how to update it.
+- Attach `scripts/install.sh` to every release, such as with `gh release upload v0.5.10 scripts/install.sh`. The README links to the latest release's copy.
+- Discuss runs unchanged on every host it supports. Don't add code for one platform, such as a D1 or Turso driver for Cloudflare or Vercel. A host that can't run one Node.js process with a disk is left out.

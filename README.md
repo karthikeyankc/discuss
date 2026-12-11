@@ -3,13 +3,13 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-346%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-356%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-142%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
   </p>
-  <p><a href="https://karthikeyankc.github.io/discuss/">Website and live demo</a></p>
+  <p><a href="https://karthikeyankc.github.io/discuss/">Website and live demo</a> · <a href="#quick-start">Deploy in one command</a></p>
   <img src="docs/screenshot.png" alt="Discuss screenshot" width="720" />
 </div>
 
@@ -41,9 +41,11 @@
   - [Resend setup](#resend-setup)
   - [Postmark setup](#postmark-setup)
 - [Deployment](#deployment)
-  - [systemd](#systemd)
-  - [Nginx](#nginx)
-  - [Apache](#apache)
+  - [One-command install](#one-command-install)
+  - [Cloud providers](#cloud-providers)
+  - [Behind your own web server](#behind-your-own-web-server)
+  - [Coolify](#coolify)
+  - [By hand](#by-hand)
 - [Importing comments](#importing-comments)
 - [Upgrading](#upgrading)
 - [Roadmap](#roadmap)
@@ -90,6 +92,16 @@ Run `npm run bundle-size` locally to check current sizes after a build.
 
 ## Quick Start
 
+On a fresh Debian or Ubuntu server, one command installs Discuss and serves it over HTTPS. Point your domain's DNS at the server first:
+
+```bash
+curl -fsSL https://github.com/karthikeyankc/discuss/releases/latest/download/install.sh | sudo DOMAIN=comments.example.com bash
+```
+
+Then open `https://comments.example.com/admin`, sign in with the admin you created at the end of the install, register your site, and copy the embed snippet. [Deployment](#deployment) lists the other ways to run it, and the providers it works on.
+
+To try it on your own computer instead:
+
 ```bash
 git clone https://github.com/KarthikeyanKC/discuss.git
 cd discuss
@@ -103,7 +115,7 @@ Visit `/admin` to log in, register your first domain, and grab your embed snippe
 
 For local development use `npm run dev` instead. It restarts on file changes.
 
-When you're ready to run this in production, head to the [Deployment](#deployment) section. It covers running the server as a systemd service with automatic restarts, and configuring Nginx or Apache as a reverse proxy with SSL.
+When you're ready to run it in production, see [Deployment](#deployment).
 
 ---
 
@@ -722,6 +734,7 @@ All configuration is done via environment variables. Copy `.env.example` to `.en
 | `NODE_ENV` | *(none)* | No | `npm start` sets `production` and `npm run dev` sets `development`. |
 | `COMMENT_RATE_PER_MINUTE` | `5` | No | New comments one visitor can post in a minute. The signed-in site owner isn't limited. |
 | `COMMENT_RATE_PER_HOUR` | `30` | No | New comments one visitor can post in an hour. |
+| `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | *(none)* | No | Create the first admin when Discuss starts, for hosts where you can't run `npm run setup`, such as a deploy button. They're used only while there's no admin at all, so changing them later changes nothing. The password needs at least 12 characters. Remove `ADMIN_PASSWORD` once you've signed in. |
 
 Discuss refuses to start unless `JWT_SECRET` is set to at least 32 characters and isn't the example value from `.env.example`. The only exception is `NODE_ENV` set to `development` or `test`, where a built-in secret is used. It also refuses an `ENCRYPTION_KEY` that isn't 64 hexadecimal characters.
 
@@ -807,13 +820,84 @@ Use **Send test email** in the Notifications tab to verify your settings. The **
 
 ## Deployment
 
-### Requirements
+Discuss runs wherever one Node.js process can keep a file on disk, such as a VPS, a free cloud VM, or a container host with a volume. It can't run on Vercel, Netlify Functions, or Cloudflare Workers, because they have no lasting disk. Your site can stay on any of those. Only the Discuss server needs a home of its own.
+
+| Where you're running it | How | HTTPS |
+|---|---|---|
+| A new Debian or Ubuntu server, on any provider | [One-command install](#one-command-install), over SSH or as the server's [startup script](#cloud-providers) | Caddy, set up for you |
+| A server that already runs Nginx, Apache, or another web server | [One-command install](#one-command-install) without a domain, then [your web server in front](#behind-your-own-web-server) | Your web server's |
+| A server that runs Coolify | [From the repository](#coolify), with a volume for the database | Coolify's proxy |
+| Anywhere else Node.js 22 runs | [By hand](#by-hand) | Your reverse proxy's |
+
+### One-command install
+
+`install.sh` sets up Discuss on a fresh Debian or Ubuntu server, on Intel or ARM. It installs Node.js, runs Discuss as its own user under systemd, generates the secrets, and, given a domain, serves it over HTTPS with [Caddy](https://caddyserver.com), which gets the certificate on its own. Point the domain's DNS at the server first. Then, over SSH:
+
+```bash
+curl -fsSL https://github.com/karthikeyankc/discuss/releases/latest/download/install.sh | sudo DOMAIN=comments.example.com bash
+```
+
+It asks for your admin account at the end. Run the same command again to upgrade. It copies the database to `/var/lib/discuss/backups` first. The settings live in `/etc/discuss/discuss.env`, and the database in `/var/lib/discuss`.
+
+### Cloud providers
+
+Most providers can also run it as the server's startup script, so Discuss is ready when the server boots. Nobody is there to answer questions then, so give the admin in the script, and change the password after you sign in, since the provider keeps a copy of the script:
+
+```bash
+#!/bin/bash
+export DOMAIN=comments.example.com
+export ADMIN_USERNAME=you ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a long password'
+curl -fsSL https://github.com/karthikeyankc/discuss/releases/latest/download/install.sh | bash
+```
+
+Where that goes, and what to open, on common providers. Pick Ubuntu 24.04 as the image.
+
+| Provider | Startup script | Ports 80 and 443 |
+|---|---|---|
+| DigitalOcean | Create Droplet, then Advanced options, then Add initialization scripts. | Open unless you've added a cloud firewall. |
+| Oracle Cloud | Create instance, then Advanced options, then Management, then the cloud-init script. The Always Free shapes are enough. | Add ingress rules to the subnet's security list. The script opens the server's own firewall, which Oracle's Ubuntu images close. |
+| AWS Lightsail | Create instance, then Add launch script. | Add an HTTPS rule under the instance's Networking tab. |
+| AWS EC2 | Launch instance, then Advanced details, then User data. | Allow HTTP and HTTPS in the security group. |
+| Google Cloud | Use SSH from the VM's page and run the command above. A startup script runs on every boot, which would upgrade Discuss each time. The e2-micro VM is free in us-west1, us-central1, and us-east1. | Tick Allow HTTP traffic and Allow HTTPS traffic when you create the VM. |
+
+The install log is in `/var/log/cloud-init-output.log` when it ran as a startup script.
+
+### Behind your own web server
+
+On a server that already runs Nginx, Apache, or another web server, run the command without `DOMAIN=...`. Discuss then listens on `127.0.0.1:3000`, and your web server proxies your domain to it, as in [Nginx](#nginx) or [Apache](#apache). Given a domain, the script stops before it changes anything if another web server holds ports 80 or 443.
+
+### Coolify
+
+Discuss deploys on [Coolify](https://coolify.io) straight from this repository. Add a resource, pick Public Repository, paste `https://github.com/karthikeyankc/discuss`, keep the Railpack build pack, and set the port to 3000. Then, before the first deploy:
+
+1. Under General, set the start command to `node src/server.js`. The default, `npm start`, reads a `.env` file, and the container won't have one.
+2. Under Persistent Storage, add a volume mounted at `/app/data`. Without it, each deploy starts with an empty database.
+3. Under Environment Variables, add the settings below, with a `JWT_SECRET` and an `ENCRYPTION_KEY` generated as in [Configuration](#configuration).
+4. Under Domains, give your domain with `https://`. Coolify's proxy gets the certificate.
+
+```bash
+NODE_ENV=production
+HOST=0.0.0.0
+DB_PATH=/app/data/discuss.db
+TRUST_PROXY=1
+JWT_SECRET=...
+ENCRYPTION_KEY=...
+ADMIN_USERNAME=you
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=a long password
+```
+
+`HOST=0.0.0.0` lets Coolify's proxy reach Discuss inside its container, and `TRUST_PROXY=1` trusts that proxy for the visitor's address. Remove `ADMIN_PASSWORD` once you've signed in. Redeploying upgrades Discuss and keeps the database in the volume.
+
+### By hand
+
+#### Requirements
 
 - Node.js >= 22.0.0
 - A Linux server
 - A reverse proxy (Nginx recommended)
 
-### Install
+#### Install
 
 ```bash
 git clone https://github.com/KarthikeyanKC/discuss.git
@@ -827,7 +911,7 @@ Edit `.env` and set `JWT_SECRET` at minimum.
 
 To set a new password for an admin, run `npm run setup -- --reset <username>`. It signs that admin out everywhere. Signing out of the dashboard also ends every session of that admin.
 
-### systemd
+#### systemd
 
 systemd keeps the server running after reboots and restarts it if it crashes. Create `/etc/systemd/system/discuss.service`, replacing `/var/www/discuss` with wherever you cloned the repo and `www-data` with the user you want it to run as:
 
@@ -859,7 +943,7 @@ sudo systemctl start discuss
 
 Check that it's running with `sudo systemctl status discuss`.
 
-### Nginx
+#### Nginx
 
 This config proxies requests from your public domain to the Node server on port 3000. Replace `discuss.example.com` with your domain:
 
@@ -896,7 +980,7 @@ server {
 > [!TIP]
 > **Setting up SSL with Certbot?** Configure the port 80 block only, then run `certbot --nginx -d discuss.example.com`. Certbot will get the certificate and rewrite your config automatically.
 
-### Apache
+#### Apache
 
 First enable the modules you need:
 
@@ -947,7 +1031,7 @@ Each imported comment shows the commenter's Gravatar when they have one, as new 
 
 Importing the same file twice is safe. Comments that were already imported are skipped, so if an import stops partway, importing the file again finishes it.
 
-Discuss accepts exports up to 50 MB, which is tens of thousands of comments. Nginx refuses uploads over 1 MB unless you raise `client_max_body_size` for the import address, as the [Nginx](#nginx) config below does.
+Discuss accepts exports up to 50 MB, which is tens of thousands of comments. Nginx refuses uploads over 1 MB unless you raise `client_max_body_size` for the import address, as the [Nginx](#nginx) config does.
 
 ---
 
