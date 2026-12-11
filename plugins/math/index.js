@@ -1,5 +1,3 @@
-import temml from 'temml';
-
 // Temml's limits. Discuss already caps each piece at 2,000 characters, but a
 // short macro can still expand without end, so cap the expansion too.
 const OPTIONS = {
@@ -43,7 +41,12 @@ function restyle(html) {
     });
 }
 
-export function renderMath({ tex, display }) {
+// Temml is bundled in vendor/ rather than installed with Discuss, and loaded the
+// first time a site renders math, so servers that never do don't carry it.
+let temml;
+
+export async function renderMath({ tex, display }) {
+    temml ??= (await import('./vendor/temml.mjs')).default;
     try {
         return restyle(temml.renderToString(tex, { ...OPTIONS, displayMode: display }));
     } catch (err) {

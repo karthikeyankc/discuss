@@ -3,7 +3,7 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-366%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/unit_tests-367%20passing-brightgreen" alt="Unit Tests">
     <img src="https://img.shields.io/badge/browser_tests-142%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>

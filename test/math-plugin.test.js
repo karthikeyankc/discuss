@@ -1,5 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createTestDb, seedTestDb } from './helpers/db.js';
 
 process.env.NODE_ENV = 'test';
@@ -112,9 +113,17 @@ test('a macro that expands without end stops quickly with an error', async () =>
     assert.match(html, /discuss-math-error/);
 });
 
-test('renderMath escapes the source and its reason when it reports an error', () => {
-    const out = renderMath({ tex: '\\frac{"<b>', display: true });
+test('renderMath escapes the source and its reason when it reports an error', async () => {
+    const out = await renderMath({ tex: '\\frac{"<b>', display: true });
     assert.equal(out.startsWith('<span class="discuss-math-error" title="'), true);
     assert.match(out, />\$\$\\frac\{&quot;&lt;b&gt;\$\$<\/span>$/);
     assert.doesNotMatch(out, /<b>/);
+});
+
+test('Temml is bundled with the plugin, not installed with Discuss', async () => {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    assert.equal(pkg.dependencies.temml, undefined);
+    const { default: temml } = await import('../plugins/math/vendor/temml.mjs');
+    const readme = readFileSync(new URL('../plugins/math/README.md', import.meta.url), 'utf8');
+    assert.ok(readme.includes(`Temml ${temml.version}`), 'the README names the bundled version');
 });
