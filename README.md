@@ -15,11 +15,11 @@
 
 ---
 
-## Table of Contents
+## Table of contents
 
 - [Features](#features)
 - [Bundle size](#bundle-size)
-- [Quick Start](#quick-start)
+- [Quick start](#quick-start)
 - [Embedding](#embedding)
   - [Basic embed](#basic-embed)
   - [Unstyled embed](#unstyled-embed)
@@ -35,7 +35,7 @@
   - [Example stylesheet](#example-stylesheet)
 - [Plugins](#plugins)
 - [Configuration](#configuration)
-- [Email Notifications](#email-notifications)
+- [Email notifications](#email-notifications)
   - [Choosing a provider](#choosing-a-provider)
   - [Gmail setup](#gmail-setup)
   - [Resend setup](#resend-setup)
@@ -45,7 +45,7 @@
   - [Cloud providers](#cloud-providers)
   - [Behind your own web server](#behind-your-own-web-server)
   - [Coolify](#coolify)
-  - [By hand](#by-hand)
+  - [Manual install](#manual-install)
 - [Importing comments](#importing-comments)
 - [Upgrading](#upgrading)
 - [Roadmap](#roadmap)
@@ -90,7 +90,7 @@ Run `npm run bundle-size` locally to check current sizes after a build.
 
 ---
 
-## Quick Start
+## Quick start
 
 On a fresh Debian or Ubuntu server, one command installs Discuss and serves it over HTTPS. Point your domain's DNS at the server first:
 
@@ -748,7 +748,7 @@ Settings that vary per site (brand colour, spam controls, SMTP credentials) are 
 
 ---
 
-## Email Notifications
+## Email notifications
 
 Discuss sends email notifications when new comments are posted or when someone replies. Configuration is per-domain under **Admin > Domains > Settings > Notifications**.
 
@@ -829,9 +829,9 @@ Discuss runs wherever one Node.js process can keep a file on disk, such as a VPS
 | Where you're running it | How | HTTPS |
 |---|---|---|
 | A new Debian or Ubuntu server, on any provider | [One-command install](#one-command-install), over SSH or as the server's [startup script](#cloud-providers) | Caddy, set up for you |
-| A server that already runs Nginx, Apache, or another web server | [One-command install](#one-command-install) without a domain, then [your web server in front](#behind-your-own-web-server) | Your web server's |
-| A server that runs Coolify | [From the repository](#coolify), with a volume for the database | Coolify's proxy |
-| Anywhere else Node.js 22 runs | [By hand](#by-hand) | Your reverse proxy's |
+| A server that already runs Nginx, Apache, or another web server | [One-command install](#one-command-install) without a domain, then [behind your own web server](#behind-your-own-web-server) | Your web server's |
+| A server that runs Coolify | [Coolify](#coolify), from the repository, with a volume for the database | Coolify's proxy |
+| Anywhere else Node.js 22 runs | [Manual install](#manual-install) | Your reverse proxy's |
 
 ### One-command install
 
@@ -893,7 +893,7 @@ ADMIN_PASSWORD=a long password
 
 `HOST=0.0.0.0` lets Coolify's proxy reach Discuss inside its container, and `TRUST_PROXY=1` trusts that proxy for the visitor's address. Remove `ADMIN_PASSWORD` once you've signed in. Redeploying upgrades Discuss and keeps the database in the volume.
 
-### By hand
+### Manual install
 
 #### Requirements
 
@@ -1241,7 +1241,8 @@ The plugin work follows the [plugin design](docs/design/plugins.md).
 | v0.7.0 | The plugin system, with a plugin directory and a settings page for each plugin | Released |
 | v0.7.0 | The Akismet plugin, a Spam view, and holding every comment for review | Released |
 | v0.7.0 | Rate limiting for each visitor's IP address | Released |
-| Next | Math and code highlighting plugins, by [Libbum](https://github.com/Libbum) | In progress |
+| v0.8.3 | The math plugin, by [Libbum](https://github.com/Libbum) | Released |
+| Next | A code highlighting plugin, by [Libbum](https://github.com/Libbum) | In progress |
 | Next | A documented JSON API for building your own front end (headless mode) | Planned |
 | Next | Brand colours generated in CSS, with contrast that holds for every colour | Planned |
 | Later | Likes and reactions, as an engagement plugin | Planned |

@@ -168,11 +168,42 @@ The big change in v0.5.0 is that CSS is no longer bundled inside `client.js`. It
 <script src="https://discuss.example.com/client.js"></script>
 ```
 
-If you leave out the `<link>` tag the widget loads with no styles at all, which is fine if you're writing your own. See [Customisation](customization.md) for a full example stylesheet.
+If you leave out the `<link>` tag the widget loads with no styles at all, which is fine if you're writing your own. See [Example stylesheet](../README.md#example-stylesheet) in the README for a full example.
 
 The snippet in your admin dashboard is already updated. If you hard-coded the old snippet on your site, just add the `<link>` tag manually.
 
 No database changes needed.
+
+---
+
+## Upgrading to v0.4.0
+
+v0.4.0 adds trailing-slash URL normalisation and moves the domain delete button into an Advanced settings tab. No manual steps are required.
+
+The trailing-slash migration runs automatically on first server start: `/post/` and `/post` are unified into a single thread. Back up your database before starting if you want a rollback option.
+
+**Apache users:** this release introduces admin deep-link support via encoded slashes in URLs. Add the following to your VirtualHost if you haven't already:
+
+```apache
+AllowEncodedSlashes NoDecode
+ProxyPass / http://127.0.0.1:3000/ nocanon
+```
+
+See the Apache configuration section in the README for the full example.
+
+---
+
+## Upgrading to v0.3.6
+
+v0.3.3 adds local dev support via per-domain allowed origins, and switches `.env` loading to Node's native `--env-file` flag. Node.js 20.6.0 or later is now required.
+
+If you were running Node 18, upgrade before pulling this version:
+
+```bash
+node --version   # must be >= 20.6.0
+```
+
+No database changes require manual intervention. The `allowed_origins` column is added automatically on startup.
 
 ---
 
@@ -193,37 +224,6 @@ ENCRYPTION_KEY=your-generated-key-here
 ```
 
 If you already saved SMTP credentials without a key and then add one later, you will need to re-enter your credentials in the dashboard. The previously stored plaintext values will not decrypt correctly under the new key.
-
----
-
-## Upgrading to v0.3.6
-
-v0.3.3 adds local dev support via per-domain allowed origins, and switches `.env` loading to Node's native `--env-file` flag. Node.js 20.6.0 or later is now required.
-
-If you were running Node 18, upgrade before pulling this version:
-
-```bash
-node --version   # must be >= 20.6.0
-```
-
-No database changes require manual intervention. The `allowed_origins` column is added automatically on startup.
-
----
-
-## Upgrading to v0.4.0
-
-v0.4.0 adds trailing-slash URL normalisation and moves the domain delete button into an Advanced settings tab. No manual steps are required.
-
-The trailing-slash migration runs automatically on first server start: `/post/` and `/post` are unified into a single thread. Back up your database before starting if you want a rollback option.
-
-**Apache users:** this release introduces admin deep-link support via encoded slashes in URLs. Add the following to your VirtualHost if you haven't already:
-
-```apache
-AllowEncodedSlashes NoDecode
-ProxyPass / http://127.0.0.1:3000/ nocanon
-```
-
-See the Apache configuration section in the README for the full example.
 
 ---
 

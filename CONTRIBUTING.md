@@ -2,14 +2,14 @@
 
 Thanks for your interest in contributing. Here's everything you need to know.
 
-## Before You Start
+## Before you start
 
 - Read the [code of conduct](CODE_OF_CONDUCT.md). It applies to issues, pull requests, and discussions.
 - Check [existing issues](https://github.com/KarthikeyanKC/discuss/issues) to avoid duplicating effort.
 - For significant changes, open an issue first to discuss the approach before writing code.
 - Contributions are licensed under the [AGPL-3.0](LICENSE), except changes to the widget (`src/client/`, `src/design-system/`, `public/client.js`, and `public/client.css`), which are licensed under the [MIT License](LICENSE-MIT). A plugin in `plugins/` is under the licence its manifest names, the AGPL-3.0 or the MIT License, chosen by its author. See [Licences](docs/plugins.md#licences) in the plugin guide.
 
-## Development Setup
+## Development setup
 
 ### Prerequisites
 
@@ -31,7 +31,7 @@ The server runs at `http://localhost:3000`. The admin dashboard is at `http://lo
 
 The dev server loads `.env` automatically via Node's `--env-file` flag (no dotenv needed).
 
-## Project Structure
+## Project structure
 
 ```
 src/
@@ -58,7 +58,7 @@ src/
     └── render.js       # Markdown → sanitised HTML
 ```
 
-## Building Assets
+## Building assets
 
 `public/client.js`, `public/client-admin.js`, `public/client.css`, their `.br` and `.gz` copies, and `public/admin/admin.css` are compiled outputs, so don't edit them directly. `client.css` is tree-shaken, so it only carries the design-system rules whose classes appear in `src/client/`.
 
@@ -70,7 +70,7 @@ npm run build:client    # widget only (client.js, client-admin.js, client.css, a
 
 After editing the widget source or the design system, rebuild and commit **both** source changes and updated compiled assets.
 
-## Submitting a Pull Request
+## Submitting a pull request
 
 1. Fork the repo and create a branch: `git checkout -b feat/your-feature`
 2. Make your changes.
@@ -78,7 +78,7 @@ After editing the widget source or the design system, rebuild and commit **both*
 4. Commit source changes and any rebuilt assets together.
 5. Open a PR with a clear description of what changed and why.
 
-## Code Style
+## Code style
 
 - ES modules (`import`/`export`) throughout.
 - No comments unless the *why* is non-obvious.
@@ -87,11 +87,11 @@ After editing the widget source or the design system, rebuild and commit **both*
 
 ## Conventions
 
-### SPA Routing
+### SPA routing
 
 Always use fully contextual, path-based hierarchical routing (e.g. `/admin/domains/:id/posts/:post/comments`) instead of generic section-based slugs or localStorage fallback routing. Express must serve `index.html` on deep links, and skip to static middleware only for known asset extensions (`.js`, `.css`, `.png`, etc.).
 
-### Tech Stack
+### Tech stack
 
 - **Server:** Node.js + Express
 - **Frontend:** Vanilla JS, HTML, Tailwind CSS (compiled, not shipped raw)
@@ -169,7 +169,7 @@ Shared helpers (mock API, widget init, fixture data, wait utilities) live in `te
 
 If you want to build this, open an issue first to agree on the setup before adding scenarios.
 
-## Reporting Bugs
+## Reporting bugs
 
 Open an issue with:
 - Your Node.js version (`node --version`)

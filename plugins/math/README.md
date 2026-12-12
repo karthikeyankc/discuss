@@ -23,7 +23,7 @@ A plugin's output can't carry `style` attributes, so a few things Temml draws wi
 - `\cancel` and the other strike-through commands render without the strike, since Temml draws those with browser-specific CSS.
 - `\mathscr` looks the same as `\mathcal`.
 
-## Temml
+## Updating Temml
 
 Temml 0.14.1 is bundled in `vendor/`, with its MIT licence, instead of being installed with Discuss. The plugin loads it the first time a site renders math, so a server where no site uses the plugin never loads it. `npm audit` doesn't see a bundled copy, so check [Temml's releases](https://github.com/ronkok/Temml/releases) when updating it. To update, run `npm pack temml@<version>`, copy `dist/temml.mjs` and `LICENSE` from the package into `vendor/`, and change the version here.
 

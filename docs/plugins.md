@@ -164,7 +164,7 @@ Discuss runs every `beforeSave` plugin at once and keeps the strictest verdict, 
 
 The commenter's IP address, browser, and referrer are read only on a site with a `beforeSave` or `afterModerate` plugin on, and kept with the comment only on a site with an `afterModerate` plugin on. Discuss deletes them once the comment is published or deleted, or after 30 days. A comment in spam or waiting for review keeps them until then, since a moderator may still reverse a decision. The dashboard never shows them.
 
-## The files
+## Plugin files
 
 A plugin is a folder with two files.
 
