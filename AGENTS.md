@@ -43,6 +43,7 @@ These notes match Discuss v0.8. The pre-commit hook blocks commits once the mino
 
 - `npm run build` rebuilds everything. `npm run build:css` rebuilds only the dashboard CSS, and `npm run build:client` only the widget's JS and CSS.
 - Both stylesheets come from DDS, so a token or component changed in `dds.css` reaches the dashboard and the widget. Use the semantic token names (`--text-primary`, `--surface-base`, `--border-default`, `--brand-600`, and the rest) in new code.
+- The widget's dark mode comes from the `.dark` rules in `dds.css`. `scripts/dark-styles.cjs` compiles the ones the widget uses into `client.js`, so change a dark colour in `dds.css` and rebuild.
 - Tailwind only emits a utility when it finds its name in the project's files (Markdown and `docs/` are excluded), so define any utility the widget toggles from JavaScript in `src/client/widget.css`.
 - `client.css` is tree-shaken. A design-system rule reaches the widget only if every `discuss-` class in it appears somewhere in `src/client/`, so write class names out in full there instead of building them from pieces.
 - The widget's size is part of the product. JS and CSS together are about 10.6 KB gzipped, and a test in `test/build.test.js` fails past 11,008 bytes (10.75 KiB), where the "10 KB" on the landing page and in the README stops being a fair rounding. The budget covers the core widget only. Plugin stylesheets load separately, only on threads that use them. Growing the widget means trimming it, or changing that copy and the budget together. CI comments the change on every pull request. Check `npm run bundle-size` before adding code to `src/client/`.
@@ -81,6 +82,8 @@ SQLite through `better-sqlite3`, with WAL, `busy_timeout`, and foreign keys swit
 
 - Plain JavaScript with ES modules on Node.js 22 or later. No TypeScript, and no frontend framework.
 - Ask before adding a dependency. The widget ships to other people's sites and the server is meant to stay small.
+- Before writing new code, ask whether it needs to exist, and leave it out when nobody asked for it. If it does, use what the code already has (a helper in `src/lib/`, a DDS token or component, the pattern beside it), then what Node.js or the browser already does (the widget formats comment dates with `toLocaleDateString` instead of a date library), then a dependency the project already has, and write new code only when none of these covers it. This matters most in `src/client/`, where the widget's size budget applies.
+- Before an edit, find everything it must reach, such as callers, tests, fixtures, build outputs, README badges, and docs. Fix a bug where it starts, in the shared code, not in one of its callers.
 - Keep route handlers thin. Logic belongs in `src/lib/` or the database layer.
 - Let unexpected errors throw. Express 5 passes them to `jsonErrors`, which logs them and answers a generic JSON 500. Catch only to turn a known error into a clear 4xx, and rethrow the rest.
 - Shapes are squircles, never pills or circles. Round corners with the radius tokens, and see Shape in `src/design-system/dds.md` for the two exceptions.
