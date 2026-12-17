@@ -166,15 +166,22 @@ router.post('/domains', (req, res) => {
     }
 });
 
-router.get('/domains/:id', (req, res) => {
+// The site in the URL, if it belongs to this admin. Otherwise answers 404 and returns undefined.
+function ownedDomainOrError(req, res) {
     const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+    if (!domain) res.status(404).json({ error: 'Domain not found or unauthorized' });
+    return domain;
+}
+
+router.get('/domains/:id', (req, res) => {
+    const domain = ownedDomainOrError(req, res);
+    if (!domain) return;
     res.json(decryptDomain(domain));
 });
 
 router.get('/domains/:id/config', (req, res) => {
-    const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+    const domain = ownedDomainOrError(req, res);
+    if (!domain) return;
     res.json({ honeypot_question: domain.honeypot_question || null, primary_color: domain.primary_color || null, plugin_css: getPluginHost()?.stylesFor(domain) ?? null });
 });
 
@@ -269,8 +276,8 @@ router.delete('/domains/:id', (req, res) => {
 });
 
 router.get('/domains/:id/email-preview', (req, res) => {
-    const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+    const domain = ownedDomainOrError(req, res);
+    if (!domain) return;
     const type = req.query.type || 'comment';
     const html = previewEmailHtml(decryptDomain(domain), type);
     res.setHeader('Content-Type', 'text/html');
@@ -279,8 +286,8 @@ router.get('/domains/:id/email-preview', (req, res) => {
 
 router.post('/domains/:id/test-email', async (req, res) => {
     try {
-        const domain = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-        if (!domain) return res.status(404).json({ error: 'Domain not found or unauthorized' });
+        const domain = ownedDomainOrError(req, res);
+        if (!domain) return;
         await sendTestEmail(domain);
         res.json({ message: 'Test email sent' });
     } catch (err) {
@@ -306,8 +313,8 @@ router.get('/plugins/:name/:kind', (req, res) => {
 // A site's plugins: every plugin this server has, whether the site turned it on,
 // its settings (never a secret's value), and why it isn't running if it failed to load.
 router.get('/domains/:id/plugins', (req, res) => {
-    const site = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!site) return res.status(404).json({ error: 'Domain not found' });
+    const site = ownedDomainOrError(req, res);
+    if (!site) return;
     const host = getPluginHost();
     res.json({ plugins: host ? host.listForSite(site.id) : [] });
 });
@@ -315,8 +322,8 @@ router.get('/domains/:id/plugins', (req, res) => {
 // Turns a plugin on or off for a site and saves its settings. When that changes
 // how comments look, the site's comments are re-rendered in the background.
 router.put('/domains/:id/plugins/:name', (req, res) => {
-    const site = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!site) return res.status(404).json({ error: 'Domain not found' });
+    const site = ownedDomainOrError(req, res);
+    if (!site) return;
     const host = getPluginHost();
     if (!host) return res.status(404).json({ error: 'Plugins are not available on this server.' });
 
@@ -339,8 +346,8 @@ router.put('/domains/:id/plugins/:name', (req, res) => {
 // Adds a plugin to a site, or removes it with its settings. Either can change
 // how comments look, so the site is re-rendered when its render key changes.
 function pluginChange(req, res, change) {
-    const site = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!site) return res.status(404).json({ error: 'Domain not found' });
+    const site = ownedDomainOrError(req, res);
+    if (!site) return;
     const host = getPluginHost();
     if (!host) return res.status(404).json({ error: 'Plugins are not available on this server.' });
 
@@ -373,8 +380,8 @@ router.delete('/domains/:id/plugins/:name', (req, res) => pluginChange(req, res,
 // 50 MB is tens of thousands of comments, and parsing it stays within a small server's memory.
 const IMPORT_LIMIT = '50mb';
 router.post('/domains/:id/import', express.raw({ type: ['application/xml', 'text/xml'], limit: IMPORT_LIMIT }), async (req, res) => {
-    const site = db.prepare('SELECT * FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!site) return res.status(404).json({ error: 'Domain not found' });
+    const site = ownedDomainOrError(req, res);
+    if (!site) return;
     if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'Send the export file as XML.' });
     const format = detectFormat(req.body.subarray(0, 4096).toString('utf8'));
     if (!format) return res.status(400).json({ error: "This doesn't look like a Disqus or WordPress export." });
@@ -402,11 +409,8 @@ router.post('/domains/:id/import', express.raw({ type: ['application/xml', 'text
 });
 
 router.get('/domains/:id/posts', (req, res) => {
-    // Ensure the domain belongs to the admin
-    const domain = db.prepare('SELECT id, domain FROM domains WHERE id = ? AND admin_id = ?').get(req.params.id, req.adminId);
-    if (!domain) {
-        return res.status(404).json({ error: 'Domain not found or unauthorized' });
-    }
+    const domain = ownedDomainOrError(req, res);
+    if (!domain) return;
 
     const posts = db.prepare(`
         SELECT post_url, count(*) as comment_count, max(created_at) as last_comment_at

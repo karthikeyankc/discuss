@@ -600,6 +600,16 @@ test('GET /domains/:id/config returns 404 for a domain owned by another admin', 
     assert.equal(res.statusCode, 404);
 });
 
+test("every route for one domain answers 404 for another admin's domain", async () => {
+    const { id } = db.prepare("SELECT id FROM domains WHERE domain = 'otherdomain.com'").get();
+    for (const [method, path] of [['GET', ''], ['GET', '/email-preview'], ['POST', '/test-email'],
+        ['GET', '/plugins'], ['PUT', '/plugins/math'], ['POST', '/plugins/math'], ['DELETE', '/plugins/math']]) {
+        const res = await req(method, `/api/admin/domains/${id}${path}`, { ...auth, body: {} });
+        assert.equal(res.statusCode, 404, `${method} ${path}`);
+        assert.equal(res._body.error, 'Domain not found or unauthorized', `${method} ${path}`);
+    }
+});
+
 // --- Domain delete (happy path) ---
 
 test('DELETE /domains/:id deletes an owned domain', async () => {
