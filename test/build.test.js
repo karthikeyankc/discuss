@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import zlib from 'zlib';
+import { darkStyles } from '../scripts/dark-styles.cjs';
 
 // The widget's stylesheet is the design system, tree-shaken to the classes the
 // widget uses and renamed to start with discuss-, followed by the widget's own
@@ -27,6 +28,19 @@ test('design-system components the widget never uses are left out', () => {
     }
     for (const used of ['.discuss-btn-primary', '.discuss-badge-info', '.discuss-badge-warning', '.discuss-avatar']) {
         assert.ok(dds.includes(used), `${used} is used by the widget`);
+    }
+});
+
+test("the widget's dark mode is the design system's dark theme", () => {
+    const dark = darkStyles(token => built.includes(`${token}:`));
+    for (const part of ['color-scheme:dark', '--surface-base:', '--accent-fg:var(--brand-300)', '.discuss-badge-info', '.discuss-badge-success']) {
+        assert.ok(dark.includes(part), `${part} is missing from the dark styles`);
+    }
+    // Only the brand scale may be left as a variable, so dark mode works without client.css.
+    assert.deepEqual([...new Set(dark.match(/var\(--[\w-]+/g))].filter(v => !v.startsWith('var(--brand-')), []);
+    for (const file of ['client.js', 'client-admin.js']) {
+        const script = fs.readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');
+        assert.ok(script.includes(dark), `${file} has old dark styles, run npm run build`);
     }
 });
 

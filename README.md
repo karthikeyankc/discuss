@@ -3,8 +3,8 @@
   <p>Discuss is an ultra-lightweight, fast, open-source comment system. A customisable 10 KB widget, threaded replies, an admin dashboard with moderation and spam controls, multi-site support, and plugins. Works on Hugo, Jekyll, Eleventy, Astro, WordPress, or any site. A self-hosted, private alternative to Disqus, giscus, Isso, and Remark42.</p>
   <p>
     <img src="https://img.shields.io/github/actions/workflow/status/karthikeyankc/discuss/ci.yml?branch=main&label=CI" alt="CI">
-    <img src="https://img.shields.io/badge/unit_tests-367%20passing-brightgreen" alt="Unit Tests">
-    <img src="https://img.shields.io/badge/browser_tests-142%20passing-brightgreen" alt="Browser Tests">
+    <img src="https://img.shields.io/badge/unit_tests-369%20passing-brightgreen" alt="Unit Tests">
+    <img src="https://img.shields.io/badge/browser_tests-144%20passing-brightgreen" alt="Browser Tests">
     <img src="https://img.shields.io/badge/coverage-84%25-brightgreen" alt="Coverage">
     <a href="#license"><img src="https://img.shields.io/badge/licence-AGPL--3.0%20server%2C%20MIT%20widget-blue" alt="Licence: AGPL-3.0 server, MIT widget"></a>
     <img src="https://img.shields.io/github/v/tag/karthikeyankc/discuss?label=version" alt="Version">
@@ -80,9 +80,9 @@
 
 | File | Raw | Gzip |
 |---|---|---|
-| `client.js` | 16.64 KB | 5.05 KB |
-| `client.css` | 27.51 KB | 5.42 KB |
-| **Total** | **44.15 KB** | **10.47 KB** |
+| `client.js` | 16.88 KB | 5.17 KB |
+| `client.css` | 27.31 KB | 5.39 KB |
+| **Total** | **44.19 KB** | **10.55 KB** |
 
 Run `npm run bundle-size` locally to check current sizes after a build.
 
@@ -310,7 +310,7 @@ new DiscussWidget({ darkSelector: '.dark' });
 new DiscussWidget({ darkSelector: '[data-theme="dark"]' });
 ```
 
-When that selector matches an ancestor of the widget, the full set of dark colour tokens kicks in automatically. The widget injects a scoped `<style>` tag at runtime, so it works with any selector your site uses: class, attribute, or otherwise.
+When that selector matches an ancestor of the widget, the full set of dark colour tokens kicks in automatically. The widget adds a scoped stylesheet at runtime, so it works with any selector your site uses: class, attribute, or otherwise.
 
 To override individual dark mode tokens on top of the defaults, target the same selector yourself in your stylesheet:
 

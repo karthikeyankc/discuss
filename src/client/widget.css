@@ -35,18 +35,6 @@
 :where(#discuss-comments) button:focus { outline: none; }
 :where(#discuss-comments) input::placeholder, :where(#discuss-comments) textarea::placeholder { color: var(--text-subtle); opacity: 1; }
 
-/* ── Tooltip arrow ── */
-:where(#discuss-comments) .em-tip::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border-width: 4px;
-    border-style: solid;
-    border-color: #1e293b transparent transparent transparent;
-}
-
 /* ── Badge overrides ── */
 :where(#discuss-comments) .discuss-badge-warning { background: #fef3c7; color: #b45309; }
 

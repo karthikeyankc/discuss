@@ -124,7 +124,7 @@
     --brand-900: var(--color-primary-900);
 
     /* Semantic light-theme defaults. Override them directly, or swap them for dark
-       mode the way the .dark set below and the widget's injected dark styles do. */
+       mode the way the .dark set below does. */
     --text-primary: var(--color-neutral-900);
     --text-secondary: var(--color-neutral-700);
     --text-tertiary: var(--color-neutral-600);
@@ -166,18 +166,20 @@
     --modal-backdrop: rgba(0, 0, 0, 0.45);
   }
 
-  /* Fallback dark token set for the default blue theme. Apps with runtime token
-     derivation can still override these variables after toggling .dark. */
+  /* The dark token set. The widget's dark mode is built from it and from the
+     .dark rules below (scripts/dark-styles.cjs). The accent follows the brand
+     scale, so a site's brand colour carries into dark mode. */
   .dark {
+    color-scheme: dark;
     --text-primary: var(--color-neutral-50);
     --text-secondary: var(--color-neutral-200);
     --text-tertiary: var(--color-neutral-300);
     --text-muted: var(--color-neutral-400);
     --text-subtle: var(--color-neutral-500);
 
-    --surface-base: oklch(3% 0 0);
-    --surface-inset: oklch(0% 0 0);
-    --surface-overlay: oklch(8% 0.004 250);
+    --surface-base: #111827;
+    --surface-inset: #0a1120;
+    --surface-overlay: #1e293b;
 
     --border-default: var(--color-neutral-600);
     --border-subtle: var(--color-neutral-700);
@@ -186,9 +188,9 @@
     --border-strong: var(--color-neutral-400);
     --shell-divider: var(--color-neutral-700);
 
-    --accent-fg: var(--color-primary-300);
-    --accent-surface: color-mix(in srgb, var(--color-primary-800) 32%, var(--color-neutral-900));
-    --focus-ring: var(--color-primary-300);
+    --accent-fg: var(--brand-300);
+    --accent-surface: color-mix(in srgb, var(--brand-800) 32%, var(--color-neutral-900));
+    --focus-ring: var(--brand-300);
 
     --success-fill: var(--color-success-600);
     --success-fill-hover: var(--color-success-700);
@@ -244,9 +246,9 @@
     --text-tertiary: var(--color-neutral-300);
     --text-muted: var(--color-neutral-400);
     --text-subtle: var(--color-neutral-500);
-    --surface-base: oklch(3% 0 0);
-    --surface-inset: oklch(0% 0 0);
-    --surface-overlay: oklch(8% 0.004 250);
+    --surface-base: #111827;
+    --surface-inset: #0a1120;
+    --surface-overlay: #1e293b;
     --border-default: var(--color-neutral-600);
     --border-subtle: var(--color-neutral-700);
     --border-control: var(--color-neutral-600);
@@ -1249,7 +1251,7 @@
   100% { background-position: -200% 0; }
 }
 
-/* Dark mode shimmer uses white at lower opacity — surfaces are near-black */
+/* Dark mode shimmer uses white at lower opacity, because the surfaces are dark */
 .dark .skeleton {
   background-image: linear-gradient(
     90deg,

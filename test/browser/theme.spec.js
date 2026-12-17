@@ -173,6 +173,23 @@ test.describe('darkSelector option', () => {
         expect(t1Dark).not.toBe(t1Light);
     });
 
+    test('dark colours work on a page that never loads client.css', async ({ page }) => {
+        await page.evaluate(() => {
+            document.querySelector('link[href$="client.css"]').remove();
+            document.documentElement.classList.add('dark');
+        });
+        await initWidget(page, { darkSelector: 'html.dark' });
+        await page.waitForSelector('#discuss-comments form');
+        const text = await page.evaluate(() => {
+            const el = document.getElementById('discuss-comments');
+            el.style.color = 'var(--text-primary)';
+            el.style.backgroundColor = 'var(--surface-base)';
+            const { color, backgroundColor, colorScheme } = getComputedStyle(el);
+            return { color, backgroundColor, colorScheme };
+        });
+        expect(text).toEqual({ color: 'oklch(0.982 0.004 250)', backgroundColor: 'rgb(17, 24, 39)', colorScheme: 'dark' });
+    });
+
     test('darkSelector using attribute instead of class', async ({ page }) => {
         await initWidget(page, { darkSelector: 'html[data-theme="dark"]' });
         await page.waitForSelector('#discuss-comments form');

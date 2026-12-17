@@ -354,7 +354,7 @@ test.describe('styles and events (issue #20)', () => {
         await page.getByRole('button', { name: 'Reply' }).first().click();
         await expect(page.locator('form[data-parent="1"]')).toBeVisible();
         expect(await page.evaluate(() => window.__violations)).toEqual([]);
-        await expect(page.locator('#discuss-comments .discuss-root')).toHaveCSS('color', 'rgb(248, 250, 252)');
+        await expect(page.locator('#discuss-comments .discuss-root')).toHaveCSS('color', 'oklch(0.982 0.004 250)');
     });
 
     test('a reply form is only built when its Reply button is pressed', async ({ page }) => {

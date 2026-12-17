@@ -256,7 +256,7 @@ Sidebar active item: track with a scroll listener on `.app-content`. Anchor clic
 
 ## Dark mode
 
-Dark mode is a `.dark` class on `<html>`. The OS preference sets the initial state, and a stored preference wins. The Discuss dashboard doesn't switch to dark mode yet. The widget gets its dark tokens from `injectDarkStyles()` in `src/client/core.js` when the site passes a `darkSelector`.
+Dark mode is a `.dark` class on `<html>`. The OS preference sets the initial state, and a stored preference wins. The Discuss dashboard doesn't switch to dark mode yet. The widget's dark mode is built from the `.dark` rules in `dds.css`. `scripts/dark-styles.cjs` puts the ones the widget uses into its script, and the widget applies them when the site passes a `darkSelector`.
 
 ```js
 const stored = localStorage.getItem('theme');
@@ -280,7 +280,7 @@ if (stored === 'dark' || (!stored && prefersDark)) document.documentElement.clas
   --border-control: #cbd5e1;
 }
 ```
-In dark mode, the `.dark` token set in `dds.css` replaces them, and the widget's injected dark styles do the same for the widget.
+In dark mode, the `.dark` token set in `dds.css` replaces them, in the dashboard and the widget alike.
 
 **Never use `color-mix()` or rgba alpha-blending for status colors in dark mode.** Use opaque fills + derived `on-*` text colors.
 

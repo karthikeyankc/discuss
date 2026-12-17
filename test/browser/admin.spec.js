@@ -757,10 +757,27 @@ test.describe('thread view', () => {
         expect(body.created_at).toBeNull();
 
         body = null;
+        await expect(page.locator('#discuss-edit-form-3')).toBeHidden();
+        await page.evaluate(() => window.DiscussWidgetInstance.toggleEditForm(3));
         await page.locator('#discuss-edit-date-3').fill('2026-12-02T09:15');
         await page.evaluate(() => window.DiscussWidgetInstance.saveEdit(3));
         await expect.poll(() => body).not.toBeNull();
         expect(body.created_at).toBe(Date.UTC(2026, 11, 2, 3, 45));
+    });
+
+    test('a saved edit shows on the page and closes the form', async ({ page }) => {
+        await openThread(page, [sampleComment({ id: 3, created_at: Date.UTC(2026, 11, 1, 10, 30) })]);
+        await page.route(/\/api\/admin\/comments\/3$/, route =>
+            route.fulfill({ json: { content: '<p>Edited</p>', avatar: null } }));
+        await page.locator('#comment-3').getByRole('button', { name: 'Edit' }).click();
+        await page.locator('#discuss-edit-date-3').fill('2026-12-02T09:15');
+        await page.locator('#discuss-edit-content-3').fill('Edited');
+        await page.locator('#comment-3').getByRole('button', { name: 'Save' }).click();
+
+        await expect(page.getByText('Comment updated.')).toBeVisible();
+        await expect(page.locator('#discuss-edit-form-3')).toBeHidden();
+        await expect(page.locator('#comment-3 .discuss-comment-body')).toHaveText('Edited');
+        await expect(page.locator('#comment-3 .discuss-comment-date')).toHaveText('Dec 2, 2026');
     });
 
     test("approving comment 1 doesn't rewire comment 12's button", async ({ page }) => {

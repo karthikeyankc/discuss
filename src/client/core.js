@@ -66,21 +66,10 @@ export class DiscussWidget {
         if (!this.darkSelector) return;
         if (document.discussDark) return;
         document.discussDark = true;
-        const css = `${this.darkSelector} #discuss-comments {
-            color-scheme: dark;
-            --text-primary: #f8fafc; --text-secondary: #e2e8f0; --text-tertiary: #cbd5e1; --text-muted: #94a3b8; --text-subtle: #64748b;
-            --surface-base: #111827; --surface-inset: #0a1120; --surface-overlay: #1e293b;
-            --border-default: #475569; --border-subtle: #334155; --border-control: #475569; --border-button: #334155; --border-strong: #94a3b8;
-            --accent-fg: var(--brand-300);
-            --accent-surface: color-mix(in srgb, var(--brand-800) 32%, #111827);
-            --focus-ring: var(--brand-300);
-        }
-        ${this.darkSelector} #discuss-comments .discuss-comment-body pre {
-            background: var(--surface-base);
-            color: var(--text-secondary);
-        }
-        ${this.darkSelector} #discuss-comments .discuss-badge-info { background: #1e3a8a; color: #dbeafe; }
-        ${this.darkSelector} #discuss-comments .discuss-badge-success { background: #14532d; color: #dcfce7; }`;
+        // DARK_STYLES is the design system's dark theme, filled in by scripts/build-client.js.
+        // A code block is light on dark in both modes, so it needs a rule of its own here.
+        const css = `${DARK_STYLES}.dark #discuss-comments .discuss-comment-body pre{background:var(--surface-base);color:var(--text-secondary)}`
+            .replaceAll('.dark', () => this.darkSelector);
         // A constructed stylesheet works under a strict Content Security Policy, where an injected <style> doesn't.
         try {
             const sheet = new CSSStyleSheet();

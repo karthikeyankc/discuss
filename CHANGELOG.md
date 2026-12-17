@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- **One dark theme**: the widget's dark mode is now built from the design system's dark theme, where it used to keep its own copy of the colours. Backgrounds stay as they were. Text and borders are a touch more neutral, and the Author and Pinned badges are a little quieter. There's nothing to do, and a token you override under your own dark selector still wins.
+
+### Fixed
+- **Editing a comment in the dashboard's thread view** saved the change, then said "Network error." and left the form open. It now says the comment was updated, closes the form, and shows a changed date straight away. This had been broken since 0.7.0.
+
 ## [0.8.3] - 2026-12-11
 
 ### Added

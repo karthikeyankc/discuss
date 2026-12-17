@@ -17,9 +17,9 @@ const fs = require('fs');
 const path = require('path');
 const postcss        = require('postcss');
 const tailwindcss    = require('@tailwindcss/postcss');
-const autoprefixer   = require('autoprefixer');
 const prefixSelector = require('postcss-prefix-selector');
 const { transform } = require('lightningcss');
+const { darkStyles } = require('./dark-styles.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const designSystemPath = path.join(ROOT, 'src/design-system/client.css');
@@ -167,7 +167,6 @@ const input = fs.readFileSync(designSystemPath, 'utf8');
 
 postcss([
     tailwindcss(),
-    autoprefixer(),
     prefixSelector({
         prefix: '#discuss-comments',
         transform(prefix, selector) {
@@ -194,7 +193,8 @@ postcss([
         const widgetRoot = postcss.parse(fs.readFileSync(widgetPath, 'utf8'));
         shake(widgetRoot);
         const widget   = widgetRoot.toString();
-        const dds      = pruneUnreferenced(result.css, widget);
+        // The dark styles live in the script, and the variables they use live here.
+        const dds      = pruneUnreferenced(result.css, widget + darkStyles());
         const combined = minify(dds, 'dds.css') + '\n' + WIDGET_SENTINEL + '\n' + minify(widget, 'widget.css') + '\n';
         fs.writeFileSync(outputPath, combined);
         const kb = (combined.length / 1024).toFixed(1);
